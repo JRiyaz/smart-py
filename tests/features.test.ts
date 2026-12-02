@@ -39,7 +39,11 @@ it('registers both completion providers and code actions for Python notebook cel
   const actions = vi.spyOn(vscode.languages, 'registerCodeActionsProvider');
   const subscriptions: vscode.Disposable[] = [];
   try {
-    await activate({ subscriptions, extensionUri: vscode.Uri.file(process.cwd()) } as vscode.ExtensionContext);
+    await activate({
+      subscriptions,
+      extensionUri: vscode.Uri.file(process.cwd()),
+      globalState: { get: () => undefined },
+    } as unknown as vscode.ExtensionContext);
     for (const selector of [
       ...completions.mock.calls.map(([selector]) => selector),
       ...actions.mock.calls.map(([selector]) => selector),

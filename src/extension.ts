@@ -3,6 +3,8 @@ import { sharedAstEngine } from './core/parser.js';
 import { registerAutoFStringListener } from './features/auto-fstring.js';
 import { PyCharmLiteCodeActionProvider } from './features/code-actions.js';
 import { registerSmartCommands } from './features/commands.js';
+import { registerDebugConsoleColors } from './features/debug-console-colors.js';
+import { registerDocstringColors } from './features/docstring-colors.js';
 import { PostfixCompletionProvider } from './features/postfix-provider.js';
 import { SmartSignatureCompletionProvider } from './features/signature-provider.js';
 import { registerSyntaxSelectionCommands } from './features/syntax-selection-command.js';
@@ -16,11 +18,6 @@ const PYTHON_SELECTOR: vscode.DocumentSelector = [
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const distPath = vscode.Uri.joinPath(context.extensionUri, 'dist').fsPath;
   sharedAstEngine.configureBaseDir(distPath);
-
-  // Warm up WASM parser asynchronously without blocking activation
-  void sharedAstEngine.ensureParser().catch((err: unknown) => {
-    console.error('[pycharm-lite] Failed to initialize Tree-sitter WASM:', err);
-  });
 
   const postfixProvider = vscode.languages.registerCompletionItemProvider(
     PYTHON_SELECTOR,
@@ -62,6 +59,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     cacheEvictionDisposable,
     ...commandDisposables,
     ...registerSyntaxSelectionCommands(sharedAstEngine),
+    registerDocstringColors(sharedAstEngine, PYTHON_SELECTOR),
+    registerDebugConsoleColors(context.globalState),
     { dispose: () => sharedAstEngine.dispose() },
   );
 }

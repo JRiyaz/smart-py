@@ -2,7 +2,7 @@
   "name": "pycharm-lite",
   "displayName": "PyCharm Lite — Smart Python Ergonomics",
   "description": "Lightweight, cross-platform PyCharm-like postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "local-poc",
   "license": "MIT",
   "icon": "assets/icon.png",
@@ -23,7 +23,8 @@
     "refactoring"
   ],
   "activationEvents": [
-    "onLanguage:python"
+    "onLanguage:python",
+    "onStartupFinished"
   ],
   "main": "./dist/extension.cjs",
   "contributes": {
@@ -97,6 +98,18 @@
           "type": "boolean",
           "default": true,
           "description": "Enable Python code actions, including block rewrites, f-string conversion, and method generation."
+        },
+        "pycharmLite.enableDocstringColors": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Render triple-quoted Python docstrings in italic green without changing the active theme or color settings."
+        },
+        "pycharmLite.enableDebugConsoleColors": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply the PyCharm Lite palette to five Debug Console colors only. Turn off to restore their previous user settings."
         }
       }
     }

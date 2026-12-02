@@ -1,6 +1,6 @@
 # Feature guide
 
-This guide covers the features implemented in the repository. They work in `.py` files, untitled Python buffers, and Python code cells in `.ipynb` notebooks. Analysis is local to the current document or cell: a name, class, or dictionary defined in another cell or file isn't available to these features.
+This guide covers the features implemented in the repository. Python editor features work in `.py` files, untitled Python buffers, and Python code cells in `.ipynb` notebooks. Analysis is local to the current document or cell: a name, class, or dictionary defined in another cell or file isn't available to these features.
 
 ## Postfix completions
 
@@ -55,6 +55,13 @@ Type `.` after a Python expression, then choose a PyCharm Lite suggestion. The e
 | Create Method from Usage | Open code actions at a call such as `self.load(path, retries=3)` to generate `def load(self, path, *, retries):` with a `raise NotImplementedError` stub. It works for simple local classes and skips cases such as inherited or existing members and calls with unpacked arguments. |
 | Syntax sibling selection | Run **PyCharm Lite: Select Next Syntax Sibling** or **PyCharm Lite: Select Previous Syntax Sibling** from the Command Palette. For example, from `first` in `send(first, second)`, the next command selects `second`. It doesn't wrap at the end of the syntax group. |
 
+## Optional colors
+
+Both settings are off by default and independent. Neither switches your theme.
+
+- **Docstring colors:** Enable `pycharmLite.enableDocstringColors` to render triple-quoted docstrings in italic `#5F826B`. Module, class, and function docstrings are styled; other string literals aren't. Disabling it removes the styling immediately. This uses editor decorations, not `editor.tokenColorCustomizations`.
+- **Debug Console colors:** Enable `pycharmLite.enableDebugConsoleColors` to set the error and warning text to `#bbbbbb`, info to `#9cdcfe`, source labels to `#888888`, and the input icon to `#3399ff`. VS Code requires these five keys to be written to user-level `workbench.colorCustomizations`. Other keys and theme-specific overrides are left alone. Disable the option to restore the prior values, or remove values that weren't originally set. If you change one of those values yourself after enabling, disabling won't overwrite your change. Turn the option off before uninstalling to restore the backed-up settings.
+
 ## Settings
 
 | Setting | Default | Controls |
@@ -64,5 +71,7 @@ Type `.` after a Python expression, then choose a PyCharm Lite suggestion. The e
 | `pycharmLite.enableAutoFString` | Off | Automatic f-string upgrade while typing; does not control the manual conversion action |
 | `pycharmLite.enableSmartStringSplit` | On | Automatic string splitting on Enter; the explicit command remains available |
 | `pycharmLite.enableCodeActions` | On | Field assignment, quote cycling, Surround With, Unwrap, f-string conversion, and method generation |
+| `pycharmLite.enableDocstringColors` | Off | Italic green styling for triple-quoted Python docstrings |
+| `pycharmLite.enableDebugConsoleColors` | Off | Palette for five Debug Console colors only |
 
 See [BUG.md](BUG.md) for fixed defects and their solutions.

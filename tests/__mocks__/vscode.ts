@@ -144,6 +144,14 @@ export const TextDocumentChangeReason = {
   Redo: 2,
 } as const;
 
+export class Disposable {
+  constructor(public readonly dispose: () => void) {}
+
+  static from(...disposables: readonly { dispose(): void }[]): Disposable {
+    return new Disposable(() => disposables.forEach((disposable) => disposable.dispose()));
+  }
+}
+
 const changeListeners = new Set<(event: unknown) => unknown>();
 export const appliedWorkspaceEdits: WorkspaceEdit[] = [];
 export const mockConfigValues = new Map<string, unknown>();
@@ -163,6 +171,7 @@ export const workspace = {
     };
   },
   onDidCloseTextDocument: () => ({ dispose: () => {} }),
+  onDidChangeConfiguration: () => ({ dispose: () => {} }),
   applyEdit: async (edit: WorkspaceEdit) => {
     appliedWorkspaceEdits.push(edit);
     return true;
@@ -181,8 +190,10 @@ export const languages = {
 
 const registeredCommands = new Map<string, (...args: unknown[]) => unknown>();
 
-export const window: { activeTextEditor: unknown } = {
-  activeTextEditor: undefined,
+export const window = {
+  activeTextEditor: undefined as unknown,
+  visibleTextEditors: [],
+  onDidChangeVisibleTextEditors: () => ({ dispose: () => {} }),
 };
 
 export const commands = {

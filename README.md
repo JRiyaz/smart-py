@@ -8,6 +8,8 @@ Works in `.py` files, untitled Python buffers, and Python code cells in `.ipynb`
 
 See [FEATURE.md](FEATURE.md) for examples, settings, and limitations for every feature.
 
+**Optional colors:** Python docstring styling and the Debug Console palette each have their own off-by-default setting. Neither changes your selected theme.
+
 ### 1. Postfix Completions
 Type `.` after any Python expression (including calls, subscripts, and multiline chains):
 - `expr.print` → `print(expr)`
@@ -77,21 +79,21 @@ pnpm typecheck
 pnpm test
 pnpm package        # runs the production build, then creates pycharm-lite-<version>.vsix
 ```
-The file is created in the project root (e.g. `pycharm-lite-0.1.4.vsix`).
+The file is created in the project root (e.g. `pycharm-lite-0.1.5.vsix`).
 
 ### Install
 Either use the command line:
 ```bash
-code --install-extension pycharm-lite-0.1.4.vsix
+code --install-extension pycharm-lite-0.1.5.vsix
 ```
 or in VS Code: Extensions view → `...` menu → **Install from VSIX...** → pick the file. Then run **Developer: Reload Window**.
 
 ### Update an already installed version
-1. Bump `"version"` in [package.json](package.json) (e.g. `0.1.4` → `0.1.5`). VS Code ignores an install with the same or a lower version unless forced.
+1. Bump `"version"` in [package.json](package.json) (e.g. `0.1.5` → `0.1.6`). VS Code ignores an install with the same or a lower version unless forced.
 2. Rebuild: `pnpm package`
 3. Install the new file over the old one:
    ```bash
-   code --install-extension pycharm-lite-0.1.5.vsix --force
+   code --install-extension pycharm-lite-0.1.6.vsix --force
    ```
    `--force` replaces the installed version (it also lets you reinstall the same version or downgrade). The Extensions UI **Install from VSIX...** does the same.
 4. Run **Developer: Reload Window** (or restart VS Code).
