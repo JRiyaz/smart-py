@@ -231,7 +231,8 @@ export class PostfixCompletionProvider implements vscode.CompletionItemProvider 
       item.insertText = new vscode.SnippetString(entry.snippet);
       item.range = suffixRange;
       item.filterText = entry.key;
-      item.sortText = `\u0000_postfix_${String(idx).padStart(2, '0')}`;
+      // Sort after Pyright / BasedPyright object attributes & methods ('00..'–'11..', 'a..'–'z..')
+      item.sortText = `~_postfix_${String(idx).padStart(2, '0')}`;
       item.additionalTextEdits = [vscode.TextEdit.delete(exprAndDotDeleteRange)];
       return item;
     });

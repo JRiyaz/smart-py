@@ -2,7 +2,7 @@
   "name": "pycharm-lite",
   "displayName": "PyCharm Lite — Smart Python Ergonomics",
   "description": "Lightweight, cross-platform PyCharm-like postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "publisher": "local-poc",
   "license": "MIT",
   "icon": "assets/icon.png",
@@ -42,13 +42,12 @@
         "command": "pycharmLite.completeStatement",
         "key": "ctrl+shift+enter",
         "mac": "cmd+shift+enter",
-        "when": "editorTextFocus && editorLangId == 'python'"
+        "when": "editorTextFocus && editorLangId == 'python' && !editorReadonly"
       },
       {
-        "command": "pycharmLite.splitStringLine",
-        "key": "shift+alt+enter",
-        "mac": "shift+alt+enter",
-        "when": "editorTextFocus && editorLangId == 'python'"
+        "command": "pycharmLite.onEnterKey",
+        "key": "enter",
+        "when": "editorTextFocus && editorLangId == 'python' && !editorReadonly && !suggestWidgetVisible && !inSnippetMode && !renameInputVisible"
       }
     ],
     "configuration": {
@@ -64,10 +63,15 @@
           "default": true,
           "description": "Enable smart class/method signature completions, overrides, dict keys, and smart variable naming."
         },
-        "pycharmLite.enableAutoFString": {
+        "pycharmLite.enableSmartStringSplit": {
           "type": "boolean",
           "default": true,
-          "description": "Automatically upgrade plain strings to f-strings when typing {variable} referencing an in-scope identifier."
+          "description": "Automatically split single-line Python string literals across lines when pressing Enter inside a string."
+        },
+        "pycharmLite.enableAutoFString": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically upgrade plain strings to f-strings when typing {variable} referencing an in-scope identifier (disabled by default when using Pyright/BasedPyright)."
         },
         "pycharmLite.enableCodeActions": {
           "type": "boolean",

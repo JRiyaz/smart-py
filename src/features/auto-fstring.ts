@@ -72,6 +72,12 @@ export function registerAutoFStringListener(
     if (applyingUpgrade || event.document.languageId !== 'python') {
       return;
     }
+
+    const config = vscode.workspace.getConfiguration('pycharmLite', event.document.uri);
+    if (!config.get<boolean>('enableAutoFString', false)) {
+      return;
+    }
+
     if (
       event.reason === vscode.TextDocumentChangeReason.Undo ||
       event.reason === vscode.TextDocumentChangeReason.Redo
@@ -90,11 +96,6 @@ export function registerAutoFStringListener(
     // Cheap line-level check before touching AST
     const lineText = event.document.lineAt(change.range.start.line).text;
     if (!lineText.includes('{') || !lineText.includes('}') || !/['"]/.test(lineText)) {
-      return;
-    }
-
-    const config = vscode.workspace.getConfiguration('pycharmLite', event.document.uri);
-    if (!config.get<boolean>('enableAutoFString', true)) {
       return;
     }
 

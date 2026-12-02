@@ -27,16 +27,16 @@ Type `.` after any Python expression (including calls, subscripts, and multiline
 - **Contextual `super` & `main`:** Typing `super` inside any method expands to `super().current_method(args)`; typing `main` at module level expands to `if __name__ == "__main__":`.
 - **Smart Naming & Dict Keys:** Suggests `user_service = UserService(...)`, loop variables (`for user in users:`), and known string keys when indexing local dicts (`config["..."]`).
 
-### 3. Auto `f`-String Upgrade
-Typing `{variable}` inside a plain string (`"Hello {user}"`) automatically prepends `f` → `f"Hello {user}"` when `user` is an identifier in scope.
+### 3. Auto `f`-String Upgrade *(Optional — disabled by default)*
+Disabled by default for seamless compatibility with Pyright / BasedPyright (`"pycharmLite.enableAutoFString": true` to opt in). When enabled, typing `{variable}` inside a plain string (`"Hello {user}"`) automatically prepends `f` → `f"Hello {user}"` when `user` is an identifier in scope.
 
 ### 4. Code Actions (`Ctrl+.` / `Cmd+.`)
 - **Initialize Fields from `__init__`:** Generates `self.param = param` assignments for unassigned constructor parameters.
 - **Cycle String Quotes:** Switches `'...'` ↔ `"..."` ↔ `"""..."""` with automatic escaping.
 
 ### 5. Smart Editing Shortcuts
-- **Complete Current Statement (`Ctrl+Shift+Enter` / `Cmd+Shift+Enter`):** Closes unbalanced brackets `()[]{}`, appends `:` on compound headers (`if`, `for`, `def`, `class`, etc.), and indents to the next line.
-- **Split String Literal (`Shift+Alt+Enter`):** Splits a string cleanly across lines with preserved prefixes and quotes.
+- **Complete Current Statement (`Ctrl+Shift+Enter` / `Cmd+Shift+Enter`):** Closes unclosed quotes and brackets `()[]{}`, appends `:` on compound headers (`if`, `for`, `def`, `class`, etc.), and indents to the next line.
+- **Smart String Split (`Enter` inside string):** Pressing `Enter` anywhere inside a single-line Python string literal splits it cleanly across lines with preserved prefixes, quotes, and indentation.
 
 ## Development
 

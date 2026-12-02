@@ -23,11 +23,13 @@ export class Range {
 export class Selection extends Range {
   public readonly anchor: Position;
   public readonly active: Position;
+  public readonly isEmpty: boolean;
 
   constructor(anchor: Position, active: Position) {
     super(anchor, active);
     this.anchor = anchor;
     this.active = active;
+    this.isEmpty = anchor.line === active.line && anchor.character === active.character;
   }
 }
 
@@ -72,6 +74,7 @@ export const CompletionItemKind = {
   Constructor: 3,
   Variable: 5,
   Class: 6,
+  Keyword: 13,
   Snippet: 14,
   Constant: 20,
 } as const;
@@ -126,10 +129,13 @@ export const TextDocumentChangeReason = {
 
 const changeListeners = new Set<(event: unknown) => unknown>();
 export const appliedWorkspaceEdits: WorkspaceEdit[] = [];
+export const mockConfigValues = new Map<string, unknown>();
+export const defaultTypeCalls: Array<{ text: string }> = [];
 
 export const workspace = {
   getConfiguration: () => ({
-    get: <T>(_key: string, defaultValue: T): T => defaultValue,
+    get: <T>(key: string, defaultValue: T): T =>
+      (mockConfigValues.has(key) ? mockConfigValues.get(key) : defaultValue) as T,
   }),
   onDidChangeTextDocument: (listener: (event: unknown) => unknown) => {
     changeListeners.add(listener);
@@ -173,6 +179,10 @@ export const commands = {
   },
   registerTextEditorCommand: () => ({ dispose: () => {} }),
   executeCommand: async (id: string, ...args: unknown[]) => {
+    if (id === 'default:type') {
+      defaultTypeCalls.push(args[0] as { text: string });
+      return undefined;
+    }
     const fn = registeredCommands.get(id);
     if (!fn) {
       throw new Error(`Command not registered: ${id}`);

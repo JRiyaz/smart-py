@@ -19,7 +19,12 @@ import {
 } from '../src/features/commands.js';
 import { PostfixCompletionProvider, planPostfixTemplates } from '../src/features/postfix-provider.js';
 import { SmartSignatureCompletionProvider } from '../src/features/signature-provider.js';
-import { appliedWorkspaceEdits, createMockDocument } from './__mocks__/vscode.js';
+import {
+  appliedWorkspaceEdits,
+  createMockDocument,
+  defaultTypeCalls,
+  mockConfigValues,
+} from './__mocks__/vscode.js';
 
 const engine = new PythonAstEngine();
 
@@ -96,6 +101,19 @@ describe('Postfix Completions (Tree-sitter AST)', () => {
     expect((dictList?.items[0]?.insertText as vscode.SnippetString).value).toBe(
       'print({"id": 1\\})$0',
     );
+
+    // Verify postfix items sort AFTER Pyright/BasedPyright suggestions and keep uniform Snippet icon
+    const dotDoc = createMockDocument('    self.li.');
+    const dotList = await provider.provideCompletionItems(
+      dotDoc as unknown as vscode.TextDocument,
+      new vscode.Position(0, '    self.li.'.length),
+    );
+    expect(dotList?.items.length).toBeGreaterThan(5);
+    for (const item of dotList?.items ?? []) {
+      expect(item.kind).toBe(vscode.CompletionItemKind.Snippet);
+      expect((item.sortText ?? '') > '11.9999.__zzzz__').toBe(true);
+      expect((item.sortText ?? '') > 'z_method').toBe(true);
+    }
   });
 });
 
@@ -209,16 +227,15 @@ describe('Auto f-String Upgrade', () => {
     expect(noEdit).toBeNull();
   });
 
-  it('triggers f-string upgrade even when typing the closing quote at string end', async () => {
+  it('is disabled by default and upgrades when explicitly enabled in settings', async () => {
     appliedWorkspaceEdits.length = 0;
+    mockConfigValues.clear();
     const disposable = registerAutoFStringListener(engine);
     try {
       const text = 'user = "Ada"\nmsg = "Hello {user}"';
       const doc = createMockDocument(text);
       const closingQuoteCol = 'msg = "Hello {user}'.length;
-      await (vscode.workspace as unknown as {
-        emitDidChangeTextDocument: (e: unknown) => Promise<void>;
-      }).emitDidChangeTextDocument({
+      const changeEvent = {
         document: doc,
         reason: undefined,
         contentChanges: [
@@ -227,12 +244,25 @@ describe('Auto f-String Upgrade', () => {
             text: '"',
           },
         ],
-      });
+      };
+
+      // Default (false): should NOT mutate document
+      await (vscode.workspace as unknown as {
+        emitDidChangeTextDocument: (e: unknown) => Promise<void>;
+      }).emitDidChangeTextDocument(changeEvent);
+      expect(appliedWorkspaceEdits).toHaveLength(0);
+
+      // Opt-in (true): upgrades cleanly
+      mockConfigValues.set('enableAutoFString', true);
+      await (vscode.workspace as unknown as {
+        emitDidChangeTextDocument: (e: unknown) => Promise<void>;
+      }).emitDidChangeTextDocument(changeEvent);
 
       expect(appliedWorkspaceEdits).toHaveLength(1);
       expect(appliedWorkspaceEdits[0]?.edits[0]?.position).toEqual(new vscode.Position(1, 6));
       expect(appliedWorkspaceEdits[0]?.edits[0]?.text).toBe('f');
     } finally {
+      mockConfigValues.clear();
       disposable.dispose();
     }
   });
@@ -269,11 +299,22 @@ describe('Code Actions (__init__ Field Generation & Quote Cycling)', () => {
 });
 
 describe('Complete Current Statement & Smart String Split', () => {
-  it('closes unbalanced brackets, adds colon on compound statements, and indents next line', () => {
+  it('closes unclosed quotes, multiline brackets, adds colon on compound statements, and indents next line', () => {
     const source = 'def check(items):\n    if len(items.get("a")\n';
     const plan = planCompleteStatement(source, 1);
     expect(plan.updatedCurrentLine).toBe('    if len(items.get("a")):');
     expect(plan.nextLineIndent).toBe('        ');
+
+    // Unclosed quote + paren on single line
+    const unclosedQuotePlan = planCompleteStatement('    print("hello world', 0);
+    expect(unclosedQuotePlan.updatedCurrentLine).toBe('    print("hello world")');
+    expect(unclosedQuotePlan.nextLineIndent).toBe('    ');
+
+    // Multiline function header: closes paren, adds colon, and indents relative to `def`
+    const multilineDef = 'def process(\n    user_id: int,\n    strict: bool = True';
+    const multilinePlan = planCompleteStatement(multilineDef, 2);
+    expect(multilinePlan.updatedCurrentLine).toBe('    strict: bool = True):');
+    expect(multilinePlan.nextLineIndent).toBe('    ');
 
     // Regular call statement: closes parens without adding colon
     const callSource = '    result = compute(a, [1, 2';
@@ -282,12 +323,26 @@ describe('Complete Current Statement & Smart String Split', () => {
     expect(callPlan.nextLineIndent).toBe('    ');
   });
 
-  it('splits string literals across lines while preserving f-string prefixes', async () => {
+  it('splits string literals on Enter, preserves repeated-split indent, and skips f-string {...}', async () => {
     const source = 'msg = f"Hello world"';
     const splitOffset = source.indexOf('world');
     const splitPlan = await planSplitStringAtOffset(engine, source, splitOffset);
     expect(splitPlan).not.toBeNull();
     expect(splitPlan?.replacement).toBe('(\n    f"Hello "\n    f"world"\n)');
+
+    // Repeated split inside parenthesized string keeps aligned 4-space indent (not 8 spaces)
+    const alreadySplit = 'msg = (\n    "Hello "\n    "beautiful world"\n)';
+    const secondSplitOffset = alreadySplit.indexOf('world');
+    const secondPlan = await planSplitStringAtOffset(engine, alreadySplit, secondSplitOffset);
+    expect(secondPlan?.replacement).toBe('"beautiful "\n    "world"');
+
+    // Does NOT split inside `{...}` interpolation expression
+    const interpSource = 'msg = f"total = {compute(a, b)} items"';
+    const insideInterp = interpSource.indexOf('a, b') + 2;
+    const interpPlan = await planSplitStringAtOffset(engine, interpSource, insideInterp, '\n', {
+      requireContentBeforeCursor: true,
+    });
+    expect(interpPlan).toBeNull();
   });
 
   it('infers clean snake_case and singularized names', () => {
@@ -295,14 +350,16 @@ describe('Complete Current Statement & Smart String Split', () => {
     expect(inferLoopVariableName('company.addresses')).toBe('address');
   });
 
-  it('executes registered smart commands via async editor.edit without nested edit transactions', async () => {
+  it('executes Complete Statement and Enter-inside-string commands cleanly with fallback outside strings', async () => {
     const disposables = registerSmartCommands(engine);
+    defaultTypeCalls.length = 0;
     try {
       const replaced: Array<{ range: vscode.Range; text: string }> = [];
       const doc = createMockDocument('if check(x');
       const mockEditor = {
         document: doc,
         selection: new vscode.Selection(new vscode.Position(0, 10), new vscode.Position(0, 10)),
+        selections: [new vscode.Selection(new vscode.Position(0, 10), new vscode.Position(0, 10))],
         edit: async (cb: (builder: { replace: (range: vscode.Range, text: string) => void }) => void) => {
           cb({
             replace: (range, text) => {
@@ -318,6 +375,27 @@ describe('Complete Current Statement & Smart String Split', () => {
       expect(replaced).toHaveLength(1);
       expect(replaced[0]?.text).toBe('if check(x):\n    ');
       expect(mockEditor.selection.active).toEqual(new vscode.Position(1, 4));
+
+      // Plain Enter outside string delegates to `default:type` `\n`
+      await vscode.commands.executeCommand('pycharmLite.onEnterKey');
+      expect(defaultTypeCalls).toEqual([{ text: '\n' }]);
+
+      // Plain Enter inside single-line string splits across lines automatically
+      replaced.length = 0;
+      const strCode = 'text = "hello world"';
+      const strCol = 'text = "hello '.length;
+      const strPos = new vscode.Position(0, strCol);
+      const strSel = new vscode.Selection(strPos, strPos);
+      const strDoc = createMockDocument(strCode);
+      mockEditor.document = strDoc;
+      mockEditor.selection = strSel;
+      mockEditor.selections = [strSel];
+
+      await vscode.commands.executeCommand('pycharmLite.onEnterKey');
+      expect(defaultTypeCalls).toHaveLength(1); // Did NOT fallback to raw newline
+      expect(replaced).toHaveLength(1);
+      expect(replaced[0]?.text).toBe('(\n    "hello "\n    "world"\n)');
+      expect(mockEditor.selection.active).toEqual(new vscode.Position(2, 5));
     } finally {
       (vscode.window as { activeTextEditor: unknown }).activeTextEditor = undefined;
       for (const d of disposables) d.dispose();
