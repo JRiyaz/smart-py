@@ -1,0 +1,93 @@
+# PyCharm Lite for VS Code (`pycharm-lite`)
+
+Lightweight, cross-platform Python ergonomics inspired by JetBrains PyCharm—powered by **TypeScript** and **WebAssembly (`web-tree-sitter`)** with zero OS-specific binaries or Python runtime overhead.
+
+## Features
+
+### 1. Postfix Completions
+Type `.` after any Python expression (including calls, subscripts, and multiline chains):
+- `expr.print` → `print(expr)`
+- `expr.return` / `expr.ret` → `return expr`
+- `expr.if` → `if expr:`
+- `expr.nn` → `if expr is not None:`
+- `expr.none` → `if expr is None:`
+- `expr.not` → `not expr` (auto-parenthesizes compound expressions)
+- `expr.len` → `len(expr)`
+- `expr.for` → `for item in expr:` (smart singularized loop variable)
+- `expr.enum` → `for i, item in enumerate(expr):`
+- `expr.var` → `inferred_name = expr`
+- `expr.try` → wraps expression in `try / except`
+- `expr.await` → `await expr`
+- `expr.isinst` → `isinstance(expr, ...)`
+
+### 2. Smart Signatures, Overrides & Contextual Snippets
+- **Method Receiver Detection:** Typing `def ` inside a class automatically inserts `self`, `cls` (under `@classmethod`), or no receiver (under `@staticmethod`).
+- **Base Class Overrides:** Suggests inherited parent methods in the file and fills `return super().method(...)` with forwarded arguments.
+- **Dunder Catalogue:** Instant full signatures & return annotations for `__init__`, `__repr__`, `__eq__`, `__enter__`, `__exit__`, `__getitem__`, and more.
+- **Contextual `super` & `main`:** Typing `super` inside any method expands to `super().current_method(args)`; typing `main` at module level expands to `if __name__ == "__main__":`.
+- **Smart Naming & Dict Keys:** Suggests `user_service = UserService(...)`, loop variables (`for user in users:`), and known string keys when indexing local dicts (`config["..."]`).
+
+### 3. Auto `f`-String Upgrade
+Typing `{variable}` inside a plain string (`"Hello {user}"`) automatically prepends `f` → `f"Hello {user}"` when `user` is an identifier in scope.
+
+### 4. Code Actions (`Ctrl+.` / `Cmd+.`)
+- **Initialize Fields from `__init__`:** Generates `self.param = param` assignments for unassigned constructor parameters.
+- **Cycle String Quotes:** Switches `'...'` ↔ `"..."` ↔ `"""..."""` with automatic escaping.
+
+### 5. Smart Editing Shortcuts
+- **Complete Current Statement (`Ctrl+Shift+Enter` / `Cmd+Shift+Enter`):** Closes unbalanced brackets `()[]{}`, appends `:` on compound headers (`if`, `for`, `def`, `class`, etc.), and indents to the next line.
+- **Split String Literal (`Shift+Alt+Enter`):** Splits a string cleanly across lines with preserved prefixes and quotes.
+
+## Development
+
+```bash
+pnpm install
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm package
+```
+
+## Run, Build & Install Locally
+
+This extension is for personal use only and is **never published** to the Marketplace or Open VSX. It is installed from a local `.vsix` file.
+
+### Run in a development host (no install)
+1. `pnpm install`
+2. Open this folder in VS Code and press `F5` (uses [.vscode/launch.json](.vscode/launch.json)). A new *Extension Development Host* window opens with the extension loaded.
+3. Open a `.py` file in that window to try it out. Use `pnpm dev` for rebuild-on-save, then `Ctrl+R` in the host window to reload.
+
+### Build the `.vsix`
+```bash
+pnpm install
+pnpm typecheck
+pnpm test
+pnpm package        # runs the production build, then creates pycharm-lite-<version>.vsix
+```
+The file is created in the project root (e.g. `pycharm-lite-0.1.0.vsix`).
+
+### Install
+Either use the command line:
+```bash
+code --install-extension pycharm-lite-0.1.0.vsix
+```
+or in VS Code: Extensions view → `...` menu → **Install from VSIX...** → pick the file. Then run **Developer: Reload Window**.
+
+### Update an already installed version
+1. Bump `"version"` in [package.json](package.json) (e.g. `0.1.0` → `0.1.1`). VS Code ignores an install with the same or a lower version unless forced.
+2. Rebuild: `pnpm package`
+3. Install the new file over the old one:
+   ```bash
+   code --install-extension pycharm-lite-0.1.1.vsix --force
+   ```
+   `--force` replaces the installed version (it also lets you reinstall the same version or downgrade). The Extensions UI **Install from VSIX...** does the same.
+4. Run **Developer: Reload Window** (or restart VS Code).
+
+### Verify / uninstall
+```bash
+code --list-extensions --show-versions | findstr pycharm-lite   # PowerShell/cmd; use grep on macOS/Linux
+code --uninstall-extension local-poc.pycharm-lite
+```
+The extension id is `<publisher>.<name>` = `local-poc.pycharm-lite`.
+
+> VS Code never auto-updates a locally installed `.vsix`, so you update it manually as above. Settings live under `pycharmLite.*` and are kept across updates.
