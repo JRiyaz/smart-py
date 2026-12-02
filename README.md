@@ -55,6 +55,10 @@ Use Node.js 22.12 or later and pnpm.
 
 See [BUG.md](BUG.md) for fixed bugs, their solutions, and how they were verified.
 
+Run `pnpm test` for every code change. It runs the matching module tests in `tests/core` and `tests/features` plus the full extension integration suite, which uses the real Python WASM parser and a simulated VS Code host.
+
+Run `pnpm test:coverage` to measure coverage across all extension source files and generate `coverage/index.html`.
+
 ```bash
 pnpm install
 pnpm typecheck

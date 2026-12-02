@@ -1,0 +1,225 @@
+import { readdir } from 'node:fs/promises';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Position, Range } from 'vscode';
+import type { CancellationToken, CodeActionContext, CompletionItem, TextDocument } from 'vscode';
+import { activate, deactivate } from '../src/extension.js';
+import { sharedAstEngine } from '../src/core/parser.js';
+import {
+  appliedWorkspaceEdits, codeActionProviders, commands, completionProviders, createMockDocument,
+  createMockEditor, createMockExtensionContext, defaultTypeCalls, languages, mockConfigValues,
+  mockDecorations, showMockEditors, workspace,
+} from './__mocks__/vscode.js';
+import type { WorkspaceEdit } from './__mocks__/vscode.js';
+
+const SCHEME = 'vscode-notebook-cell';
+const token = { isCancellationRequested: false } as CancellationToken;
+const context: CodeActionContext = { diagnostics: [], only: undefined, triggerKind: 1 };
+let documentId = 0;
+
+function documentAt(marked: string, scheme = SCHEME) {
+  const offset = marked.indexOf('|');
+  if (offset < 0) throw new Error('Expected a cursor marker');
+  const source = marked.replace('|', '');
+  const doc = createMockDocument(source, `${scheme}:///integration-${documentId++}${scheme === SCHEME ? '.ipynb#1' : '.py'}`);
+  return { doc, position: doc.positionAt(offset), textDocument: doc as unknown as TextDocument };
+}
+
+async function completions(marked: string, trigger: string, scheme?: string): Promise<CompletionItem[]> {
+  const { textDocument, position } = documentAt(marked, scheme);
+  const registration = [...completionProviders].find(({ selector, triggers }) =>
+    triggers.includes(trigger) && languages.match(selector, textDocument),
+  );
+  expect(registration).toBeDefined();
+  const result = await registration?.provider.provideCompletionItems(textDocument, new Position(position.line, position.character), token, {
+    triggerCharacter: trigger, triggerKind: 1,
+  });
+  return Array.isArray(result) ? result : result?.items ?? [];
+}
+
+function snippet(item: CompletionItem): string | undefined {
+  return typeof item.insertText === 'string' ? item.insertText : item.insertText?.value;
+}
+
+async function actionEdits(marked: string, title: string, selectToEnd = false) {
+  const { doc, textDocument, position } = documentAt(marked);
+  const registration = [...codeActionProviders].find(({ selector }) => languages.match(selector, textDocument));
+  expect(registration).toBeDefined();
+  const end = selectToEnd ? doc.positionAt(doc.getText().length) : position;
+  const range = new Range(position.line, position.character, end.line, end.character);
+  const result = await registration?.provider.provideCodeActions(textDocument, range, context, token);
+  const action = result?.find((candidate) => candidate.title === title && 'edit' in candidate);
+  expect(action, `Expected code action: ${title}`).toBeDefined();
+  return (action as unknown as { edit: WorkspaceEdit }).edit.edits.map((edit) => {
+    expect(edit.uri).toBe(doc.uri);
+    return edit.text;
+  });
+}
+
+function focus(marked: string) {
+  const { doc, position } = documentAt(marked);
+  const editor = createMockEditor(doc, position);
+  showMockEditors(editor);
+  return editor;
+}
+
+it('keeps one matching test file for every core and feature module', async () => {
+  for (const scope of ['core', 'features']) {
+    const [modules, tests] = await Promise.all(['src', 'tests'].map((root) =>
+      readdir(path.join(root, scope), { recursive: true }),
+    ));
+    expect(tests?.filter((file) => file.endsWith('.test.ts')).sort()).toEqual(
+      modules?.filter((file) => file.endsWith('.ts')).map((file) => file.replace(/\.ts$/, '.test.ts')).sort(),
+    );
+  }
+});
+
+describe('activated extension with the real WASM parser and a simulated VS Code host', () => {
+  const host = createMockExtensionContext();
+
+  beforeEach(async () => {
+    await activate(host);
+  });
+
+  afterEach(() => {
+    for (const disposable of host.subscriptions.splice(0).reverse()) disposable.dispose();
+    showMockEditors();
+    mockConfigValues.clear();
+    appliedWorkspaceEdits.length = 0;
+    defaultTypeCalls.length = 0;
+  });
+
+  it('evicts closed Python documents and disposes the parser on deactivation', async () => {
+    const parser = await sharedAstEngine.ensureParser();
+    const parse = vi.spyOn(parser, 'parse');
+    const { doc } = documentAt('value = 1|');
+    const uri = doc.uri.toString();
+    const source = doc.getText();
+    const read = () => sharedAstEngine.readDocument(uri, 1, source, (tree) => tree.rootNode.text);
+    try {
+      expect(await read()).toBe(source);
+      await read();
+      workspace.emitDidCloseTextDocument({ ...doc, languageId: 'plaintext' });
+      await read();
+      expect(parse).toHaveBeenCalledOnce();
+      workspace.emitDidCloseTextDocument(doc);
+      await read();
+      expect(parse).toHaveBeenCalledTimes(2);
+      deactivate();
+      expect(await sharedAstEngine.ensureParser()).not.toBe(parser);
+    } finally {
+      parse.mockRestore();
+    }
+  });
+
+  it('routes Python files, untitled documents, and notebook cells to both completion providers and code actions', async () => {
+    const registered = [...completionProviders, ...codeActionProviders];
+    expect(registered).toHaveLength(3);
+    for (const { selector } of registered) {
+      for (const scheme of ['file', 'untitled', SCHEME]) {
+        expect(languages.match(selector, documentAt('value|', scheme).textDocument)).toBeGreaterThan(0);
+      }
+      expect(languages.match(selector, { ...documentAt('|').textDocument, languageId: 'markdown' })).toBe(0);
+    }
+
+    const postfix = await completions('users.|', '.');
+    expect(postfix.map((item) => item.filterText)).toEqual(expect.arrayContaining([
+      'print', 'return', 'if', 'nn', 'none', 'not', 'len', 'for', 'enum', 'var', 'try', 'await', 'isinst',
+    ]));
+    expect(postfix.filter((item) => item.filterText === 'return').map(snippet)).toEqual(['return users$0']);
+    expect(postfix.find((item) => item.filterText === 'for')?.additionalTextEdits).toHaveLength(1);
+    expect((await completions('data = {"host": 1}\ndata["|', '"'))[0]?.insertText).toBe('host');
+  });
+
+  it('offers signatures, overrides, and context-aware class, loop, main, and super snippets', async () => {
+    const overrides = (await completions('class Base:\n    def run(self, value):\n        pass\nclass Child(Base):\n    def |', ' '))
+      .map(snippet);
+    expect(overrides).toEqual(expect.arrayContaining([
+      expect.stringContaining('super().run(value)'), expect.stringContaining('__init__(self'),
+    ]));
+    const scenarios = [
+      ['def |', 'function_name'],
+      ['class |', '__init__'],
+      ['main|', 'if __name__ == "__main__"'],
+      ['class Repo:\n    pass\nrepo|', 'Repo('],
+      ['for u| in users:', 'user'],
+      ['class Repo:\n    def run(self, value):\n        super|', 'super().run(value)'],
+    ];
+    for (const [source, expected] of scenarios) {
+      expect((await completions(source!, ' ')).map(snippet)).toContainEqual(expect.stringContaining(expected!));
+    }
+  });
+
+  it.each([
+    ['class Repo:\n    def __init__|(self, host):\n        pass', "Assign field 'self.host = host'", 'self.host = host'],
+    ['value = "|hello"', 'Cycle string quotes to """..."""', '"""hello"""'],
+    ['|work()\nfinish()', 'Surround with if', 'if ${1:condition}:'],
+    ['|work()\nfinish()', 'Surround with try/except', 'except ${1:Exception}:'],
+    ['|work()\nfinish()', 'Surround with context manager', 'as ${2:resource}:'],
+    ['if ready:\n    |work()', 'Unwrap if block', 'work()'],
+    ['msg = "|Hello {}".format(name)', 'Convert to f-string', 'f"Hello {name}"'],
+    ['msg = "|Hello %s" % (name,)', 'Convert to f-string', 'f"Hello {name!s}"'],
+    ['class Repo:\n    def run(self):\n        self.|load(path, retries=3)', "Create method 'load'", 'def load(self, path, *, retries):'],
+  ])('wires the notebook action for %j', async (source, title, expected) => {
+    expect(await actionEdits(source, title, title.startsWith('Surround'))).toEqual([expect.stringContaining(expected)]);
+  });
+
+  it('runs the editing commands and both sibling selection commands in a notebook cell', async () => {
+    const header = focus('if ready|');
+    await commands.executeCommand('pycharmLite.completeStatement');
+    expect(header.edits[0]?.newText).toBe('if ready:\n    ');
+    await commands.executeCommand('pycharmLite.onEnterKey');
+    expect(defaultTypeCalls).toEqual([{ text: '\n' }]);
+
+    for (const command of ['pycharmLite.onEnterKey', 'pycharmLite.splitStringLine']) {
+      const string = focus('value = "hello |world"');
+      await commands.executeCommand(command);
+      expect(string.edits[0]?.newText).toBe('(\n    "hello "\n    "world"\n)');
+    }
+
+    const args = focus('send(fi|rst, second)');
+    const selected = () => args.document.getText().slice(
+      args.document.offsetAt(args.selection.start), args.document.offsetAt(args.selection.end),
+    );
+    await commands.executeCommand('pycharmLite.selectNextSyntaxSibling');
+    expect(selected()).toBe('second');
+    await commands.executeCommand('pycharmLite.selectPreviousSyntaxSibling');
+    expect(selected()).toBe('first');
+  });
+
+  it('wires the opt-in auto f-string listener and independently toggles both color features', async () => {
+    const config = workspace.getConfiguration('pycharmLite');
+    const { doc, position } = documentAt('user = "Ada"\nmsg = "Hello {user}|"');
+    const change = {
+      document: doc,
+      contentChanges: [{ range: new Range(position.line, position.character, position.line, position.character), text: '"' }],
+    };
+    await workspace.emitDidChangeTextDocument(change);
+    expect(appliedWorkspaceEdits).toHaveLength(0);
+    await config.update('enableAutoFString', true);
+    await workspace.emitDidChangeTextDocument(change);
+    expect(appliedWorkspaceEdits[0]?.edits[0]).toMatchObject({ text: 'f', uri: doc.uri });
+
+    const editor = focus('"""Notebook |docs"""\nx = """not docs"""');
+    const workbench = workspace.getConfiguration('workbench');
+    const colorSettings = () => workbench.inspect<Record<string, string>>('colorCustomizations').globalValue;
+    const original = { 'debugConsole.errorForeground': '#ff0000', 'editor.background': '#123456' };
+    await workbench.update('colorCustomizations', original);
+    expect(editor.decorations.size).toBe(0);
+    await config.update('enableDocstringColors', true);
+    await vi.waitFor(() => {
+      expect([...mockDecorations][0]?.options).toEqual({ color: '#5F826B', fontStyle: 'italic' });
+      expect([...editor.decorations.values()][0]).toHaveLength(1);
+    });
+    expect(colorSettings()).toEqual(original);
+    await config.update('enableDebugConsoleColors', true);
+    await vi.waitFor(() => expect(colorSettings()).toMatchObject({
+      'debugConsole.errorForeground': '#bbbbbb', 'debugConsoleInputIcon.foreground': '#3399ff',
+    }));
+    await config.update('enableDocstringColors', false);
+    expect(editor.decorations.size).toBe(0);
+    expect(colorSettings()?.['debugConsole.errorForeground']).toBe('#bbbbbb');
+    await config.update('enableDebugConsoleColors', false);
+    await vi.waitFor(() => expect(colorSettings()).toEqual(original));
+  });
+});

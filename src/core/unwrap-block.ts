@@ -5,7 +5,7 @@ export function planUnwrapBlock(root: Node, source: string, offset: number, eol:
   const statement = ancestor(root.descendantForIndex(offset), 'if_statement');
   if (!statement || statement.hasError || statement.childForFieldName('alternative')) return null;
   const body = statement.childForFieldName('consequence');
-  if (!body || hasMultilineString(body)) return null;
+  if (!body?.firstNamedChild || hasMultilineString(body)) return null;
   const colon = statement.children.find((child) => child?.type === ':');
   if (!colon || statement.namedChildren.some((child) => child?.type === 'comment')) return null;
   if (colon.startPosition.row > statement.startPosition.row &&

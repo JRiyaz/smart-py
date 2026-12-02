@@ -1,4 +1,5 @@
 import path from 'node:path';
+import type { CodeActionProvider, CompletionItemProvider, DocumentSelector, ExtensionContext, TextDocument } from 'vscode';
 
 export class Position {
   constructor(
@@ -19,6 +20,11 @@ export class Range {
       this.start = new Position(startLine as number, startChar as number);
       this.end = new Position(endLine ?? (startLine as number), endChar ?? (startChar as number));
     }
+  }
+
+  isEqual(other: Range): boolean {
+    return this.start.line === other.start.line && this.start.character === other.start.character &&
+      this.end.line === other.end.line && this.end.character === other.end.character;
   }
 }
 
@@ -122,6 +128,10 @@ export class CodeActionKind {
   static readonly QuickFix = new CodeActionKind('quickfix');
   static readonly RefactorRewrite = new CodeActionKind('refactor.rewrite');
   constructor(public readonly value: string) {}
+
+  contains(other: CodeActionKind): boolean {
+    return this.value === other.value || other.value.startsWith(`${this.value}.`);
+  }
 }
 
 export class CodeAction {
@@ -153,14 +163,29 @@ export class Disposable {
 }
 
 const changeListeners = new Set<(event: unknown) => unknown>();
+const closeListeners = new Set<(document: ReturnType<typeof createMockDocument>) => void>();
+const configurationListeners = new Set<(event: { affectsConfiguration(key: string): boolean }) => void>();
 export const appliedWorkspaceEdits: WorkspaceEdit[] = [];
 export const mockConfigValues = new Map<string, unknown>();
 export const defaultTypeCalls: Array<{ text: string }> = [];
 
 export const workspace = {
-  getConfiguration: () => ({
+  getConfiguration: (section = 'pycharmLite') => ({
     get: <T>(key: string, defaultValue: T): T =>
       (mockConfigValues.has(key) ? mockConfigValues.get(key) : defaultValue) as T,
+    inspect: <T>(key: string) => ({ globalValue: mockConfigValues.get(`${section}.${key}`) as T | undefined }),
+    update: async (key: string, value: unknown) => {
+      if (value === undefined) {
+        mockConfigValues.delete(key);
+        mockConfigValues.delete(`${section}.${key}`);
+      } else {
+        mockConfigValues.set(key, value);
+        mockConfigValues.set(`${section}.${key}`, value);
+      }
+      for (const listener of configurationListeners) {
+        listener({ affectsConfiguration: (setting) => setting === `${section}.${key}` });
+      }
+    },
   }),
   onDidChangeTextDocument: (listener: (event: unknown) => unknown) => {
     changeListeners.add(listener);
@@ -170,8 +195,17 @@ export const workspace = {
       },
     };
   },
-  onDidCloseTextDocument: () => ({ dispose: () => {} }),
-  onDidChangeConfiguration: () => ({ dispose: () => {} }),
+  onDidCloseTextDocument: (listener: (document: ReturnType<typeof createMockDocument>) => void) => {
+    closeListeners.add(listener);
+    return new Disposable(() => closeListeners.delete(listener));
+  },
+  emitDidCloseTextDocument: (document: ReturnType<typeof createMockDocument>) => {
+    for (const listener of closeListeners) listener(document);
+  },
+  onDidChangeConfiguration: (listener: (event: { affectsConfiguration(key: string): boolean }) => void) => {
+    configurationListeners.add(listener);
+    return new Disposable(() => configurationListeners.delete(listener));
+  },
   applyEdit: async (edit: WorkspaceEdit) => {
     appliedWorkspaceEdits.push(edit);
     return true;
@@ -183,17 +217,50 @@ export const workspace = {
   },
 };
 
+export const ConfigurationTarget = { Global: 1 } as const;
+export const completionProviders = new Set<{ selector: DocumentSelector; provider: CompletionItemProvider; triggers: string[] }>();
+export const codeActionProviders = new Set<{ selector: DocumentSelector; provider: CodeActionProvider }>();
+
 export const languages = {
-  registerCompletionItemProvider: () => ({ dispose: () => {} }),
-  registerCodeActionsProvider: () => ({ dispose: () => {} }),
+  match: (selector: DocumentSelector, document: TextDocument): number => {
+    const filters = Array.isArray(selector) ? selector : [selector];
+    return filters.some((filter) => typeof filter === 'string'
+      ? filter === document.languageId
+      : (!filter.language || filter.language === document.languageId) && (!filter.scheme || filter.scheme === document.uri.scheme))
+      ? 10 : 0;
+  },
+  registerCompletionItemProvider: (selector: DocumentSelector, provider: CompletionItemProvider, ...triggers: string[]) => {
+    const entry = { selector, provider, triggers };
+    completionProviders.add(entry);
+    return new Disposable(() => completionProviders.delete(entry));
+  },
+  registerCodeActionsProvider: (selector: DocumentSelector, provider: CodeActionProvider) => {
+    const entry = { selector, provider };
+    codeActionProviders.add(entry);
+    return new Disposable(() => codeActionProviders.delete(entry));
+  },
 };
 
 const registeredCommands = new Map<string, (...args: unknown[]) => unknown>();
+const visibleEditorListeners = new Set<(editors: readonly MockEditor[]) => void>();
+
+export const mockDecorations = new Set<{ readonly options: object; dispose(): void }>();
 
 export const window = {
   activeTextEditor: undefined as unknown,
-  visibleTextEditors: [],
-  onDidChangeVisibleTextEditors: () => ({ dispose: () => {} }),
+  visibleTextEditors: [] as MockEditor[],
+  onDidChangeVisibleTextEditors: (listener: (editors: readonly MockEditor[]) => void) => {
+    visibleEditorListeners.add(listener);
+    return new Disposable(() => visibleEditorListeners.delete(listener));
+  },
+  createTextEditorDecorationType: (options: object) => {
+    const decoration = { options, dispose: () => {
+      mockDecorations.delete(decoration);
+      for (const editor of window.visibleTextEditors) editor.decorations.delete(decoration);
+    } };
+    mockDecorations.add(decoration);
+    return decoration;
+  },
 };
 
 export const commands = {
@@ -232,10 +299,11 @@ export function createMockDocument(sourceText: string, uri?: string, version = 1
   const resolvedUri = uri ?? `file:///test-${nextMockDocId++}.py`;
   const lines = sourceText.split('\n');
   return {
-    uri: { toString: () => resolvedUri, fsPath: '/test.py' },
+    uri: { toString: () => resolvedUri, scheme: resolvedUri.split(':')[0], fsPath: path.join(path.sep, 'test.py') },
     languageId: 'python',
     version,
-    eol: EndOfLine.LF,
+    isClosed: false,
+    eol: /\r\n/.test(sourceText) ? EndOfLine.CRLF : EndOfLine.LF,
     getText: () => sourceText,
     lineAt: (line: number) => {
       const text = lines[line] ?? '';
@@ -256,4 +324,47 @@ export function createMockDocument(sourceText: string, uri?: string, version = 1
       return new Position(before.length - 1, before.at(-1)?.length ?? 0);
     },
   };
+}
+
+type MockDocument = ReturnType<typeof createMockDocument>;
+
+export function createMockEditor(document: MockDocument, position = new Position(0, 0)) {
+  const edits: TextEdit[] = [];
+  return {
+    document,
+    decorations: new Map<object, readonly Range[]>(),
+    edits,
+    options: { insertSpaces: true, tabSize: 4 },
+    selections: [new Selection(position, position)],
+    get selection() { return this.selections[0]!; },
+    set selection(selection: Selection) { this.selections = [selection]; },
+    edit: async (run: (builder: { replace(range: Range, text: string): void }) => void) => {
+      run({ replace: (range, text) => edits.push(TextEdit.replace(range, text)) });
+      return true;
+    },
+    setDecorations(style: object, ranges: readonly Range[]) { this.decorations.set(style, ranges); },
+  };
+}
+
+type MockEditor = ReturnType<typeof createMockEditor>;
+
+export function showMockEditors(...editors: MockEditor[]): void {
+  window.visibleTextEditors = editors;
+  window.activeTextEditor = editors[0];
+  for (const listener of visibleEditorListeners) listener(editors);
+}
+
+export function createMockExtensionContext(): ExtensionContext {
+  const state = new Map<string, unknown>();
+  return {
+    subscriptions: [],
+    extensionUri: Uri.file(process.cwd()),
+    globalState: {
+      get: (key: string) => state.get(key),
+      update: async (key: string, value: unknown) => {
+        if (value === undefined) state.delete(key);
+        else state.set(key, value);
+      },
+    },
+  } as unknown as ExtensionContext;
 }

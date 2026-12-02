@@ -119,6 +119,7 @@
     "dev": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "package": "node esbuild.mjs --production && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links"
   },
@@ -128,6 +129,7 @@
   "devDependencies": {
     "@types/node": "^22.13.0",
     "@types/vscode": "^1.90.0",
+    "@vitest/coverage-v8": "4.1.12",
     "@vscode/vsce": "4.1.1",
     "esbuild": "^0.25.0",
     "tree-sitter-wasms": "^0.1.13",

@@ -175,11 +175,12 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
         const passLine = document.lineAt(initPlan.replacePassRow);
         edit.replace(document.uri, passLine.range, assignLines);
       } else {
-        edit.insert(
-          document.uri,
-          new vscode.Position(initPlan.insertRow, 0),
-          `${assignLines}${eol}`,
-        );
+        const documentEnd = document.positionAt(sourceText.length);
+        if (initPlan.insertRow > documentEnd.line) {
+          edit.insert(document.uri, documentEnd, `${eol}${assignLines}`);
+        } else {
+          edit.insert(document.uri, new vscode.Position(initPlan.insertRow, 0), `${assignLines}${eol}`);
+        }
       }
 
       action.edit = edit;
