@@ -1,0 +1,99 @@
+{
+  "name": "pycharm-lite",
+  "displayName": "PyCharm Lite — Smart Python Ergonomics",
+  "description": "Lightweight, cross-platform PyCharm-like postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
+  "version": "0.1.0",
+  "publisher": "local-poc",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "python",
+    "pycharm",
+    "postfix",
+    "autocomplete",
+    "f-string",
+    "refactoring"
+  ],
+  "activationEvents": [
+    "onLanguage:python"
+  ],
+  "main": "./dist/extension.cjs",
+  "contributes": {
+    "commands": [
+      {
+        "command": "pycharmLite.completeStatement",
+        "title": "PyCharm Lite: Complete Current Statement"
+      },
+      {
+        "command": "pycharmLite.splitStringLine",
+        "title": "PyCharm Lite: Split String Literal Across Lines"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "pycharmLite.completeStatement",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "editorTextFocus && editorLangId == python"
+      },
+      {
+        "command": "pycharmLite.splitStringLine",
+        "key": "shift+alt+enter",
+        "mac": "shift+alt+enter",
+        "when": "editorTextFocus && editorLangId == python"
+      }
+    ],
+    "configuration": {
+      "title": "PyCharm Lite",
+      "properties": {
+        "pycharmLite.enablePostfix": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable PyCharm-style postfix completions (.print, .return, .if, .for, .nn, etc.)."
+        },
+        "pycharmLite.enableSmartSignatures": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable smart class/method signature completions, overrides, dict keys, and smart variable naming."
+        },
+        "pycharmLite.enableAutoFString": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically upgrade plain strings to f-strings when typing {variable} referencing an in-scope identifier."
+        },
+        "pycharmLite.enableCodeActions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable __init__ field auto-assignment and quote-cycling code actions."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs --production",
+    "dev": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "web-tree-sitter": "^0.25.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.3.2",
+    "esbuild": "^0.25.0",
+    "tree-sitter-wasms": "^0.1.13",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.7"
+  }
+}
