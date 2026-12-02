@@ -9,4 +9,6 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 AGENT.md
 .gitignore
+assets/*.svg
+*.vsix
 !dist/**
