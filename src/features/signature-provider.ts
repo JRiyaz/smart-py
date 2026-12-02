@@ -155,7 +155,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
   async provideCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,
-  ): Promise<vscode.CompletionItem[] | undefined> {
+  ): Promise<vscode.CompletionList | undefined> {
     const config = vscode.workspace.getConfiguration('pycharmLite', document.uri);
     if (!config.get<boolean>('enableSmartSignatures', true)) {
       return undefined;
@@ -195,7 +195,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
         position,
       );
 
-      return keys
+      const dictItems = keys
         .filter((k) => k.startsWith(typedKey))
         .map((key, idx) => {
           const item = new vscode.CompletionItem(
@@ -208,6 +208,8 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
           item.sortText = `\u0000_dictkey_${String(idx).padStart(2, '0')}`;
           return item;
         });
+
+      return dictItems.length > 0 ? new vscode.CompletionList(dictItems, true) : undefined;
     }
 
     // 2. Method / Function `def ...` smart signatures, dunders, and base overrides
@@ -324,7 +326,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
         items.push(fnItem);
       }
 
-      return items;
+      return new vscode.CompletionList(items, true);
     }
 
     // 3. Smart Class signature completion
@@ -359,7 +361,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
       subClassItem.range = replaceRange;
       subClassItem.sortText = '\u0000_cls_01';
 
-      return [classWithInit, subClassItem];
+      return new vscode.CompletionList([classWithInit, subClassItem], true);
     }
 
     // 4. Smart loop variable naming: `for | in users:` or `for |`
@@ -380,7 +382,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
         loopVarItem.insertText = suggestedVar;
         loopVarItem.range = replaceRange;
         loopVarItem.sortText = '\u0000_loopvar_00';
-        return [loopVarItem];
+        return new vscode.CompletionList([loopVarItem], true);
       }
     }
 
@@ -456,7 +458,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
         }
       }
 
-      return items.length > 0 ? items : undefined;
+      return items.length > 0 ? new vscode.CompletionList(items, true) : undefined;
     }
 
     return undefined;

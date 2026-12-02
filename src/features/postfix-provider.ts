@@ -25,8 +25,13 @@ const NEEDS_PARENS_FOR_NOT = new Set<string>([
   'await',
 ]);
 
+function escapedExpr(ctx: PostfixTargetContext): string {
+  return escapeSnippetPlaceholder(ctx.exprText);
+}
+
 function wrapIfCompound(ctx: PostfixTargetContext): string {
-  return NEEDS_PARENS_FOR_NOT.has(ctx.exprNodeType) ? `(${ctx.exprText})` : ctx.exprText;
+  const escaped = escapedExpr(ctx);
+  return NEEDS_PARENS_FOR_NOT.has(ctx.exprNodeType) ? `(${escaped})` : escaped;
 }
 
 export const POSTFIX_TEMPLATES = [
@@ -35,7 +40,7 @@ export const POSTFIX_TEMPLATES = [
     detail: 'print(expr)',
     description: 'Wrap expression in a print() call',
     standaloneOnly: true,
-    buildSnippet: (ctx) => `print(${ctx.exprText})$0`,
+    buildSnippet: (ctx) => `print(${escapedExpr(ctx)})$0`,
   },
   {
     trigger: 'return',
@@ -43,14 +48,14 @@ export const POSTFIX_TEMPLATES = [
     detail: 'return expr',
     description: 'Return expression from current function',
     standaloneOnly: true,
-    buildSnippet: (ctx) => `return ${ctx.exprText}$0`,
+    buildSnippet: (ctx) => `return ${escapedExpr(ctx)}$0`,
   },
   {
     trigger: 'if',
     detail: 'if expr:',
     description: 'Check truthiness of expression in an if-statement',
     standaloneOnly: true,
-    buildSnippet: (ctx) => `if ${ctx.exprText}:\n\t\${0:pass}`,
+    buildSnippet: (ctx) => `if ${escapedExpr(ctx)}:\n\t\${0:pass}`,
   },
   {
     trigger: 'nn',
@@ -58,7 +63,7 @@ export const POSTFIX_TEMPLATES = [
     detail: 'if expr is not None:',
     description: 'Guard that expression is not None',
     standaloneOnly: true,
-    buildSnippet: (ctx) => `if ${ctx.exprText} is not None:\n\t\${0:pass}`,
+    buildSnippet: (ctx) => `if ${escapedExpr(ctx)} is not None:\n\t\${0:pass}`,
   },
   {
     trigger: 'none',
@@ -66,7 +71,7 @@ export const POSTFIX_TEMPLATES = [
     detail: 'if expr is None:',
     description: 'Check whether expression is None',
     standaloneOnly: true,
-    buildSnippet: (ctx) => `if ${ctx.exprText} is None:\n\t\${0:pass}`,
+    buildSnippet: (ctx) => `if ${escapedExpr(ctx)} is None:\n\t\${0:pass}`,
   },
   {
     trigger: 'not',
@@ -80,7 +85,7 @@ export const POSTFIX_TEMPLATES = [
     detail: 'len(expr)',
     description: 'Wrap expression in len()',
     standaloneOnly: false,
-    buildSnippet: (ctx) => `len(${ctx.exprText})$0`,
+    buildSnippet: (ctx) => `len(${escapedExpr(ctx)})$0`,
   },
   {
     trigger: 'for',
@@ -89,7 +94,7 @@ export const POSTFIX_TEMPLATES = [
     standaloneOnly: true,
     buildSnippet: (ctx) => {
       const loopVar = escapeSnippetPlaceholder(inferLoopVariableName(ctx.exprText));
-      return `for \${1:${loopVar}} in ${ctx.exprText}:\n\t\${0:pass}`;
+      return `for \${1:${loopVar}} in ${escapedExpr(ctx)}:\n\t\${0:pass}`;
     },
   },
   {
@@ -100,7 +105,7 @@ export const POSTFIX_TEMPLATES = [
     standaloneOnly: true,
     buildSnippet: (ctx) => {
       const loopVar = escapeSnippetPlaceholder(inferLoopVariableName(ctx.exprText));
-      return `for \${1:i}, \${2:${loopVar}} in enumerate(${ctx.exprText}):\n\t\${0:pass}`;
+      return `for \${1:i}, \${2:${loopVar}} in enumerate(${escapedExpr(ctx)}):\n\t\${0:pass}`;
     },
   },
   {
@@ -111,7 +116,7 @@ export const POSTFIX_TEMPLATES = [
     standaloneOnly: true,
     buildSnippet: (ctx) => {
       const varName = escapeSnippetPlaceholder(inferVariableName(ctx.exprText));
-      return `\${1:${varName}} = ${ctx.exprText}$0`;
+      return `\${1:${varName}} = ${escapedExpr(ctx)}$0`;
     },
   },
   {
@@ -120,7 +125,7 @@ export const POSTFIX_TEMPLATES = [
     description: 'Wrap statement in a try / except block',
     standaloneOnly: true,
     buildSnippet: (ctx) =>
-      `try:\n\t${ctx.exprText}\nexcept \${1:Exception} as \${2:err}:\n\t\${0:raise}`,
+      `try:\n\t${escapedExpr(ctx)}\nexcept \${1:Exception} as \${2:err}:\n\t\${0:raise}`,
   },
   {
     trigger: 'await',
@@ -135,7 +140,7 @@ export const POSTFIX_TEMPLATES = [
     detail: 'isinstance(expr, Type)',
     description: 'Check runtime type with isinstance()',
     standaloneOnly: false,
-    buildSnippet: (ctx) => `isinstance(${ctx.exprText}, \${1:object})$0`,
+    buildSnippet: (ctx) => `isinstance(${escapedExpr(ctx)}, \${1:object})$0`,
   },
 ] as const satisfies readonly PostfixTemplateSpec[];
 
@@ -182,7 +187,7 @@ export class PostfixCompletionProvider implements vscode.CompletionItemProvider 
   async provideCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,
-  ): Promise<vscode.CompletionItem[] | undefined> {
+  ): Promise<vscode.CompletionList | undefined> {
     const config = vscode.workspace.getConfiguration('pycharmLite', document.uri);
     if (!config.get<boolean>('enablePostfix', true)) {
       return undefined;
@@ -203,17 +208,17 @@ export class PostfixCompletionProvider implements vscode.CompletionItemProvider 
       return undefined;
     }
 
-    const dotColumn = position.character - target.typedPrefix.length - 1;
-    const dotSuffixRange = new vscode.Range(
-      new vscode.Position(position.line, dotColumn),
+    const afterDotColumn = position.character - target.typedPrefix.length;
+    const suffixRange = new vscode.Range(
+      new vscode.Position(position.line, afterDotColumn),
       position,
     );
-    const exprDeleteRange = new vscode.Range(
+    const exprAndDotDeleteRange = new vscode.Range(
       new vscode.Position(target.startPosition.row, target.startPosition.column),
-      new vscode.Position(position.line, dotColumn),
+      new vscode.Position(position.line, afterDotColumn),
     );
 
-    return planned.map((entry, idx) => {
+    const items = planned.map((entry, idx) => {
       const item = new vscode.CompletionItem(
         {
           label: entry.key,
@@ -224,11 +229,13 @@ export class PostfixCompletionProvider implements vscode.CompletionItemProvider 
       item.detail = `PyCharm Lite Postfix: ${entry.detail}`;
       item.documentation = new vscode.MarkdownString(entry.description);
       item.insertText = new vscode.SnippetString(entry.snippet);
-      item.range = dotSuffixRange;
-      item.filterText = `.${entry.key}`;
+      item.range = suffixRange;
+      item.filterText = entry.key;
       item.sortText = `\u0000_postfix_${String(idx).padStart(2, '0')}`;
-      item.additionalTextEdits = [vscode.TextEdit.delete(exprDeleteRange)];
+      item.additionalTextEdits = [vscode.TextEdit.delete(exprAndDotDeleteRange)];
       return item;
     });
+
+    return new vscode.CompletionList(items, true);
   }
 }

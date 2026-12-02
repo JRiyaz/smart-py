@@ -91,6 +91,13 @@ export class CompletionItem {
   ) {}
 }
 
+export class CompletionList<T extends CompletionItem = CompletionItem> {
+  constructor(
+    public items: T[] = [],
+    public isIncomplete = false,
+  ) {}
+}
+
 export class CodeActionKind {
   static readonly QuickFix = new CodeActionKind('quickfix');
   static readonly RefactorRewrite = new CodeActionKind('refactor.rewrite');
@@ -117,13 +124,31 @@ export const TextDocumentChangeReason = {
   Redo: 2,
 } as const;
 
+const changeListeners = new Set<(event: unknown) => unknown>();
+export const appliedWorkspaceEdits: WorkspaceEdit[] = [];
+
 export const workspace = {
   getConfiguration: () => ({
     get: <T>(_key: string, defaultValue: T): T => defaultValue,
   }),
-  onDidChangeTextDocument: () => ({ dispose: () => {} }),
+  onDidChangeTextDocument: (listener: (event: unknown) => unknown) => {
+    changeListeners.add(listener);
+    return {
+      dispose: () => {
+        changeListeners.delete(listener);
+      },
+    };
+  },
   onDidCloseTextDocument: () => ({ dispose: () => {} }),
-  applyEdit: async () => true,
+  applyEdit: async (edit: WorkspaceEdit) => {
+    appliedWorkspaceEdits.push(edit);
+    return true;
+  },
+  emitDidChangeTextDocument: async (event: unknown) => {
+    for (const listener of changeListeners) {
+      await listener(event);
+    }
+  },
 };
 
 export const languages = {
@@ -131,8 +156,29 @@ export const languages = {
   registerCodeActionsProvider: () => ({ dispose: () => {} }),
 };
 
+const registeredCommands = new Map<string, (...args: unknown[]) => unknown>();
+
+export const window: { activeTextEditor: unknown } = {
+  activeTextEditor: undefined,
+};
+
 export const commands = {
+  registerCommand: (id: string, handler: (...args: unknown[]) => unknown) => {
+    registeredCommands.set(id, handler);
+    return {
+      dispose: () => {
+        registeredCommands.delete(id);
+      },
+    };
+  },
   registerTextEditorCommand: () => ({ dispose: () => {} }),
+  executeCommand: async (id: string, ...args: unknown[]) => {
+    const fn = registeredCommands.get(id);
+    if (!fn) {
+      throw new Error(`Command not registered: ${id}`);
+    }
+    return await fn(...args);
+  },
 };
 
 export const Uri = {

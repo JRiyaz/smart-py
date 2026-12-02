@@ -53,6 +53,12 @@ const buildOptions = {
   target: 'node20',
   outfile: path.join(__dirname, 'dist', 'extension.cjs'),
   external: ['vscode'],
+  banner: {
+    js: 'const __importMetaUrl = require("node:url").pathToFileURL(__filename).href;',
+  },
+  define: {
+    'import.meta.url': '__importMetaUrl',
+  },
   sourcemap: !isProduction,
   minify: isProduction,
   logLevel: 'info',

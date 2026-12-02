@@ -79,15 +79,20 @@ export class PythonAstEngine {
     }
 
     this.#initPromise ??= (async () => {
-      const { runtimeWasmPath, pythonWasmPath } = await resolveWasmPaths(this.#baseDir);
-      await Parser.init({
-        locateFile: () => runtimeWasmPath,
-      });
-      const pythonLanguage = await Language.load(pythonWasmPath);
-      const parser = new Parser();
-      parser.setLanguage(pythonLanguage);
-      this.#parser = parser;
-      return parser;
+      try {
+        const { runtimeWasmPath, pythonWasmPath } = await resolveWasmPaths(this.#baseDir);
+        await Parser.init({
+          locateFile: () => runtimeWasmPath,
+        });
+        const pythonLanguage = await Language.load(pythonWasmPath);
+        const parser = new Parser();
+        parser.setLanguage(pythonLanguage);
+        this.#parser = parser;
+        return parser;
+      } catch (err) {
+        this.#initPromise = null;
+        throw err;
+      }
     })();
 
     return this.#initPromise;

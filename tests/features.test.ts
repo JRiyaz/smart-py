@@ -7,12 +7,19 @@ import {
   inferLoopVariableName,
   inferVariableName,
 } from '../src/core/text-utils.js';
-import { planAutoFStringUpgrade } from '../src/features/auto-fstring.js';
+import {
+  planAutoFStringUpgrade,
+  registerAutoFStringListener,
+} from '../src/features/auto-fstring.js';
 import { PyCharmLiteCodeActionProvider, planInitFieldAssignments } from '../src/features/code-actions.js';
-import { planCompleteStatement, planSplitStringAtOffset } from '../src/features/commands.js';
+import {
+  planCompleteStatement,
+  planSplitStringAtOffset,
+  registerSmartCommands,
+} from '../src/features/commands.js';
 import { PostfixCompletionProvider, planPostfixTemplates } from '../src/features/postfix-provider.js';
 import { SmartSignatureCompletionProvider } from '../src/features/signature-provider.js';
-import { createMockDocument } from './__mocks__/vscode.js';
+import { appliedWorkspaceEdits, createMockDocument } from './__mocks__/vscode.js';
 
 const engine = new PythonAstEngine();
 
@@ -64,16 +71,31 @@ describe('Postfix Completions (Tree-sitter AST)', () => {
     const planned = planPostfixTemplates(target!);
     expect(planned.map((p) => p.key)).toEqual(['not']);
 
-    // Verify PostfixCompletionProvider generates valid single-line range + additionalTextEdits
+    // Verify PostfixCompletionProvider generates valid single-line post-dot range + additionalTextEdits
     const provider = new PostfixCompletionProvider(engine);
     const doc = createMockDocument('    items[0].len');
-    const items = await provider.provideCompletionItems(
+    const list = await provider.provideCompletionItems(
       doc as unknown as vscode.TextDocument,
       new vscode.Position(0, '    items[0].len'.length),
     );
-    expect(items).toHaveLength(1);
-    expect((items?.[0]?.insertText as vscode.SnippetString).value).toBe('len(items[0])$0');
-    expect(items?.[0]?.additionalTextEdits).toHaveLength(1);
+    expect(list?.isIncomplete).toBe(true);
+    expect(list?.items).toHaveLength(1);
+    expect(list?.items[0]?.filterText).toBe('len');
+    expect((list?.items[0]?.range as vscode.Range | undefined)?.start.character).toBe(
+      '    items[0].'.length,
+    );
+    expect(list?.items[0]?.additionalTextEdits?.[0]?.range.end.character).toBe('    items[0].'.length);
+    expect((list?.items[0]?.insertText as vscode.SnippetString).value).toBe('len(items[0])$0');
+
+    // Verify dict/brace expressions escape `}` for SnippetString
+    const dictDoc = createMockDocument('{"id": 1}.print');
+    const dictList = await provider.provideCompletionItems(
+      dictDoc as unknown as vscode.TextDocument,
+      new vscode.Position(0, '{"id": 1}.print'.length),
+    );
+    expect((dictList?.items[0]?.insertText as vscode.SnippetString).value).toBe(
+      'print({"id": 1\\})$0',
+    );
   });
 });
 
@@ -91,10 +113,12 @@ describe('Smart Signatures, Overrides, Dict Keys & Context Snippets', () => {
     ].join('\n');
 
     const doc = createMockDocument(source);
-    const items = await provider.provideCompletionItems(
+    const list = await provider.provideCompletionItems(
       doc as unknown as vscode.TextDocument,
       new vscode.Position(5, 8),
     );
+    expect(list?.isIncomplete).toBe(true);
+    const items = list?.items;
 
     const labels = items?.map((item) =>
       typeof item.label === 'string' ? item.label : item.label.label,
@@ -113,12 +137,12 @@ describe('Smart Signatures, Overrides, Dict Keys & Context Snippets', () => {
   it('uses cls receiver under @classmethod', async () => {
     const source = ['class Factory:', '    @classmethod', '    def build'].join('\n');
     const doc = createMockDocument(source);
-    const items = await provider.provideCompletionItems(
+    const list = await provider.provideCompletionItems(
       doc as unknown as vscode.TextDocument,
       new vscode.Position(2, '    def build'.length),
     );
 
-    const firstSnippet = (items?.[0]?.insertText as vscode.SnippetString).value;
+    const firstSnippet = (list?.items[0]?.insertText as vscode.SnippetString).value;
     expect(firstSnippet).toContain('(cls${2:, args})');
   });
 
@@ -130,12 +154,12 @@ describe('Smart Signatures, Overrides, Dict Keys & Context Snippets', () => {
     ].join('\n');
 
     const doc = createMockDocument(source);
-    const items = await provider.provideCompletionItems(
+    const list = await provider.provideCompletionItems(
       doc as unknown as vscode.TextDocument,
       new vscode.Position(2, 'val = settings["'.length),
     );
 
-    const keys = items?.map((item) =>
+    const keys = list?.items.map((item) =>
       typeof item.label === 'string' ? item.label : item.label.label,
     );
     expect(keys).toEqual(['host', 'port', 'timeout']);
@@ -152,21 +176,21 @@ describe('Smart Signatures, Overrides, Dict Keys & Context Snippets', () => {
     ].join('\n');
 
     const doc = createMockDocument(source);
-    const superItems = await provider.provideCompletionItems(
+    const superList = await provider.provideCompletionItems(
       doc as unknown as vscode.TextDocument,
       new vscode.Position(5, '        super'.length),
     );
-    const superSnippet = (superItems?.[0]?.insertText as vscode.SnippetString).value;
+    const superSnippet = (superList?.items[0]?.insertText as vscode.SnippetString).value;
     expect(superSnippet).toBe('super().process(order_id, retry=retry)$0');
 
     // Smart instance naming at module level
     const instSource = 'class OrderValidator:\n    pass\n\norder_v';
     const instDoc = createMockDocument(instSource);
-    const instItems = await provider.provideCompletionItems(
+    const instList = await provider.provideCompletionItems(
       instDoc as unknown as vscode.TextDocument,
       new vscode.Position(3, 'order_v'.length),
     );
-    expect((instItems?.[0]?.insertText as vscode.SnippetString).value).toBe(
+    expect((instList?.items[0]?.insertText as vscode.SnippetString).value).toBe(
       '${1:order_validator} = OrderValidator(${2})$0',
     );
   });
@@ -183,6 +207,34 @@ describe('Auto f-String Upgrade', () => {
     const unknownSource = 'payload = "{\\"unknown_key\\": 1}"\n';
     const noEdit = await planAutoFStringUpgrade(engine, unknownSource, 15);
     expect(noEdit).toBeNull();
+  });
+
+  it('triggers f-string upgrade even when typing the closing quote at string end', async () => {
+    appliedWorkspaceEdits.length = 0;
+    const disposable = registerAutoFStringListener(engine);
+    try {
+      const text = 'user = "Ada"\nmsg = "Hello {user}"';
+      const doc = createMockDocument(text);
+      const closingQuoteCol = 'msg = "Hello {user}'.length;
+      await (vscode.workspace as unknown as {
+        emitDidChangeTextDocument: (e: unknown) => Promise<void>;
+      }).emitDidChangeTextDocument({
+        document: doc,
+        reason: undefined,
+        contentChanges: [
+          {
+            range: new vscode.Range(1, closingQuoteCol, 1, closingQuoteCol),
+            text: '"',
+          },
+        ],
+      });
+
+      expect(appliedWorkspaceEdits).toHaveLength(1);
+      expect(appliedWorkspaceEdits[0]?.edits[0]?.position).toEqual(new vscode.Position(1, 6));
+      expect(appliedWorkspaceEdits[0]?.edits[0]?.text).toBe('f');
+    } finally {
+      disposable.dispose();
+    }
   });
 });
 
@@ -241,5 +293,34 @@ describe('Complete Current Statement & Smart String Split', () => {
   it('infers clean snake_case and singularized names', () => {
     expect(inferVariableName('await client.fetch_user_profile(uid)')).toBe('user_profile');
     expect(inferLoopVariableName('company.addresses')).toBe('address');
+  });
+
+  it('executes registered smart commands via async editor.edit without nested edit transactions', async () => {
+    const disposables = registerSmartCommands(engine);
+    try {
+      const replaced: Array<{ range: vscode.Range; text: string }> = [];
+      const doc = createMockDocument('if check(x');
+      const mockEditor = {
+        document: doc,
+        selection: new vscode.Selection(new vscode.Position(0, 10), new vscode.Position(0, 10)),
+        edit: async (cb: (builder: { replace: (range: vscode.Range, text: string) => void }) => void) => {
+          cb({
+            replace: (range, text) => {
+              replaced.push({ range, text });
+            },
+          });
+          return true;
+        },
+      };
+      (vscode.window as { activeTextEditor: unknown }).activeTextEditor = mockEditor;
+
+      await vscode.commands.executeCommand('pycharmLite.completeStatement');
+      expect(replaced).toHaveLength(1);
+      expect(replaced[0]?.text).toBe('if check(x):\n    ');
+      expect(mockEditor.selection.active).toEqual(new vscode.Position(1, 4));
+    } finally {
+      (vscode.window as { activeTextEditor: unknown }).activeTextEditor = undefined;
+      for (const d of disposables) d.dispose();
+    }
   });
 });

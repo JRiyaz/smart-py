@@ -98,8 +98,11 @@ export function registerAutoFStringListener(
       return;
     }
 
-    const cursorOffset = event.document.offsetAt(change.range.start) + change.text.length;
-    const upgrade = await planAutoFStringUpgrade(engine, event.document.getText(), cursorOffset);
+    const probeOffset = Math.max(
+      0,
+      event.document.offsetAt(change.range.start) + change.text.length - 1,
+    );
+    const upgrade = await planAutoFStringUpgrade(engine, event.document.getText(), probeOffset);
     if (!upgrade) {
       return;
     }

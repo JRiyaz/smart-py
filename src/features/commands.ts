@@ -192,30 +192,42 @@ export async function planSplitStringAtOffset(
 export function registerSmartCommands(
   engine: PythonAstEngine = sharedAstEngine,
 ): vscode.Disposable[] {
-  const completeStmtDisposable = vscode.commands.registerTextEditorCommand(
+  const completeStmtDisposable = vscode.commands.registerCommand(
     'pycharmLite.completeStatement',
-    async (editor) => {
+    async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor || editor.document.languageId !== 'python') {
+        return;
+      }
+
       const { document, selection } = editor;
       const lineIndex = selection.active.line;
       const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
       const plan = planCompleteStatement(document.getText(), lineIndex);
       const currentLine = document.lineAt(lineIndex);
 
-      await editor.edit((editBuilder) => {
+      const applied = await editor.edit((editBuilder) => {
         editBuilder.replace(
           currentLine.range,
           `${plan.updatedCurrentLine}${eol}${plan.nextLineIndent}`,
         );
       });
 
-      const targetPos = new vscode.Position(lineIndex + 1, plan.nextLineIndent.length);
-      editor.selection = new vscode.Selection(targetPos, targetPos);
+      if (applied) {
+        const targetPos = new vscode.Position(lineIndex + 1, plan.nextLineIndent.length);
+        editor.selection = new vscode.Selection(targetPos, targetPos);
+      }
     },
   );
 
-  const splitStringDisposable = vscode.commands.registerTextEditorCommand(
+  const splitStringDisposable = vscode.commands.registerCommand(
     'pycharmLite.splitStringLine',
-    async (editor) => {
+    async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor || editor.document.languageId !== 'python') {
+        return;
+      }
+
       const { document, selection } = editor;
       const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
       const offset = document.offsetAt(selection.active);
@@ -229,15 +241,17 @@ export function registerSmartCommands(
         new vscode.Position(plan.endRow, plan.endColumn),
       );
 
-      await editor.edit((editBuilder) => {
+      const applied = await editor.edit((editBuilder) => {
         editBuilder.replace(replaceRange, plan.replacement);
       });
 
-      const nextCursor = new vscode.Position(
-        plan.startRow + plan.cursorRowOffset,
-        plan.cursorColumn,
-      );
-      editor.selection = new vscode.Selection(nextCursor, nextCursor);
+      if (applied) {
+        const nextCursor = new vscode.Position(
+          plan.startRow + plan.cursorRowOffset,
+          plan.cursorColumn,
+        );
+        editor.selection = new vscode.Selection(nextCursor, nextCursor);
+      }
     },
   );
 
