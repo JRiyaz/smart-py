@@ -1,0 +1,171 @@
+export class Position {
+  constructor(
+    public readonly line: number,
+    public readonly character: number,
+  ) {}
+}
+
+export class Range {
+  public readonly start: Position;
+  public readonly end: Position;
+
+  constructor(startLine: Position | number, startChar: Position | number, endLine?: number, endChar?: number) {
+    if (startLine instanceof Position && startChar instanceof Position) {
+      this.start = startLine;
+      this.end = startChar;
+    } else {
+      this.start = new Position(startLine as number, startChar as number);
+      this.end = new Position(endLine ?? (startLine as number), endChar ?? (startChar as number));
+    }
+  }
+}
+
+export class Selection extends Range {
+  public readonly anchor: Position;
+  public readonly active: Position;
+
+  constructor(anchor: Position, active: Position) {
+    super(anchor, active);
+    this.anchor = anchor;
+    this.active = active;
+  }
+}
+
+export class SnippetString {
+  constructor(public readonly value: string) {}
+}
+
+export class MarkdownString {
+  constructor(public readonly value: string) {}
+}
+
+export class TextEdit {
+  constructor(
+    public readonly range: Range,
+    public readonly newText: string,
+  ) {}
+
+  static delete(range: Range): TextEdit {
+    return new TextEdit(range, '');
+  }
+
+  static replace(range: Range, newText: string): TextEdit {
+    return new TextEdit(range, newText);
+  }
+}
+
+export class WorkspaceEdit {
+  public readonly edits: Array<{ uri: unknown; range?: Range; position?: Position; text: string }> = [];
+
+  insert(uri: unknown, position: Position, newText: string): void {
+    this.edits.push({ uri, position, text: newText });
+  }
+
+  replace(uri: unknown, range: Range, newText: string): void {
+    this.edits.push({ uri, range, text: newText });
+  }
+}
+
+export const CompletionItemKind = {
+  Method: 1,
+  Function: 2,
+  Constructor: 3,
+  Variable: 5,
+  Class: 6,
+  Snippet: 14,
+  Constant: 20,
+} as const;
+
+export class CompletionItem {
+  public detail?: string;
+  public documentation?: MarkdownString | string;
+  public insertText?: SnippetString | string;
+  public range?: Range;
+  public filterText?: string;
+  public sortText?: string;
+  public additionalTextEdits?: TextEdit[];
+
+  constructor(
+    public readonly label: string | { label: string; description?: string },
+    public readonly kind?: number,
+  ) {}
+}
+
+export class CodeActionKind {
+  static readonly QuickFix = new CodeActionKind('quickfix');
+  static readonly RefactorRewrite = new CodeActionKind('refactor.rewrite');
+  constructor(public readonly value: string) {}
+}
+
+export class CodeAction {
+  public edit?: WorkspaceEdit;
+  public isPreferred?: boolean;
+
+  constructor(
+    public readonly title: string,
+    public readonly kind?: CodeActionKind,
+  ) {}
+}
+
+export const EndOfLine = {
+  LF: 1,
+  CRLF: 2,
+} as const;
+
+export const TextDocumentChangeReason = {
+  Undo: 1,
+  Redo: 2,
+} as const;
+
+export const workspace = {
+  getConfiguration: () => ({
+    get: <T>(_key: string, defaultValue: T): T => defaultValue,
+  }),
+  onDidChangeTextDocument: () => ({ dispose: () => {} }),
+  onDidCloseTextDocument: () => ({ dispose: () => {} }),
+  applyEdit: async () => true,
+};
+
+export const languages = {
+  registerCompletionItemProvider: () => ({ dispose: () => {} }),
+  registerCodeActionsProvider: () => ({ dispose: () => {} }),
+};
+
+export const commands = {
+  registerTextEditorCommand: () => ({ dispose: () => {} }),
+};
+
+export const Uri = {
+  file: (fsPath: string) => ({ fsPath, toString: () => `file://${fsPath}` }),
+  joinPath: (base: { fsPath: string }, ...segments: string[]) => ({
+    fsPath: [base.fsPath, ...segments].join('/'),
+  }),
+};
+
+let nextMockDocId = 1;
+
+export function createMockDocument(sourceText: string, uri?: string, version = 1) {
+  const resolvedUri = uri ?? `file:///test-${nextMockDocId++}.py`;
+  const lines = sourceText.split('\n');
+  return {
+    uri: { toString: () => resolvedUri, fsPath: '/test.py' },
+    languageId: 'python',
+    version,
+    eol: EndOfLine.LF,
+    getText: () => sourceText,
+    lineAt: (line: number) => {
+      const text = lines[line] ?? '';
+      return {
+        text,
+        range: new Range(new Position(line, 0), new Position(line, text.length)),
+      };
+    },
+    offsetAt: (pos: Position) => {
+      let offset = 0;
+      for (let i = 0; i < pos.line; i++) {
+        offset += (lines[i]?.length ?? 0) + 1;
+      }
+      return offset + pos.character;
+    },
+  };
+}
