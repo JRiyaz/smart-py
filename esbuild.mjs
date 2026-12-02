@@ -14,25 +14,7 @@ async function copyWasmAssets() {
   const distDir = path.join(__dirname, 'dist');
   await mkdir(distDir, { recursive: true });
 
-  const runtimeWasmCandidates = [
-    () => require.resolve('web-tree-sitter/tree-sitter.wasm'),
-    () => path.join(path.dirname(require.resolve('web-tree-sitter/package.json')), 'tree-sitter.wasm'),
-  ];
-
-  let runtimeWasmPath = '';
-  for (const resolveCandidate of runtimeWasmCandidates) {
-    try {
-      runtimeWasmPath = resolveCandidate();
-      break;
-    } catch {
-      // try next candidate
-    }
-  }
-
-  if (!runtimeWasmPath) {
-    throw new Error('Could not resolve tree-sitter.wasm from web-tree-sitter');
-  }
-
+  const runtimeWasmPath = require.resolve('web-tree-sitter/tree-sitter.wasm');
   const pythonWasmPath = path.join(
     path.dirname(require.resolve('tree-sitter-wasms/package.json')),
     'out',

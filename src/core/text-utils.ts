@@ -2,7 +2,6 @@ const CAMEL_BOUNDARY_RE = /([A-Z]+)([A-Z][a-z])|([a-z\d])([A-Z])/g;
 const NON_IDENT_SPLIT_RE = /[^A-Za-z0-9]+/;
 const VERB_PREFIX_RE = /^(?:get|fetch|find|load|read|create|build|make|compute|calculate|parse|resolve)_(.+)$/;
 const LEADING_WS_RE = /^[\t ]*/;
-const STRING_LITERAL_RE = /^([rRuUbBfF]{0,2})('''|"""|' |"|'|")([\s\S]*)\2$/;
 const PYTHON_IDENT_RE = /^[A-Za-z_]\w*$/;
 
 const PYTHON_KEYWORDS = new Set<string>([
@@ -23,6 +22,11 @@ const IRREGULAR_SINGULARS = new Map<string, string>([
   ['vertices', 'vertex'],
   ['matrices', 'matrix'],
   ['analyses', 'analysis'],
+  ['aliases', 'alias'],
+  ['buses', 'bus'],
+  ['gases', 'gas'],
+  ['quizzes', 'quiz'],
+  ['statuses', 'status'],
   ['criteria', 'criterion'],
   ['data', 'item'],
   ['series', 'item'],
@@ -70,9 +74,10 @@ export function singularize(word: string): string {
   }
 
   if (
-    (lower.endsWith('ses') ||
+    // Keep the stem's trailing e in words like databases and sizes.
+    (lower.endsWith('sses') ||
       lower.endsWith('xes') ||
-      lower.endsWith('zes') ||
+      lower.endsWith('zzes') ||
       lower.endsWith('ches') ||
       lower.endsWith('shes')) &&
     lower.length > 4
@@ -194,25 +199,34 @@ export function cyclePythonQuotes(literalText: string): string | null {
     [, prefix = '', quote = '', body = ''] = singleMatch;
   }
 
-  const isRaw = prefix.toLowerCase().includes('r');
+  const nextQuote = quote === "'" ? '"' : quote === '"' ? '"""' :
+    /[\r\n]/.test(body) ? (quote === '"""' ? "'''" : '"""') : "'";
+  const isRaw = /r/i.test(prefix);
+  const unescaped = isRaw ? body : body.replaceAll(/\\([\s\S])/g, (pair, ch: string) =>
+    ch === quote[0] ? ch : pair,
+  );
+  const delimiter = nextQuote[0]!;
+  let converted = '';
+  let quoteRun = 0;
+  for (let i = 0; i < unescaped.length; i++) {
+    const ch = unescaped[i]!;
+    if (ch === '\\') {
+      converted += unescaped.slice(i, i + 2);
+      i++;
+      quoteRun = 0;
+      continue;
+    }
 
-  if (quote === "'") {
-    const unescaped = isRaw ? body : body.replaceAll("\\'", "'");
-    const reescaped = isRaw ? unescaped : unescaped.replaceAll(/(?<!\\)"/g, '\\"');
-    return `${prefix}"${reescaped}"`;
+    quoteRun = ch === delimiter ? quoteRun + 1 : 0;
+    if (quoteRun === nextQuote.length || (quoteRun > 0 && i === unescaped.length - 1)) {
+      if (isRaw) return null;
+      converted += '\\';
+      quoteRun = 0;
+    }
+    converted += ch;
   }
 
-  if (quote === '"') {
-    const unescaped = isRaw ? body : body.replaceAll('\\"', '"');
-    return `${prefix}"""${unescaped}"""`;
-  }
-
-  // Triple quote -> single quote (only if single-line; otherwise switch ''' <-> """)
-  if (body.includes('\n') || body.includes('\r')) {
-    const nextTriple = quote === '"""' ? "'''" : '"""';
-    return `${prefix}${nextTriple}${body}${nextTriple}`;
-  }
-
-  const reescaped = isRaw ? body : body.replaceAll(/(?<!\\)'/g, "\\'");
-  return `${prefix}'${reescaped}'`;
+  // Don't rewrite escapes inside an f-string's expressions.
+  if (/f/i.test(prefix) && body.includes('{') && converted !== body) return null;
+  return `${prefix}${nextQuote}${converted}${nextQuote}`;
 }

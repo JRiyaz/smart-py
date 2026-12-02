@@ -1,3 +1,7 @@
+overrides:
+  # VSCE 4.1.1 still requests minimatch 10, which has no patched release.
+  '@vscode/vsce@4.1.1>minimatch': '^11.0.8'
+
 allowBuilds:
   esbuild: true
   '@vscode/vsce-sign': true

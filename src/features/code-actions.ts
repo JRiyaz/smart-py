@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import type { Node } from 'web-tree-sitter';
 import {
   findStringNodeAtOffset,
   resolveMethodScopeContext,
@@ -19,15 +20,33 @@ export async function planInitFieldAssignments(
   sourceText: string,
   row: number,
   column: number,
-  uri = 'transient://init.py',
+  uri?: string,
   version = 1,
 ): Promise<PlannedInitAssignment | null> {
-  const tree = await engine.parseDocument(uri, version, sourceText);
+  if (uri !== undefined) {
+    return engine.readDocument(uri, version, sourceText, (tree) =>
+      planFromTree(tree.rootNode, sourceText, row, column),
+    );
+  }
+  const tree = await engine.parseTransient(sourceText);
   if (!tree) {
     return null;
   }
 
-  const scope = resolveMethodScopeContext(tree.rootNode, sourceText, row, column);
+  try {
+    return planFromTree(tree.rootNode, sourceText, row, column);
+  } finally {
+    tree.delete();
+  }
+}
+
+function planFromTree(
+  rootNode: Node,
+  sourceText: string,
+  row: number,
+  column: number,
+): PlannedInitAssignment | null {
+  const scope = resolveMethodScopeContext(rootNode, sourceText, row, column);
   const fn = scope.enclosingFunction;
   if (!scope.enclosingClass || fn?.name !== '__init__') {
     return null;
@@ -78,9 +97,12 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
     }
 
     const sourceText = document.getText();
-    const uri = document.uri.toString();
-    const tree = await this.#engine.parseDocument(uri, document.version, sourceText);
-    if (!tree) {
+    const version = document.version;
+    const plans = await this.#engine.readDocument(document.uri.toString(), version, sourceText, (tree) => ({
+      init: planFromTree(tree.rootNode, sourceText, range.start.line, range.start.character),
+      string: findStringNodeAtOffset(tree.rootNode, document.offsetAt(range.start)),
+    }));
+    if (!plans || document.version !== version) {
       return undefined;
     }
 
@@ -88,14 +110,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
     const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
 
     // 1. __init__ parameter -> self.param = param auto-assignment
-    const initPlan = await planInitFieldAssignments(
-      this.#engine,
-      sourceText,
-      range.start.line,
-      range.start.character,
-      uri,
-      document.version,
-    );
+    const initPlan = plans.init;
 
     if (initPlan) {
       const assignLines = initPlan.unassignedNames
@@ -127,8 +142,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
     }
 
     // 2. Cycle string quotes ('...' <-> "..." <-> """...""")
-    const offset = document.offsetAt(range.start);
-    const strInfo = findStringNodeAtOffset(tree.rootNode, offset);
+    const strInfo = plans.string;
     if (strInfo) {
       const cycled = cyclePythonQuotes(strInfo.fullText);
       if (cycled && cycled !== strInfo.fullText) {

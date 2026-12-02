@@ -1,7 +1,9 @@
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
+import type { Tree } from 'web-tree-sitter';
 import { extractPostfixTarget } from '../src/core/ast-utils.js';
-import { PythonAstEngine } from '../src/core/parser.js';
+import { PythonAstEngine, sharedAstEngine } from '../src/core/parser.js';
+import { planCompleteStatement } from '../src/core/statement-utils.js';
 import {
   cyclePythonQuotes,
   inferLoopVariableName,
@@ -13,10 +15,10 @@ import {
 } from '../src/features/auto-fstring.js';
 import { PyCharmLiteCodeActionProvider, planInitFieldAssignments } from '../src/features/code-actions.js';
 import {
-  planCompleteStatement,
   planSplitStringAtOffset,
   registerSmartCommands,
 } from '../src/features/commands.js';
+import { activate } from '../src/extension.js';
 import { PostfixCompletionProvider, planPostfixTemplates } from '../src/features/postfix-provider.js';
 import { SmartSignatureCompletionProvider } from '../src/features/signature-provider.js';
 import {
@@ -30,6 +32,60 @@ const engine = new PythonAstEngine();
 
 afterAll(() => {
   engine.dispose();
+});
+
+it('registers both completion providers and code actions for Python notebook cells', async () => {
+  const completions = vi.spyOn(vscode.languages, 'registerCompletionItemProvider');
+  const actions = vi.spyOn(vscode.languages, 'registerCodeActionsProvider');
+  const subscriptions: vscode.Disposable[] = [];
+  try {
+    await activate({ subscriptions, extensionUri: vscode.Uri.file(process.cwd()) } as vscode.ExtensionContext);
+    for (const selector of [
+      ...completions.mock.calls.map(([selector]) => selector),
+      ...actions.mock.calls.map(([selector]) => selector),
+    ]) {
+      expect(selector).toEqual([
+        { language: 'python', scheme: 'file' },
+        { language: 'python', scheme: 'untitled' },
+        { language: 'python', scheme: 'vscode-notebook-cell' },
+      ]);
+    }
+    expect(completions).toHaveBeenCalledTimes(2);
+    expect(actions).toHaveBeenCalledTimes(1);
+    const cell = createMockDocument('data = {"host": 1}\ndata["', 'vscode-notebook-cell:///example.ipynb#1');
+    const provider = new SmartSignatureCompletionProvider(engine);
+    const list = await provider.provideCompletionItems(cell as unknown as vscode.TextDocument, new vscode.Position(1, 6));
+    expect(list?.items[0]?.insertText).toBe('host');
+  } finally {
+    await Promise.allSettled([sharedAstEngine.ensureParser()]);
+    subscriptions.forEach((disposable) => disposable.dispose());
+    completions.mockRestore();
+    actions.mockRestore();
+  }
+});
+
+it('reads concurrent document versions without invalidating trees or changing incremental parse results', async () => {
+  const uri = 'vscode-notebook-cell:///example.ipynb#2';
+  const read = (tree: Tree) => {
+    const tail = tree.rootNode.lastNamedChild;
+    return [tree.rootNode.toString(), tail?.startPosition, tail?.text];
+  };
+  const before = 'msg = "🙂"\r\nvalue = (1 + 2)';
+  const after = 'msg = "🙃"\r\n# note\r\nvalue = {"id": 2}';
+  const [first, second, older] = await Promise.all([
+    engine.readDocument(uri, 1, before, read),
+    engine.readDocument(uri, 2, after, read),
+    engine.readDocument(uri, 1, before, read),
+  ]);
+  const fresh = await engine.parseTransient(after);
+  try {
+    expect(first?.[2]).toBe('value = (1 + 2)');
+    expect(older).toEqual(first);
+    expect(second).toEqual(read(fresh!));
+  } finally {
+    fresh?.delete();
+    engine.evictDocument(uri);
+  }
 });
 
 describe('Postfix Completions (Tree-sitter AST)', () => {
@@ -83,7 +139,7 @@ describe('Postfix Completions (Tree-sitter AST)', () => {
       doc as unknown as vscode.TextDocument,
       new vscode.Position(0, '    items[0].len'.length),
     );
-    expect(list?.isIncomplete).toBe(true);
+    expect(list?.isIncomplete).toBe(false);
     expect(list?.items).toHaveLength(1);
     expect(list?.items[0]?.filterText).toBe('len');
     expect((list?.items[0]?.range as vscode.Range | undefined)?.start.character).toBe(
@@ -108,17 +164,37 @@ describe('Postfix Completions (Tree-sitter AST)', () => {
       dotDoc as unknown as vscode.TextDocument,
       new vscode.Position(0, '    self.li.'.length),
     );
-    expect(dotList?.items.length).toBeGreaterThan(5);
+    expect(dotList?.items.map((item) => item.filterText)).toEqual(expect.arrayContaining(['return', 'nn', 'notnull']));
+    expect(dotList?.items.map((item) => item.filterText)).not.toContain('ret');
     for (const item of dotList?.items ?? []) {
       expect(item.kind).toBe(vscode.CompletionItemKind.Snippet);
       expect((item.sortText ?? '') > '11.9999.__zzzz__').toBe(true);
       expect((item.sortText ?? '') > 'z_method').toBe(true);
     }
   });
+
+  it.each(['re', 'ret', 'return'])('offers one return snippet for .%s', async (prefix) => {
+    const text = `value.${prefix}`;
+    const list = await new PostfixCompletionProvider(engine).provideCompletionItems(
+      createMockDocument(text) as unknown as vscode.TextDocument,
+      new vscode.Position(0, text.length),
+    );
+    expect(list?.items.map((item) => item.filterText)).toEqual(['return']);
+    expect((list?.items[0]?.insertText as vscode.SnippetString).value).toBe('return value$0');
+  });
 });
 
 describe('Smart Signatures, Overrides, Dict Keys & Context Snippets', () => {
   const provider = new SmartSignatureCompletionProvider(engine);
+
+  it('does not read the full document for unrelated quotes or spaces', async () => {
+    const doc = createMockDocument('print("');
+    const getText = vi.spyOn(doc, 'getText');
+    expect(await provider.provideCompletionItems(
+      doc as unknown as vscode.TextDocument, new vscode.Position(0, 7),
+    )).toBeUndefined();
+    expect(getText).not.toHaveBeenCalled();
+  });
 
   it('auto-detects self, cls (@classmethod), and staticmethod receivers plus parent overrides', async () => {
     const source = [
@@ -150,6 +226,30 @@ describe('Smart Signatures, Overrides, Dict Keys & Context Snippets', () => {
     expect((overrideItem?.insertText as vscode.SnippetString).value).toContain(
       'return await super().fetch_one(item_id, strict=strict)',
     );
+    expect(overrideItem?.additionalTextEdits?.[0]?.newText).toBe('async ');
+    const getSnippet = (name: string) => (items?.find((item) =>
+      typeof item.label !== 'string' && item.label.label === name,
+    )?.insertText as vscode.SnippetString).value;
+    expect(getSnippet('__init__')).toContain('__init__(self${1})');
+    expect(getSnippet('__repr__')).toContain('return "SqlRepo(${0})"');
+  });
+
+  it.each([
+    ['self, value=1, /, optional=2, *, enabled, **kw', 'value, optional=optional, enabled=enabled, **kw'],
+    ['self, value=1, *args: int, enabled, **kw', 'value, *args, enabled=enabled, **kw'],
+  ])('forwards Python parameter kinds in both overrides and contextual super: %s', async (params, args) => {
+    const base = `class Base:\n    def run(${params}):\n        pass\nclass Child(Base):\n`;
+    const override = await provider.provideCompletionItems(
+      createMockDocument(`${base}    def ru`) as unknown as vscode.TextDocument,
+      new vscode.Position(4, 10),
+    );
+    expect(override?.items.map((item) => (item.insertText as vscode.SnippetString).value))
+      .toContainEqual(expect.stringContaining(`super().run(${args})`));
+    const contextual = await provider.provideCompletionItems(
+      createMockDocument(`${base}    def run(${params}):\n        super`) as unknown as vscode.TextDocument,
+      new vscode.Position(5, 13),
+    );
+    expect((contextual?.items[0]?.insertText as vscode.SnippetString).value).toBe(`super().run(${args})$0`);
   });
 
   it('uses cls receiver under @classmethod', async () => {
@@ -261,6 +361,14 @@ describe('Auto f-String Upgrade', () => {
       expect(appliedWorkspaceEdits).toHaveLength(1);
       expect(appliedWorkspaceEdits[0]?.edits[0]?.position).toEqual(new vscode.Position(1, 6));
       expect(appliedWorkspaceEdits[0]?.edits[0]?.text).toBe('f');
+
+      appliedWorkspaceEdits.length = 0;
+      const stale = (vscode.workspace as unknown as {
+        emitDidChangeTextDocument: (e: unknown) => Promise<void>;
+      }).emitDidChangeTextDocument(changeEvent);
+      doc.version++;
+      await stale;
+      expect(appliedWorkspaceEdits).toHaveLength(0);
     } finally {
       mockConfigValues.clear();
       disposable.dispose();
@@ -280,6 +388,8 @@ describe('Code Actions (__init__ Field Generation & Quote Cycling)', () => {
     expect(plan).not.toBeNull();
     expect(plan?.unassignedNames).toEqual(['host', 'port']);
     expect(plan?.replacePassRow).toBe(2);
+    expect((await planInitFieldAssignments(engine, source.replaceAll('host', 'user'), 1, 15))?.unassignedNames)
+      .toEqual(['user', 'port']);
 
     const actionProvider = new PyCharmLiteCodeActionProvider(engine);
     const doc = createMockDocument(source);
@@ -292,9 +402,29 @@ describe('Code Actions (__init__ Field Generation & Quote Cycling)', () => {
 
   it('cycles Python quotes cleanly while handling escaping', () => {
     expect(cyclePythonQuotes("'say \"hi\"'")).toBe('"say \\"hi\\""');
-    expect(cyclePythonQuotes('"say \\"hi\\""')).toBe('"""say "hi""""');
+    expect(cyclePythonQuotes('"say \\"hi\\""')).toBe('"""say "hi\\""""');
+    expect(cyclePythonQuotes(String.raw`'slash\\"'`)).toBe(String.raw`"slash\\\""`);
+    expect(cyclePythonQuotes(String.raw`"slash\\\""`)).toBe(String.raw`"""slash\\\""""`);
+    expect(cyclePythonQuotes(`r'raw " quote'`)).toBeNull();
     expect(cyclePythonQuotes('f"hello"')).toBe('f"""hello"""');
     expect(cyclePythonQuotes('"""hello"""')).toBe("'hello'");
+  });
+
+  it('handles long continuations, triple-quoted strings and existing inline suites', () => {
+    const longHeader = ['if check(', ...Array.from({ length: 25 }, () => '    item,'), '    last)'].join('\n');
+    expect(planCompleteStatement(longHeader, 26)).toEqual({
+      updatedCurrentLine: '    last):', nextLineIndent: '    ',
+    });
+    const triple = ['if check("""', '    if fake [ #   ', '    end"""'].join('\n');
+    expect(planCompleteStatement(triple, 1)).toEqual({
+      updatedCurrentLine: '    if fake [ #   ', nextLineIndent: '    ',
+    });
+    expect(planCompleteStatement(triple, 2).updatedCurrentLine).toBe('    end"""):');
+    expect(planCompleteStatement('    if x: return  # done', 0)).toEqual({
+      updatedCurrentLine: '    if x: return  # done', nextLineIndent: '    ',
+    });
+    expect(planCompleteStatement('    case   = value', 0).updatedCurrentLine).toBe('    case   = value');
+    expect(planCompleteStatement('match value', 0).updatedCurrentLine).toBe('match value:');
   });
 });
 
@@ -348,6 +478,13 @@ describe('Complete Current Statement & Smart String Split', () => {
   it('infers clean snake_case and singularized names', () => {
     expect(inferVariableName('await client.fetch_user_profile(uid)')).toBe('user_profile');
     expect(inferLoopVariableName('company.addresses')).toBe('address');
+    expect(inferLoopVariableName('db.databases')).toBe('database');
+    expect(inferLoopVariableName('cfg.responses')).toBe('response');
+    expect(inferLoopVariableName('job.statuses')).toBe('status');
+    expect(inferLoopVariableName('game.quizzes')).toBe('quiz');
+    expect(planCompleteStatement('    match = re.match(p, s', 0).updatedCurrentLine).toBe(
+      '    match = re.match(p, s)',
+    );
   });
 
   it('executes Complete Statement and Enter-inside-string commands cleanly with fallback outside strings', async () => {

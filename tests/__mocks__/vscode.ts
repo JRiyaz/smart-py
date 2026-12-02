@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 export class Position {
   constructor(
     public readonly line: number,
@@ -194,7 +196,7 @@ export const commands = {
 export const Uri = {
   file: (fsPath: string) => ({ fsPath, toString: () => `file://${fsPath}` }),
   joinPath: (base: { fsPath: string }, ...segments: string[]) => ({
-    fsPath: [base.fsPath, ...segments].join('/'),
+    fsPath: path.join(base.fsPath, ...segments),
   }),
 };
 

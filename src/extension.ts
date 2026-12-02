@@ -9,6 +9,7 @@ import { SmartSignatureCompletionProvider } from './features/signature-provider.
 const PYTHON_SELECTOR: vscode.DocumentSelector = [
   { language: 'python', scheme: 'file' },
   { language: 'python', scheme: 'untitled' },
+  { language: 'python', scheme: 'vscode-notebook-cell' },
 ];
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {

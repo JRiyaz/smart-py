@@ -2,12 +2,14 @@
 
 Lightweight, cross-platform Python ergonomics inspired by JetBrains PyCharm—powered by **TypeScript** and **WebAssembly (`web-tree-sitter`)** with zero OS-specific binaries or Python runtime overhead.
 
+Works in `.py` files, untitled Python buffers, and Python code cells in `.ipynb` notebooks. Analysis is scoped to the current cell, so names and dictionary keys defined in other cells aren't suggested.
+
 ## Features
 
 ### 1. Postfix Completions
 Type `.` after any Python expression (including calls, subscripts, and multiline chains):
 - `expr.print` → `print(expr)`
-- `expr.return` / `expr.ret` → `return expr`
+- `expr.return` → `return expr` (typing `expr.ret` selects the same completion)
 - `expr.if` → `if expr:`
 - `expr.nn` → `if expr is not None:`
 - `expr.none` → `if expr is None:`
@@ -40,6 +42,8 @@ Disabled by default for seamless compatibility with Pyright / BasedPyright (`"py
 
 ## Development
 
+Use Node.js 22.12 or later and pnpm.
+
 ```bash
 pnpm install
 pnpm typecheck
@@ -55,7 +59,7 @@ This extension is for personal use only and is **never published** to the Market
 ### Run in a development host (no install)
 1. `pnpm install`
 2. Open this folder in VS Code and press `F5` (uses [.vscode/launch.json](.vscode/launch.json)). A new *Extension Development Host* window opens with the extension loaded.
-3. Open a `.py` file in that window to try it out. Use `pnpm dev` for rebuild-on-save, then `Ctrl+R` in the host window to reload.
+3. Open a `.py` file or edit a Python code cell in an `.ipynb` notebook in that window. Use `pnpm dev` for rebuild-on-save, then `Ctrl+R` in the host window to reload.
 
 ### Build the `.vsix`
 ```bash
@@ -64,21 +68,21 @@ pnpm typecheck
 pnpm test
 pnpm package        # runs the production build, then creates pycharm-lite-<version>.vsix
 ```
-The file is created in the project root (e.g. `pycharm-lite-0.1.0.vsix`).
+The file is created in the project root (e.g. `pycharm-lite-0.1.4.vsix`).
 
 ### Install
 Either use the command line:
 ```bash
-code --install-extension pycharm-lite-0.1.0.vsix
+code --install-extension pycharm-lite-0.1.4.vsix
 ```
 or in VS Code: Extensions view → `...` menu → **Install from VSIX...** → pick the file. Then run **Developer: Reload Window**.
 
 ### Update an already installed version
-1. Bump `"version"` in [package.json](package.json) (e.g. `0.1.0` → `0.1.1`). VS Code ignores an install with the same or a lower version unless forced.
+1. Bump `"version"` in [package.json](package.json) (e.g. `0.1.4` → `0.1.5`). VS Code ignores an install with the same or a lower version unless forced.
 2. Rebuild: `pnpm package`
 3. Install the new file over the old one:
    ```bash
-   code --install-extension pycharm-lite-0.1.1.vsix --force
+   code --install-extension pycharm-lite-0.1.5.vsix --force
    ```
    `--force` replaces the installed version (it also lets you reinstall the same version or downgrade). The Extensions UI **Install from VSIX...** does the same.
 4. Run **Developer: Reload Window** (or restart VS Code).

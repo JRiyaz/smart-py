@@ -1,15 +1,51 @@
 import { access } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { Language, Parser, type Tree } from 'web-tree-sitter';
+import { Language, Parser, type Point, type Tree } from 'web-tree-sitter';
 
 interface CachedTreeEntry {
   readonly version: number;
-  readonly textLength: number;
+  readonly sourceText: string;
   readonly tree: Tree;
 }
 
 const MAX_CACHED_DOCUMENTS = 32;
+let runtimeInit: Promise<void> | undefined;
+
+function pointAt(text: string, index: number, start = 0, point: Point = { row: 0, column: 0 }): Point {
+  let { row, column } = point;
+  for (let i = start; i < index; i++) {
+    if (text.charCodeAt(i) === 10) {
+      row++;
+      column = 0;
+    } else {
+      column++;
+    }
+  }
+  return { row, column };
+}
+
+function editTree(tree: Tree, before: string, after: string): void {
+  let startIndex = 0;
+  let oldEndIndex = before.length;
+  let newEndIndex = after.length;
+  while (startIndex < oldEndIndex && startIndex < newEndIndex && before[startIndex] === after[startIndex]) {
+    startIndex++;
+  }
+  while (oldEndIndex > startIndex && newEndIndex > startIndex && before[oldEndIndex - 1] === after[newEndIndex - 1]) {
+    oldEndIndex--;
+    newEndIndex--;
+  }
+  const startPosition = pointAt(before, startIndex);
+  tree.edit({
+    startIndex,
+    oldEndIndex,
+    newEndIndex,
+    startPosition,
+    oldEndPosition: pointAt(before, oldEndIndex, startIndex, startPosition),
+    newEndPosition: pointAt(after, newEndIndex, startIndex, startPosition),
+  });
+}
 
 async function fileExists(targetPath: string): Promise<boolean> {
   try {
@@ -81,9 +117,13 @@ export class PythonAstEngine {
     this.#initPromise ??= (async () => {
       try {
         const { runtimeWasmPath, pythonWasmPath } = await resolveWasmPaths(this.#baseDir);
-        await Parser.init({
+        runtimeInit ??= Parser.init({
           locateFile: () => runtimeWasmPath,
+        }).catch((err: unknown) => {
+          runtimeInit = undefined;
+          throw err;
         });
+        await runtimeInit;
         const pythonLanguage = await Language.load(pythonWasmPath);
         const parser = new Parser();
         parser.setLanguage(pythonLanguage);
@@ -98,31 +138,52 @@ export class PythonAstEngine {
     return this.#initPromise;
   }
 
-  async parseDocument(uri: string, version: number, sourceText: string): Promise<Tree | null> {
-    const cached = this.#cache.get(uri);
-    if (cached?.version === version && cached.textLength === sourceText.length) {
-      return cached.tree;
-    }
-
+  // Read cached trees synchronously so another request cannot edit or evict one in use.
+  async readDocument<T>(
+    uri: string,
+    version: number,
+    sourceText: string,
+    read: (tree: Tree) => T,
+    variant?: 'postfix',
+  ): Promise<T | null> {
     const parser = await this.ensureParser();
-    const tree = parser.parse(sourceText);
-    if (!tree) {
-      return null;
+    const key = variant ? `postfix\0${uri}` : uri;
+    const cached = this.#cache.get(key);
+    if (cached?.sourceText === sourceText) {
+      if (version > cached.version) {
+        this.#cache.set(key, { ...cached, version });
+      }
+      return read(cached.tree);
     }
 
-    if (cached) {
-      cached.tree.delete();
-      this.#cache.delete(uri);
-    } else if (this.#cache.size >= MAX_CACHED_DOCUMENTS) {
-      const oldestKey = this.#cache.keys().next().value;
-      if (oldestKey !== undefined) {
-        this.#cache.get(oldestKey)?.tree.delete();
-        this.#cache.delete(oldestKey);
+    if (cached && version < cached.version) {
+      const tree = parser.parse(sourceText);
+      if (!tree) return null;
+      try {
+        return read(tree);
+      } finally {
+        tree.delete();
       }
     }
 
-    this.#cache.set(uri, { version, textLength: sourceText.length, tree });
-    return tree;
+    if (cached) {
+      editTree(cached.tree, cached.sourceText, sourceText);
+      this.#cache.delete(key);
+    }
+    let tree: Tree | null;
+    try {
+      tree = parser.parse(sourceText, cached?.tree);
+    } finally {
+      cached?.tree.delete();
+    }
+    if (!tree) return null;
+
+    if (this.#cache.size >= MAX_CACHED_DOCUMENTS) {
+      const oldestKey = this.#cache.keys().next().value;
+      if (oldestKey !== undefined) this.#evict(oldestKey);
+    }
+    this.#cache.set(key, { version, sourceText, tree });
+    return read(tree);
   }
 
   async parseTransient(sourceText: string): Promise<Tree | null> {
@@ -131,10 +192,15 @@ export class PythonAstEngine {
   }
 
   evictDocument(uri: string): void {
-    const existing = this.#cache.get(uri);
+    this.#evict(uri);
+    this.#evict(`postfix\0${uri}`);
+  }
+
+  #evict(key: string): void {
+    const existing = this.#cache.get(key);
     if (existing) {
       existing.tree.delete();
-      this.#cache.delete(uri);
+      this.#cache.delete(key);
     }
   }
 

@@ -22,6 +22,8 @@ export interface FunctionParamInfo {
   readonly rawText: string;
   readonly hasDefault: boolean;
   readonly isVariadic: boolean;
+  readonly isPositionalOnly: boolean;
+  readonly isKeywordOnly: boolean;
 }
 
 export interface EnclosingClassInfo {
@@ -83,6 +85,7 @@ export async function extractPostfixTarget(
   sourceText: string,
   row: number,
   column: number,
+  document?: { readonly uri: string; readonly version: number },
 ): Promise<PostfixTargetContext | null> {
   const lines = sourceText.split(/\r?\n/);
   const currentLine = lines[row];
@@ -119,63 +122,82 @@ export async function extractPostfixTarget(
   const lineEnding = sourceText.includes('\r\n') ? '\r\n' : '\n';
   const patchedSource = patchedLines.join(lineEnding);
 
+  const read = (root: Node) =>
+    readPostfixTarget(root, row, column, dotColumn, typedPrefix, currentLine, sourceText);
+  if (document) {
+    return engine.readDocument(
+      document.uri, document.version, patchedSource, (tree) => read(tree.rootNode), 'postfix',
+    );
+  }
   const tree = await engine.parseTransient(patchedSource);
   if (!tree) {
     return null;
   }
 
   try {
-    const sentinelPoint: Point = { row, column: dotColumn + 1 };
-    const leaf = tree.rootNode.descendantForPosition(sentinelPoint);
-    if (!leaf || leaf.type === 'comment') {
-      return null;
-    }
-
-    // Ensure cursor is not inside a string literal
-    let cursorCheck: Node | null = leaf;
-    while (cursorCheck) {
-      if (cursorCheck.type === 'string_content' || cursorCheck.type === 'interpolation') {
-        if (cursorCheck.startPosition.row < row || cursorCheck.startPosition.column <= dotColumn) {
-          if (cursorCheck.endPosition.row > row || cursorCheck.endPosition.column > dotColumn) {
-            return null;
-          }
-        }
-      }
-      cursorCheck = cursorCheck.parent;
-    }
-
-    let attrNode: Node | null = leaf;
-    while (attrNode && attrNode.type !== 'attribute') {
-      attrNode = attrNode.parent;
-    }
-
-    const objectNode = attrNode?.childForFieldName('object');
-    const attrField = attrNode?.childForFieldName('attribute');
-    if (!attrNode || !objectNode || attrField?.text !== POSTFIX_SENTINEL) {
-      return null;
-    }
-
-    const exprText = objectNode.text.trim();
-    if (!exprText) {
-      return null;
-    }
-
-    const parentType = attrNode.parent?.type ?? '';
-    const isStandaloneStatement = STATEMENT_CONTAINERS.has(parentType);
-
-    return {
-      exprText,
-      exprNodeType: objectNode.type,
-      typedPrefix,
-      startPosition: objectNode.startPosition,
-      endPosition: { row, column },
-      lineIndentation: getLineIndentation(currentLine),
-      indentUnit: detectIndentUnit(sourceText),
-      isStandaloneStatement,
-    };
+    return read(tree.rootNode);
   } finally {
     tree.delete();
   }
+}
+
+function readPostfixTarget(
+  root: Node,
+  row: number,
+  column: number,
+  dotColumn: number,
+  typedPrefix: string,
+  currentLine: string,
+  sourceText: string,
+): PostfixTargetContext | null {
+  const sentinelPoint: Point = { row, column: dotColumn + 1 };
+  const leaf = root.descendantForPosition(sentinelPoint);
+  if (!leaf || leaf.type === 'comment') {
+    return null;
+  }
+
+  // Ensure cursor is not inside a string literal
+  let cursorCheck: Node | null = leaf;
+  while (cursorCheck) {
+    if (cursorCheck.type === 'string_content' || cursorCheck.type === 'interpolation') {
+      if (cursorCheck.startPosition.row < row || cursorCheck.startPosition.column <= dotColumn) {
+        if (cursorCheck.endPosition.row > row || cursorCheck.endPosition.column > dotColumn) {
+          return null;
+        }
+      }
+    }
+    cursorCheck = cursorCheck.parent;
+  }
+
+  let attrNode: Node | null = leaf;
+  while (attrNode && attrNode.type !== 'attribute') {
+    attrNode = attrNode.parent;
+  }
+
+  const objectNode = attrNode?.childForFieldName('object');
+  const attrField = attrNode?.childForFieldName('attribute');
+  if (!attrNode || !objectNode || attrField?.text !== POSTFIX_SENTINEL) {
+    return null;
+  }
+
+  const exprText = objectNode.text.trim();
+  if (!exprText) {
+    return null;
+  }
+
+  const parentType = attrNode.parent?.type ?? '';
+  const isStandaloneStatement = STATEMENT_CONTAINERS.has(parentType);
+
+  return {
+    exprText,
+    exprNodeType: objectNode.type,
+    typedPrefix,
+    startPosition: objectNode.startPosition,
+    endPosition: { row, column },
+    lineIndentation: getLineIndentation(currentLine),
+    indentUnit: detectIndentUnit(sourceText),
+    isStandaloneStatement,
+  };
 }
 
 function extractDecorators(definitionOrDecoratedNode: Node): string[] {
@@ -199,12 +221,20 @@ function parseFunctionParams(paramsNode: Node | null): FunctionParamInfo[] {
     return [];
   }
 
+  const children = paramsNode.namedChildren;
+  const positionalSeparator = children.findIndex((child) => child?.type === 'positional_separator');
   const results: FunctionParamInfo[] = [];
-  for (const child of paramsNode.namedChildren) {
+  let keywordOnly = false;
+  for (const [index, child] of children.entries()) {
     if (!child) continue;
+    const flags = { isPositionalOnly: index < positionalSeparator, isKeywordOnly: keywordOnly };
     switch (child.type) {
+      case 'keyword_separator':
+        keywordOnly = true;
+        break;
       case 'identifier':
         results.push({
+          ...flags,
           name: child.text,
           rawText: child.text,
           hasDefault: false,
@@ -218,12 +248,14 @@ function parseFunctionParams(paramsNode: Node | null): FunctionParamInfo[] {
         const ident = isVariadic ? firstNamed?.firstNamedChild : firstNamed;
         if (ident) {
           results.push({
+            ...flags,
             name: ident.text,
             rawText: child.text,
             hasDefault: false,
             isVariadic,
           });
         }
+        keywordOnly ||= firstNamed?.type === 'list_splat_pattern';
         break;
       }
       case 'default_parameter':
@@ -231,6 +263,7 @@ function parseFunctionParams(paramsNode: Node | null): FunctionParamInfo[] {
         const nameNode = child.childForFieldName('name');
         if (nameNode) {
           results.push({
+            ...flags,
             name: nameNode.text,
             rawText: child.text,
             hasDefault: true,
@@ -244,17 +277,37 @@ function parseFunctionParams(paramsNode: Node | null): FunctionParamInfo[] {
         const inner = child.firstNamedChild;
         if (inner) {
           results.push({
+            ...flags,
             name: inner.text,
             rawText: child.text,
             hasDefault: false,
             isVariadic: true,
           });
         }
+        keywordOnly ||= child.type === 'list_splat_pattern';
         break;
       }
     }
   }
   return results;
+}
+
+function isAsyncFunction(fnNode: Node): boolean {
+  return fnNode.firstChild?.type === 'async';
+}
+
+/** Builds call-site arguments (`a, b=b, *args, **kwargs`) that forward the given parameters. */
+export function buildForwardedArgs(params: readonly FunctionParamInfo[]): string {
+  const hasPositionalSplat = params.some((p) => p.isVariadic && !p.rawText.startsWith('**'));
+  return params
+    .map((p) => {
+      if (p.rawText.startsWith('**')) return `**${p.name}`;
+      if (p.rawText.startsWith('*')) return `*${p.name}`;
+      return p.isKeywordOnly || (p.hasDefault && !p.isPositionalOnly && !hasPositionalSplat)
+        ? `${p.name}=${p.name}`
+        : p.name;
+    })
+    .join(', ');
 }
 
 function collectAssignedSelfAttributes(funcBodyNode: Node | null, receiverName: string): Set<string> {
@@ -385,7 +438,7 @@ export function resolveMethodScopeContext(
   let enclosingFunction: EnclosingFunctionInfo | null = null;
   if (funcNode) {
     const fnName = funcNode.childForFieldName('name')?.text ?? '';
-    const isAsync = funcNode.text.trimStart().startsWith('async ');
+    const isAsync = isAsyncFunction(funcNode);
     const decorators = extractDecorators(funcNode);
     const params = parseFunctionParams(funcNode.childForFieldName('parameters'));
     const receiverName = params[0]?.name ?? 'self';
@@ -501,21 +554,13 @@ export function collectInheritedMethods(
         (p, idx) => !(idx === 0 && (p.name === 'self' || p.name === 'cls')),
       );
 
-      const forwardedArgs = nonReceiverParams
-        .map((p) => {
-          if (p.rawText.startsWith('**')) return `**${p.name}`;
-          if (p.rawText.startsWith('*')) return `*${p.name}`;
-          return p.hasDefault ? `${p.name}=${p.name}` : p.name;
-        })
-        .join(', ');
-
       const returnTypeNode = fn.childForFieldName('return_type');
       results.push({
         name: methodName,
         baseClassName: baseName,
-        isAsync: fn.text.trimStart().startsWith('async '),
+        isAsync: isAsyncFunction(fn),
         paramsText: rawParamsText,
-        forwardedArgsText: forwardedArgs,
+        forwardedArgsText: buildForwardedArgs(nonReceiverParams),
         returnAnnotation: returnTypeNode?.text ?? null,
       });
     }

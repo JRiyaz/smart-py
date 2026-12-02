@@ -1,5 +1,7 @@
 import * as vscode from 'vscode';
+import type { Node } from 'web-tree-sitter';
 import {
+  buildForwardedArgs,
   collectInheritedMethods,
   collectLocalDictKeys,
   resolveMethodScopeContext,
@@ -39,7 +41,7 @@ const DUNDER_SPECS = [
     name: '__repr__',
     params: '',
     returnType: 'str',
-    body: 'return f"${self.__class__.__name__}(${0})"',
+    body: 'return "${self.__class__.__name__}(${0})"',
     summary: 'Developer-facing string representation',
   },
   {
@@ -144,6 +146,14 @@ const DICT_GET_KEY_RE = /\b([A-Za-z_]\w*)\.(?:get|pop|setdefault)\(\s*(['"])([A-
 const FOR_TARGET_RE = /^\s*(?:async\s+)?for\s+([A-Za-z_]\w*)?$/;
 const FOR_EXISTING_IN_RE = /^\s*(?:async\s+)?for\s+([A-Za-z_]\w*)?\s+in\s+(.+?):?\s*$/;
 const BARE_IDENT_STATEMENT_RE = /^\s*([a-z][a-z0-9_]*)$/;
+const SIGNATURE_TRIGGER_RES = [
+  DICT_BRACKET_KEY_RE,
+  DICT_GET_KEY_RE,
+  DEF_LINE_RE,
+  CLASS_LINE_RE,
+  FOR_TARGET_RE,
+  BARE_IDENT_STATEMENT_RE,
+] as const;
 
 export class SmartSignatureCompletionProvider implements vscode.CompletionItemProvider {
   readonly #engine: PythonAstEngine;
@@ -169,18 +179,29 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
       return undefined;
     }
 
-    const sourceText = document.getText();
-    const tree = await this.#engine.parseDocument(
-      document.uri.toString(),
-      document.version,
-      sourceText,
-    );
-    if (!tree) {
+    // Cheap line-level gate: skip full-document parsing unless a feature can apply
+    if (!SIGNATURE_TRIGGER_RES.some((re) => re.test(linePrefix))) {
       return undefined;
     }
 
-    const rootNode = tree.rootNode;
+    const sourceText = document.getText();
+    const version = document.version;
+    const result = await this.#engine.readDocument(
+      document.uri.toString(),
+      version,
+      sourceText,
+      (tree) => this.#provideFromTree(tree.rootNode, sourceText, lineText, position),
+    );
+    return document.version === version ? result ?? undefined : undefined;
+  }
 
+  #provideFromTree(
+    rootNode: Node,
+    sourceText: string,
+    lineText: string,
+    position: vscode.Position,
+  ): vscode.CompletionList | undefined {
+    const linePrefix = lineText.slice(0, position.character);
     // 1. Dict key completion: data["..."] or data.get("...")
     const dictMatch = DICT_BRACKET_KEY_RE.exec(linePrefix) ?? DICT_GET_KEY_RE.exec(linePrefix);
     if (dictMatch?.[1]) {
@@ -215,7 +236,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
     // 2. Method / Function `def ...` smart signatures, dunders, and base overrides
     const defMatch = DEF_LINE_RE.exec(linePrefix);
     if (defMatch) {
-      const [, , asyncKeyword, typedName = ''] = defMatch;
+      const [, indent = '', asyncKeyword, typedName = ''] = defMatch;
       const isAsyncTyped = Boolean(asyncKeyword);
       const scope = resolveMethodScopeContext(rootNode, sourceText, position.line, position.character);
       const replaceRange = new vscode.Range(
@@ -258,7 +279,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
             continue;
           }
           const returnSuffix = method.returnAnnotation ? ` -> ${method.returnAnnotation}` : '';
-          const superCallPrefix = method.isAsync || isAsyncTyped ? 'return await super()' : 'return super()';
+          const superCallPrefix = method.isAsync ? 'return await super()' : 'return super()';
           const bodyText = `${superCallPrefix}.${method.name}(${method.forwardedArgsText})`;
 
           const overrideItem = new vscode.CompletionItem(
@@ -270,8 +291,12 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
           );
           overrideItem.detail = `Override ${method.baseClassName}.${method.name}(${method.paramsText})${returnSuffix}`;
           overrideItem.insertText = new vscode.SnippetString(
-            `${method.name}(${method.paramsText})${returnSuffix}:\n\t\${0:${escapeSnippetPlaceholder(bodyText)}}`,
+            `${escapeSnippetPlaceholder(`${method.name}(${method.paramsText})${returnSuffix}`)}:\n\t\${0:${escapeSnippetPlaceholder(bodyText)}}`,
           );
+          if (method.isAsync && !isAsyncTyped) {
+            const defStart = new vscode.Position(position.line, indent.length);
+            overrideItem.additionalTextEdits = [new vscode.TextEdit(new vscode.Range(defStart, defStart), 'async ')];
+          }
           overrideItem.range = replaceRange;
           overrideItem.sortText = `\u0000_override_${String(idx).padStart(2, '0')}`;
           items.push(overrideItem);
@@ -289,7 +314,9 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
             continue;
           }
 
-          const paramList = dunder.params
+          const paramList = dunder.name === '__init__'
+            ? `${receiverAlone}${dunder.params}`
+            : dunder.params
             ? `${receiverPrefix}${dunder.params}`
             : receiverAlone;
 
@@ -413,14 +440,9 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
       // 5b. Contextual `super` inside a method
       if (scope.enclosingClass && scope.enclosingFunction && 'super'.startsWith(typedIdent)) {
         const fn = scope.enclosingFunction;
-        const forwarded = fn.params
-          .filter((p, idx) => !(idx === 0 && (p.name === 'self' || p.name === 'cls')))
-          .map((p) => {
-            if (p.rawText.startsWith('**')) return `**${p.name}`;
-            if (p.rawText.startsWith('*')) return `*${p.name}`;
-            return p.hasDefault ? `${p.name}=${p.name}` : p.name;
-          })
-          .join(', ');
+        const forwarded = buildForwardedArgs(
+          fn.params.filter((p, idx) => !(idx === 0 && (p.name === 'self' || p.name === 'cls'))),
+        );
         const awaitPrefix = fn.isAsync ? 'await ' : '';
         const superCall = `${awaitPrefix}super().${fn.name}(${forwarded})`;
 

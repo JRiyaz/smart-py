@@ -8,7 +8,7 @@
         "kind": "build",
         "isDefault": true
       },
-      "problemMatcher": ["$esbuild-watch", "$tsc"]
+      "problemMatcher": []
     }
   ]
 }

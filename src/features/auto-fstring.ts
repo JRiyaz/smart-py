@@ -103,8 +103,10 @@ export function registerAutoFStringListener(
       0,
       event.document.offsetAt(change.range.start) + change.text.length - 1,
     );
+    const requestedVersion = event.document.version;
     const upgrade = await planAutoFStringUpgrade(engine, event.document.getText(), probeOffset);
-    if (!upgrade) {
+    // Document changed while parsing: the planned position is stale
+    if (!upgrade || event.document.version !== requestedVersion) {
       return;
     }
 

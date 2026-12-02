@@ -43,8 +43,8 @@ export const POSTFIX_TEMPLATES = [
     buildSnippet: (ctx) => `print(${escapedExpr(ctx)})$0`,
   },
   {
+    // Typing `ret` already matches `return`; a second item would duplicate the snippet.
     trigger: 'return',
-    aliases: ['ret'],
     detail: 'return expr',
     description: 'Return expression from current function',
     standaloneOnly: true,
@@ -151,6 +151,9 @@ export interface PlannedPostfixItem {
   readonly snippet: string;
 }
 
+const POSTFIX_KEYS = (POSTFIX_TEMPLATES as readonly PostfixTemplateSpec[])
+  .flatMap((spec) => [spec.trigger, ...(spec.aliases ?? [])]);
+
 export function planPostfixTemplates(ctx: PostfixTargetContext): PlannedPostfixItem[] {
   const lowerPrefix = ctx.typedPrefix.toLowerCase();
   const matches: PlannedPostfixItem[] = [];
@@ -161,17 +164,16 @@ export function planPostfixTemplates(ctx: PostfixTargetContext): PlannedPostfixI
     }
 
     const keys = [spec.trigger, ...(spec.aliases ?? [])];
-    const matchedKey = keys.find((k) => k.startsWith(lowerPrefix));
-    if (!matchedKey) {
-      continue;
+    for (const key of keys) {
+      if (key.startsWith(lowerPrefix)) {
+        matches.push({
+          key,
+          detail: spec.detail,
+          description: spec.description,
+          snippet: spec.buildSnippet(ctx),
+        });
+      }
     }
-
-    matches.push({
-      key: matchedKey,
-      detail: spec.detail,
-      description: spec.description,
-      snippet: spec.buildSnippet(ctx),
-    });
   }
 
   return matches;
@@ -193,13 +195,20 @@ export class PostfixCompletionProvider implements vscode.CompletionItemProvider 
       return undefined;
     }
 
+    const prefix = /\.([a-z_]*)$/i.exec(document.lineAt(position.line).text.slice(0, position.character));
+    if (!prefix || !POSTFIX_KEYS.some((key) => key.startsWith(prefix[1]!.toLowerCase()))) {
+      return undefined;
+    }
+
+    const version = document.version;
     const target = await extractPostfixTarget(
       this.#engine,
       document.getText(),
       position.line,
       position.character,
+      { uri: document.uri.toString(), version },
     );
-    if (!target) {
+    if (!target || document.version !== version) {
       return undefined;
     }
 
@@ -237,6 +246,6 @@ export class PostfixCompletionProvider implements vscode.CompletionItemProvider 
       return item;
     });
 
-    return new vscode.CompletionList(items, true);
+    return new vscode.CompletionList(items, false);
   }
 }
