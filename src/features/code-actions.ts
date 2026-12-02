@@ -4,8 +4,12 @@ import {
   findStringNodeAtOffset,
   resolveMethodScopeContext,
 } from '../core/ast-utils.js';
+import { planConvertFString } from '../core/convert-fstring.js';
+import { planCreateMethodFromUsage } from '../core/create-method-from-usage.js';
 import { sharedAstEngine, type PythonAstEngine } from '../core/parser.js';
+import { planSurroundWith } from '../core/surround-with.js';
 import { cyclePythonQuotes } from '../core/text-utils.js';
+import { planUnwrapBlock } from '../core/unwrap-block.js';
 
 export interface PlannedInitAssignment {
   readonly unassignedNames: readonly string[];
@@ -90,24 +94,66 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
   async provideCodeActions(
     document: vscode.TextDocument,
     range: vscode.Range,
+    context?: vscode.CodeActionContext,
+    token?: vscode.CancellationToken,
   ): Promise<vscode.CodeAction[] | undefined> {
     const config = vscode.workspace.getConfiguration('pycharmLite', document.uri);
-    if (!config.get<boolean>('enableCodeActions', true)) {
+    if (!config.get<boolean>('enableCodeActions', true) || token?.isCancellationRequested) {
       return undefined;
     }
 
     const sourceText = document.getText();
     const version = document.version;
-    const plans = await this.#engine.readDocument(document.uri.toString(), version, sourceText, (tree) => ({
-      init: planFromTree(tree.rootNode, sourceText, range.start.line, range.start.character),
-      string: findStringNodeAtOffset(tree.rootNode, document.offsetAt(range.start)),
-    }));
-    if (!plans || document.version !== version) {
+    const start = document.offsetAt(range.start);
+    const end = document.offsetAt(range.end);
+    const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
+    const quickFix = !context?.only || context.only.contains(vscode.CodeActionKind.QuickFix);
+    const rewrite = !context?.only || context.only.contains(vscode.CodeActionKind.RefactorRewrite);
+    const editor = vscode.window.activeTextEditor;
+    const tabSize = editor?.document === document ? editor.options.tabSize : undefined;
+    const indentUnit = editor?.document === document && editor.options.insertSpaces === false
+      ? '\t' : ' '.repeat(typeof tabSize === 'number' && tabSize > 0 ? tabSize : 4);
+    const line = document.lineAt(range.start.line).text;
+    const plans = await this.#engine.readDocument(document.uri.toString(), version, sourceText, (tree) => {
+      if (token?.isCancellationRequested || document.version !== version) return null;
+      const root = tree.rootNode;
+      return {
+        init: quickFix ? planFromTree(root, sourceText, range.start.line, range.start.character) : null,
+        string: rewrite ? findStringNodeAtOffset(root, start) : null,
+        surround: rewrite && end > start ? planSurroundWith(root, sourceText, start, end, indentUnit, eol) : [],
+        unwrap: rewrite && end === start ? planUnwrapBlock(root, sourceText, start, eol) : null,
+        format: rewrite && (line.includes('.format') || line.includes('%')) ? planConvertFString(root, sourceText, start) : null,
+        method: quickFix && /\bself\s*\./.test(line) ? planCreateMethodFromUsage(root, sourceText, start, indentUnit, eol) : null,
+      };
+    });
+    if (!plans || document.version !== version || token?.isCancellationRequested) {
       return undefined;
     }
 
     const actions: vscode.CodeAction[] = [];
-    const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
+    for (const plan of plans.surround) {
+      const action = new vscode.CodeAction(plan.title, vscode.CodeActionKind.RefactorRewrite);
+      action.edit = new vscode.WorkspaceEdit();
+      action.edit.set(document.uri, [
+        vscode.SnippetTextEdit.replace(
+          new vscode.Range(document.positionAt(plan.start), document.positionAt(plan.end)),
+          new vscode.SnippetString(plan.text),
+        ),
+      ]);
+      actions.push(action);
+    }
+
+    for (const [title, plan, kind] of [
+      ['Unwrap if block', plans.unwrap, vscode.CodeActionKind.RefactorRewrite],
+      ['Convert to f-string', plans.format, vscode.CodeActionKind.RefactorRewrite],
+      [`Create method '${plans.method?.name}'`, plans.method, vscode.CodeActionKind.QuickFix],
+    ] as const) {
+      if (!plan) continue;
+      const action = new vscode.CodeAction(title, kind);
+      action.edit = new vscode.WorkspaceEdit();
+      action.edit.replace(document.uri, new vscode.Range(document.positionAt(plan.start), document.positionAt(plan.end)), plan.text);
+      actions.push(action);
+    }
 
     // 1. __init__ parameter -> self.param = param auto-assignment
     const initPlan = plans.init;

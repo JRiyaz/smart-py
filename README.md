@@ -6,6 +6,8 @@ Works in `.py` files, untitled Python buffers, and Python code cells in `.ipynb`
 
 ## Features
 
+See [FEATURE.md](FEATURE.md) for examples, settings, and limitations for every feature.
+
 ### 1. Postfix Completions
 Type `.` after any Python expression (including calls, subscripts, and multiline chains):
 - `expr.print` → `print(expr)`
@@ -35,14 +37,21 @@ Disabled by default for seamless compatibility with Pyright / BasedPyright (`"py
 ### 4. Code Actions (`Ctrl+.` / `Cmd+.`)
 - **Initialize Fields from `__init__`:** Generates `self.param = param` assignments for unassigned constructor parameters.
 - **Cycle String Quotes:** Switches `'...'` ↔ `"..."` ↔ `"""..."""` with automatic escaping.
+- **Surround With:** Select complete Python statements and wrap them in `if`, `try/except`, or `with` with editable placeholders.
+- **Unwrap If Block:** Lift the body of an `if` without `elif` or `else` and dedent it.
+- **Convert to f-string:** Rewrite simple one-field calls such as `"Hello, {}".format(name)` and `"Hello, %s" % (name,)`. `%s` preserves string conversion with `!s`; an unknown bare right operand is skipped because it could be the tuple of formatting arguments.
+- **Create Method from Usage:** Generate a method stub for `self.load(path, retries=3)` in a simple local class when no existing member matches.
 
 ### 5. Smart Editing Shortcuts
 - **Complete Current Statement (`Ctrl+Shift+Enter` / `Cmd+Shift+Enter`):** Closes unclosed quotes and brackets `()[]{}`, appends `:` on compound headers (`if`, `for`, `def`, `class`, etc.), and indents to the next line.
 - **Smart String Split (`Enter` inside string):** Pressing `Enter` anywhere inside a single-line Python string literal splits it cleanly across lines with preserved prefixes, quotes, and indentation.
+- **Syntax Siblings:** Run **PyCharm Lite: Select Next Syntax Sibling** or **Select Previous Syntax Sibling** from the Command Palette to move between arguments, collection elements, or sibling statements.
 
 ## Development
 
 Use Node.js 22.12 or later and pnpm.
+
+See [BUG.md](BUG.md) for fixed bugs, their solutions, and how they were verified.
 
 ```bash
 pnpm install

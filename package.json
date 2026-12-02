@@ -39,6 +39,14 @@
       {
         "command": "pycharmLite.onEnterKey",
         "title": "PyCharm Lite: Smart Enter (internal)"
+      },
+      {
+        "command": "pycharmLite.selectNextSyntaxSibling",
+        "title": "PyCharm Lite: Select Next Syntax Sibling"
+      },
+      {
+        "command": "pycharmLite.selectPreviousSyntaxSibling",
+        "title": "PyCharm Lite: Select Previous Syntax Sibling"
       }
     ],
     "menus": {
@@ -88,7 +96,7 @@
         "pycharmLite.enableCodeActions": {
           "type": "boolean",
           "default": true,
-          "description": "Enable __init__ field auto-assignment and quote-cycling code actions."
+          "description": "Enable Python code actions, including block rewrites, f-string conversion, and method generation."
         }
       }
     }

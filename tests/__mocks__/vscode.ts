@@ -58,6 +58,17 @@ export class TextEdit {
   }
 }
 
+export class SnippetTextEdit {
+  constructor(
+    public readonly range: Range,
+    public readonly snippet: SnippetString,
+  ) {}
+
+  static replace(range: Range, snippet: SnippetString): SnippetTextEdit {
+    return new SnippetTextEdit(range, snippet);
+  }
+}
+
 export class WorkspaceEdit {
   public readonly edits: Array<{ uri: unknown; range?: Range; position?: Position; text: string }> = [];
 
@@ -67,6 +78,10 @@ export class WorkspaceEdit {
 
   replace(uri: unknown, range: Range, newText: string): void {
     this.edits.push({ uri, range, text: newText });
+  }
+
+  set(uri: unknown, edits: readonly SnippetTextEdit[]): void {
+    for (const edit of edits) this.replace(uri, edit.range, edit.snippet.value);
   }
 }
 
@@ -224,6 +239,10 @@ export function createMockDocument(sourceText: string, uri?: string, version = 1
         offset += (lines[i]?.length ?? 0) + 1;
       }
       return offset + pos.character;
+    },
+    positionAt: (offset: number) => {
+      const before = sourceText.slice(0, offset).split('\n');
+      return new Position(before.length - 1, before.at(-1)?.length ?? 0);
     },
   };
 }

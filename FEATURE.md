@@ -1,0 +1,68 @@
+# Feature guide
+
+This guide covers the features implemented in the repository. They work in `.py` files, untitled Python buffers, and Python code cells in `.ipynb` notebooks. Analysis is local to the current document or cell: a name, class, or dictionary defined in another cell or file isn't available to these features.
+
+## Postfix completions
+
+Type `.` after a Python expression, then choose a PyCharm Lite suggestion. The extension replaces the expression and the typed suffix with the snippet. Statement templates such as `.return` and `.for` need a standalone expression; expression templates such as `.len` also work inside assignments and calls.
+
+| Trigger | Example result |
+| --- | --- |
+| `.print` | `value.print` → `print(value)` |
+| `.return` (`.ret` filters to it) | `value.return` → `return value` |
+| `.if` | `ready.if` → `if ready:` with an editable body |
+| `.nn`, `.notnull` | `value.nn` → `if value is not None:` |
+| `.none`, `.null` | `value.none` → `if value is None:` |
+| `.not` | `ready.not` → `not ready`; adds parentheses around compound operands when needed |
+| `.len` | `items.len` → `len(items)` |
+| `.for` | `users.for` → `for user in users:` |
+| `.enum`, `.enumerate` | `users.enum` → `for i, user in enumerate(users):` |
+| `.var`, `.let` | `UserService().var` → `user_service = UserService()` |
+| `.try` | Wraps `work()` in `try` / `except Exception as err`, with an editable handler |
+| `.await` | `task.await` → `await task` |
+| `.isinst`, `.isinstance` | `value.isinst` → `isinstance(value, object)` with an editable type |
+
+## Smart signatures and local completions
+
+| Feature | How it works |
+| --- | --- |
+| Function and method signatures | Type `def ` and choose the signature snippet. Inside a class it inserts `self`, uses `cls` under `@classmethod`, and omits the receiver under `@staticmethod`. Outside a class it offers a standalone function signature. |
+| Class templates | Type `class ` to get a class with an `__init__` or a subclass that calls `super().__init__()`. |
+| Same-document overrides | Type `def ` in a subclass and select a method from a base class defined in the same file or cell. The snippet copies the signature and creates a `super().method(...)` body with forwarded parameters. Async overrides use `async def` and `await`. |
+| Dunder signatures | Type `def __` in a class and choose a template: `__init__`, `__post_init__`, `__repr__`, `__str__`, `__len__`, `__iter__`, `__getitem__`, `__setitem__`, `__contains__`, `__eq__`, `__hash__`, `__call__`, `__enter__`, or `__exit__`. Type `async def __` for `__aenter__` and `__aexit__`. |
+| Contextual `main` and `super` | Complete `main` at module level to insert `if __name__ == "__main__":`. Complete `super` inside a method to call the corresponding base method with the current arguments. |
+| Constructor naming | Start typing a variable name such as `user_s` when `UserService` is defined in the current document. The completion inserts `user_service = UserService(...)` with an editable argument placeholder. |
+| Loop variable naming | Invoke completion in the target position of `for <cursor> in users:` to suggest `user`. The `.for` and `.enum` postfix templates infer names the same way. |
+| Dictionary keys | Type an opening quote in `settings["`, `settings.get("`, `settings.pop("`, or `settings.setdefault("` to suggest known literal keys from local dictionary definitions and assignments. |
+
+## String editing and conversion
+
+| Feature | How it works |
+| --- | --- |
+| Auto f-string upgrade | Opt in with `pycharmLite.enableAutoFString`. Typing a placeholder such as `{user}` in a supported plain string adds the `f` prefix once the extension recognizes a local identifier. It skips raw and byte strings. |
+| Convert to f-string | Open code actions (`Ctrl+.` / `Cmd+.`) on simple one-field formatting. `"Hi {}".format(name)` becomes `f"Hi {name}"`; `"Hi %s" % (name,)` becomes `f"Hi {name!s}"`, preserving `%s` string conversion. Simple scalar literals also work on the right of `%`. Unsupported format specs and unknown bare operands such as `% name` are left alone. |
+| Cycle string quotes | Open code actions inside a string to cycle single → double → triple double → single quotes. Multiline strings stay triple-quoted. The action adjusts escapes and is withheld when it can't safely rewrite the delimiter. |
+| Smart String Split | Press `Enter` within a supported single-line Python string to split it into adjacent literals, preserving its prefix and quote style. Parentheses are added when needed for implicit concatenation. Normal Enter still works outside strings, and the extension won't split inside an f-string interpolation. The Command Palette also exposes **PyCharm Lite: Split String Literal Across Lines**. |
+
+## Block, class, and selection tools
+
+| Feature | How it works |
+| --- | --- |
+| Complete Current Statement | Press `Ctrl+Shift+Enter` (`Cmd+Shift+Enter` on macOS) to complete missing delimiters, add a colon to a compound header when needed, and start an indented next line. For example, `if check(x` becomes `if check(x):` followed by an indented line. |
+| Initialize fields from `__init__` | Open code actions in a constructor to generate missing assignments such as `self.host = host`. Existing assignments are kept, variadic parameters are skipped, and a placeholder `pass` or `...` can be replaced. |
+| Surround With | Select complete sibling statements, open code actions, and choose **Surround with if**, **Surround with try/except**, or **Surround with context manager**. Use `Tab` to move between editable placeholders. Partial selections and selections containing multiline string literals are skipped. |
+| Unwrap If Block | Place the cursor inside a simple `if` and select **Unwrap if block** from code actions. It lifts and dedents the body. An `if` with `elif` or `else`, a header comment that would be lost, or an unsafe indentation change is skipped. |
+| Create Method from Usage | Open code actions at a call such as `self.load(path, retries=3)` to generate `def load(self, path, *, retries):` with a `raise NotImplementedError` stub. It works for simple local classes and skips cases such as inherited or existing members and calls with unpacked arguments. |
+| Syntax sibling selection | Run **PyCharm Lite: Select Next Syntax Sibling** or **PyCharm Lite: Select Previous Syntax Sibling** from the Command Palette. For example, from `first` in `send(first, second)`, the next command selects `second`. It doesn't wrap at the end of the syntax group. |
+
+## Settings
+
+| Setting | Default | Controls |
+| --- | --- | --- |
+| `pycharmLite.enablePostfix` | On | Postfix completions |
+| `pycharmLite.enableSmartSignatures` | On | Signatures, overrides, contextual snippets, naming, and dictionary keys |
+| `pycharmLite.enableAutoFString` | Off | Automatic f-string upgrade while typing; does not control the manual conversion action |
+| `pycharmLite.enableSmartStringSplit` | On | Automatic string splitting on Enter; the explicit command remains available |
+| `pycharmLite.enableCodeActions` | On | Field assignment, quote cycling, Surround With, Unwrap, f-string conversion, and method generation |
+
+See [BUG.md](BUG.md) for fixed defects and their solutions.

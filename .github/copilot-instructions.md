@@ -1,14 +1,16 @@
-# AGENT.md — PyCharm Lite for VS Code (`pycharm-lite`)
+# Copilot Instructions — PyCharm Lite for VS Code (`pycharm-lite`)
 
 ## 1. Project Overview & Scope
 
 `pycharm-lite` is a lightweight, universal VS Code extension that brings PyCharm's high-productivity Python micro-ergonomics, smart completions, and code intentions to VS Code—without running a heavy background indexer or external Python process.
 
+Support Python files, untitled Python buffers, and Python code cells in `.ipynb` notebooks. Analysis is local to the current document or cell; do not assume cross-cell state.
+
 ### In-Scope Features
 1. **Postfix Completions** (`CompletionItemProvider`)
    - Transform preceding expressions cleanly via dot-triggers:
      - `.print` → `print(expr)`
-     - `.return` / `.ret` → `return expr`
+     - `.return` → `return expr` (`.ret` filters to the same item; don't duplicate completion entries)
      - `.if` → `if expr:`
      - `.nn` → `if expr is not None:`
      - `.none` → `if expr is None:`
@@ -33,9 +35,13 @@
 5. **Code Intentions / Quick Actions** (`CodeActionProvider`)
    - **`__init__` Field Assignment:** Generate missing `self.param = param` assignments from `__init__` parameters in one click (`Alt+Enter` / `Ctrl+.`).
    - **Cycle String Quotes:** Seamlessly convert `'...'` ↔ `"..."` ↔ `"""..."""` while handling inner quote escaping cleanly.
+   - **Surround With / Unwrap:** Wrap complete sibling statements in a Python block, or lift a simple block's body without discarding alternative branches.
+   - **Convert to f-string:** Rewrite conservative, semantics-preserving subsets of `.format()` and `%s` formatting. Do not confuse this with the opt-in auto f-string listener.
+   - **Create Method from Usage:** Generate a local instance method stub from a `self.method(...)` call when the target can be resolved conservatively.
 6. **Smart Editing Commands** (`TextEditorCommand`)
    - **Complete Current Statement (`Ctrl+Shift+Enter` / `Cmd+Shift+Enter`):** Balance unclosed `()`, `[]`, `{}`, append `:` when on compound statement headers (`if`, `elif`, `else`, `for`, `while`, `def`, `class`, `with`, `try`, `except`, `finally`, `match`, `case`), and insert a properly indented newline.
    - **Smart String Split:** Split long string literals across lines cleanly with preserved quotes and indentation.
+   - **Syntax-aware Selection:** Navigate between meaningful Python syntax siblings without duplicating VS Code's built-in Expand Selection.
 
 ### Out-of-Scope
 - Full project-wide static type checking (delegated to Pylance / BasedPyright / `ty`).
@@ -51,7 +57,7 @@ All dependencies and build outputs **must** remain 100% OS-agnostic so a single 
 | :--- | :--- | :--- |
 | **Language** | TypeScript 5.x (`strict: true`, ESNext target) | Type-safe extension & AST logic |
 | **Package Manager** | `pnpm` | Fast, deterministic dependency management |
-| **AST Parser** | `web-tree-sitter` + `tree-sitter-wasms` (`tree-sitter-python.wasm`) | Fault-tolerant <2ms incremental Python parsing via WebAssembly (zero `node-gyp`) |
+| **AST Parser** | `web-tree-sitter` + `tree-sitter-wasms` (`tree-sitter-python.wasm`) | Fault-tolerant incremental Python parsing via WebAssembly (zero `node-gyp`) |
 | **Extension Host** | VS Code Extension API (`^1.90.0`) | Completion, CodeAction, DocumentChange, and Command providers |
 | **Bundler** | `esbuild` | Bundles extension + copies `.wasm` runtime assets into `dist/` |
 | **Test Runner** | `vitest` | Fast ESM unit & AST transformation tests |
@@ -71,11 +77,17 @@ Every contribution by an agent or developer **must** adhere to these rules:
 
 ### B. Optimized for Sub-Millisecond Latency
 - **Early Exit First:** Perform cheap string/character checks on the current line *before* requesting an AST parse or walking nodes.
-- **Version-Keyed AST Cache:** Cache parsed Tree-sitter `Tree` instances keyed by document URI + `document.version`. Dispose stale `Tree` objects (`tree.delete()`) to prevent WASM heap leaks.
+- **Version-Keyed AST Cache:** Reuse `PythonAstEngine.readDocument` for incremental, version-aware parsing; keep reads synchronous and never return a `Tree` or `Node` from the callback. Delete owned transient trees in `finally`.
 - **Zero Main-Thread Blocking:** Never use synchronous filesystem calls (`fs.readFileSync`) during editor interactions; initialize WASM once lazily as a shared singleton promise.
 - **Algorithmic Efficiency:** Use `Map` and `Set` for symbol/key lookups (`O(1)`) instead of repeated linear array scans.
+- **Keep Work Local:** Walk only the relevant nodes; don't scan a project or a whole AST on every keystroke. Reuse one parse across related actions, honor cancellation where available, and reject stale edits after async work. Measure hot-path changes rather than assuming a latency target was met.
 
 ### C. Reusable, Decoupled Architecture
+- **One Feature per File:** Put each new feature in its own named module. Keep registration and provider entry points thin; don't add unrelated feature logic to an existing feature file.
 - **Pure Core vs. VS Code Adapter:** Keep AST inspection, expression extraction, naming heuristics, and text-transform planners in reusable pure modules (`src/core/`) so multiple features share the same helpers and Vitest can test them directly without launching an Electron host.
 - **Data-Driven Registries:** Implement postfix templates, dunder signatures, and statement headers as declarative, extensible registries rather than monolithic `if/else` chains.
 - **Cross-Platform Paths:** Exclusively use `vscode.Uri.joinPath` or `node:path`—never hardcode `/` or `\` separators.
+- **Safe Rewrites:** Preserve evaluation order, indentation, line endings, and comments. If the AST is ambiguous or a rewrite cannot preserve intended behavior, don't offer the action.
+- **Verification:** Add focused regression tests for new behavior and representative rejected inputs. Run `pnpm typecheck`, `pnpm test`, and `pnpm build` as applicable. `pnpm package` rebuilds production assets before creating the universal VSIX. Use Node.js 22.12 or later.
+- **Bug Log:** In the same change as every bug fix, add or update an entry in the root [BUG.md](../BUG.md). Record the symptom and affected context, the reason it happened if known, what fixed it, and how the fix was verified. Link relevant issues, commits, or regression tests when available. Group related fixes without omitting distinct symptoms, and don't list an unresolved issue as fixed.
+- **Feature Guide:** In the same change that adds or changes a user-facing feature, update the root [FEATURE.md](../FEATURE.md). Explain how to trigger it, what it does, and where it works. Include an example, relevant settings or shortcuts, and important limitations when applicable. Update or remove the entry when the behavior changes or the feature is removed.

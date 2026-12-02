@@ -5,6 +5,7 @@ import { PyCharmLiteCodeActionProvider } from './features/code-actions.js';
 import { registerSmartCommands } from './features/commands.js';
 import { PostfixCompletionProvider } from './features/postfix-provider.js';
 import { SmartSignatureCompletionProvider } from './features/signature-provider.js';
+import { registerSyntaxSelectionCommands } from './features/syntax-selection-command.js';
 
 const PYTHON_SELECTOR: vscode.DocumentSelector = [
   { language: 'python', scheme: 'file' },
@@ -60,6 +61,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     autoFStringDisposable,
     cacheEvictionDisposable,
     ...commandDisposables,
+    ...registerSyntaxSelectionCommands(sharedAstEngine),
     { dispose: () => sharedAstEngine.dispose() },
   );
 }
