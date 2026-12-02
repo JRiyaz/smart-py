@@ -101,13 +101,13 @@
         },
         "pycharmLite.enableDocstringColors": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "scope": "application",
           "description": "Render triple-quoted Python docstrings in italic green without changing the active theme or color settings."
         },
         "pycharmLite.enableDebugConsoleColors": {
           "type": "boolean",
-          "default": false,
+          "default": true,
           "scope": "application",
           "description": "Apply the PyCharm Lite palette to five Debug Console colors only. Turn off to restore their previous user settings."
         }
