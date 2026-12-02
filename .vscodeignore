@@ -10,6 +10,7 @@ esbuild.mjs
 pnpm-lock.yaml
 pnpm-workspace.yaml
 AGENT.md
+keybindings.json
 .gitignore
 assets/*.svg
 *.vsix

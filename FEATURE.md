@@ -62,6 +62,10 @@ Both settings are off by default and independent. Neither switches your theme.
 - **Docstring colors:** Enable `pycharmLite.enableDocstringColors` to render triple-quoted docstrings in italic `#5F826B`. Module, class, and function docstrings are styled; other string literals aren't. Disabling it removes the styling immediately. This uses editor decorations, not `editor.tokenColorCustomizations`.
 - **Debug Console colors:** Enable `pycharmLite.enableDebugConsoleColors` to set the error and warning text to `#bbbbbb`, info to `#9cdcfe`, source labels to `#888888`, and the input icon to `#3399ff`. VS Code requires these five keys to be written to user-level `workbench.colorCustomizations`. Other keys and theme-specific overrides are left alone. Disable the option to restore the prior values, or remove values that weren't originally set. If you change one of those values yourself after enabling, disabling won't overwrite your change. Turn the option off before uninstalling to restore the backed-up settings.
 
+## Custom Keybindings
+
+The extension contributes 149 PyCharm-style shortcuts (Windows and macOS keys, with their original `when` clauses and `args`) via `contributes.keybindings` in `package.json`, mirroring [keybindings.json](keybindings.json). They apply globally, not only to Python files, and may override VS Code defaults (for example `Ctrl+N` opens Go to Symbol).
+
 ## Settings
 
 | Setting | Default | Controls |

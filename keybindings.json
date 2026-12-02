@@ -1,0 +1,1047 @@
+[
+    // ===== Editing: clipboard, lines, comments, formatting =====
+    {
+        "key": "ctrl+/",
+        "command": "editor.action.commentLine",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Toggles a line comment on the current line or selected lines",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+numpad_divide",
+        "command": "editor.action.commentLine",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Toggles a line comment on the current line or selected lines",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+/",
+        "command": "editor.action.blockComment",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Toggles a block comment around the selection",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+numpad_divide",
+        "command": "editor.action.blockComment",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Toggles a block comment around the selection",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+w",
+        "command": "editor.action.smartSelect.grow",
+        "when": "editorTextFocus",
+        "detail": "Expands the selection to the next larger syntax block",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+w",
+        "command": "editor.action.smartSelect.shrink",
+        "when": "editorTextFocus",
+        "detail": "Shrinks the selection back to the previous smaller block",
+        "native": "No"
+    },
+    {
+        "key": "alt+enter",
+        "command": "editor.action.quickFix",
+        "when": "editorHasCodeActionsProvider && editorTextFocus && !editorReadonly",
+        "detail": "Shows quick fixes and code actions at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+l",
+        "command": "editor.action.formatDocument",
+        "when": "editorHasDocumentFormattingProvider && editorTextFocus && !editorReadonly",
+        "detail": "Formats the whole file",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+l",
+        "command": "editor.action.formatSelection",
+        "when": "editorHasDocumentFormattingProvider && editorHasSelection && editorTextFocus && !editorReadonly",
+        "detail": "Formats only the selected code",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+x",
+        "command": "editor.action.clipboardCutAction",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Cuts the selection, or the whole line if nothing is selected",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+c",
+        "command": "editor.action.clipboardCopyAction",
+        "when": "editorTextFocus",
+        "detail": "Copies the selection, or the whole line if nothing is selected",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+v",
+        "command": "editor.action.clipboardPasteAction",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Pastes from the clipboard",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+d",
+        "command": "editor.action.copyLinesDownAction",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Duplicates the current line or selection below",
+        "native": "No"
+    },
+    {
+        "key": "cmd+d",
+        "command": "editor.action.copyLinesDownAction",
+        "when": "editorTextFocus && !editorReadonly && isMac",
+        "detail": "Duplicates the current line or selection below",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+y",
+        "command": "redo",
+        "when": "editorTextFocus && !editorReadonly && isMac",
+        "detail": "Redoes the last edit",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+y",
+        "command": "editor.action.deleteLines",
+        "when": "editorTextFocus && !editorReadonly && !isMac",
+        "detail": "Deletes the current line",
+        "native": "No"
+    },
+    {
+        "key": "cmd+y",
+        "command": "editor.action.deleteLines",
+        "when": "editorTextFocus && !editorReadonly && isMac",
+        "detail": "Deletes the current line",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+z",
+        "command": "undo",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Undoes the last edit",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "cmd+z",
+        "command": "undo",
+        "when": "editorTextFocus && !editorReadonly && isMac",
+        "detail": "Undoes the last edit",
+        "native": "Yes (macOS)"
+    },
+    {
+        "key": "ctrl+shift+j",
+        "command": "editor.action.joinLines",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Joins the current line with the next one",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+delete",
+        "command": "deleteWordRight",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Deletes from the cursor to the end of the word",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+backspace",
+        "command": "deleteWordLeft",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Deletes from the cursor to the start of the word",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "shift+alt+down",
+        "command": "editor.action.moveLinesDownAction",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Moves the current line or selection down",
+        "native": "No"
+    },
+    {
+        "key": "shift+alt+up",
+        "command": "editor.action.moveLinesUpAction",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Moves the current line or selection up",
+        "native": "No"
+    },
+    {
+        "key": "shift+f6",
+        "command": "editor.action.changeAll",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Selects all occurrences of the current word so they can be edited together (rename-like)",
+        "native": "No"
+    },
+    {
+        "key": "cmd+a",
+        "command": "editor.action.selectAll",
+        "when": "isMac",
+        "detail": "Selects all text in the editor",
+        "native": "Yes (macOS only)"
+    },
+    {
+        "key": "ctrl+a",
+        "command": "editor.action.selectAll",
+        "detail": "Selects all text in the editor",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+enter",
+        "command": "editor.action.insertLineBefore",
+        "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible && !notebookEditorFocused",
+        "detail": "Inserts a blank line above the current line and moves the cursor there (not in notebooks, where it runs the cell)",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "cmd+enter",
+        "command": "editor.action.insertLineBefore",
+        "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible && !notebookEditorFocused && isMac",
+        "detail": "Inserts a blank line above the current line and moves the cursor there (not in notebooks, where it runs the cell)",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+alt+enter",
+        "command": "editor.action.insertLineBefore",
+        "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible",
+        "detail": "Inserts a blank line above the current line and moves the cursor there (also works inside notebook cells)",
+        "native": "No"
+    },
+    {
+        "key": "cmd+alt+enter",
+        "command": "editor.action.insertLineBefore",
+        "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible && isMac",
+        "detail": "Inserts a blank line above the current line and moves the cursor there (also works inside notebook cells)",
+        "native": "No"
+    },
+    {
+        "key": "shift+enter",
+        "command": "editor.action.insertLineAfter",
+        "when": "editorTextFocus && !editorReadonly && !notebookEditorFocused",
+        "detail": "Inserts a blank line below the current line and moves the cursor there (not in notebooks, where it runs the cell)",
+        "native": "No"
+    },
+    {
+        "key": "shift+alt+enter",
+        "command": "editor.action.insertLineAfter",
+        "when": "editorTextFocus && !editorReadonly",
+        "detail": "Inserts a blank line below the current line and moves the cursor there (also works inside notebook cells)",
+        "native": "No"
+    },
+    // ===== Editing: cursor and selection =====
+    {
+        "key": "shift+alt+g",
+        "command": "editor.action.insertCursorAtEndOfEachLineSelected",
+        "when": "editorTextFocus",
+        "detail": "Adds a cursor at the end of every selected line",
+        "native": "No"
+    },
+    {
+        "key": "shift+alt+i",
+        "command": "-editor.action.insertCursorAtEndOfEachLineSelected",
+        "when": "editorTextFocus",
+        "detail": "Removes the default binding on this key: Adds a cursor at the end of every selected line",
+        "native": "No (removes a default binding)"
+    },
+    {
+        "key": "alt+j",
+        "command": "editor.action.addSelectionToNextFindMatch",
+        "when": "editorFocus",
+        "detail": "Adds the next occurrence of the selected text to the multi-selection",
+        "native": "No"
+    },
+    {
+        "key": "alt+shift+j",
+        "command": "cursorUndo",
+        "when": "editorTextFocus",
+        "detail": "Undoes the last cursor or selection movement (removes the last added occurrence)",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+alt+j",
+        "command": "editor.action.selectHighlights",
+        "when": "editorFocus",
+        "detail": "Selects all occurrences of the current word at once",
+        "native": "No"
+    },
+    {
+        "key": "alt+left",
+        "command": "cursorWordLeft",
+        "when": "editorTextFocus && isMac",
+        "detail": "Moves the cursor one word to the left",
+        "native": "Yes (macOS only)"
+    },
+    {
+        "key": "alt+right",
+        "command": "cursorWordEndRight",
+        "when": "editorTextFocus && isMac",
+        "detail": "Moves the cursor to the end of the next word",
+        "native": "Yes (macOS only)"
+    },
+    // ===== Code assistance: suggestions, hints, hover =====
+    {
+        "key": "ctrl+space",
+        "command": "editor.action.triggerSuggest",
+        "when": "editorHasCompletionItemProvider && editorTextFocus && !editorReadonly",
+        "detail": "Opens the code completion suggestions",
+        "native": "Yes (Windows and macOS)"
+    },
+    {
+        "key": "ctrl+shift+enter",
+        "command": "acceptSelectedSuggestion",
+        "when": "editorFocus && suggestWidgetVisible",
+        "detail": "Accepts the highlighted completion suggestion",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+p",
+        "command": "editor.action.triggerParameterHints",
+        "when": "editorHasSignatureHelpProvider && editorTextFocus",
+        "detail": "Shows the parameter hints of the function being called",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+q",
+        "command": "editor.action.showHover",
+        "when": "editorTextFocus",
+        "detail": "Shows the documentation hover for the symbol at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+f1",
+        "command": "workbench.action.showErrorsWarnings",
+        "when": "editorTextFocus",
+        "detail": "Shows the error or warning message at the cursor",
+        "native": "No"
+    },
+    // ===== Code folding =====
+    {
+        "key": "ctrl+=",
+        "command": "editor.unfold",
+        "when": "editorFocus",
+        "detail": "Expands the code block at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+numpad_add",
+        "command": "editor.unfold",
+        "when": "editorFocus",
+        "detail": "Expands the code block at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+-",
+        "command": "editor.fold",
+        "when": "editorFocus",
+        "detail": "Collapses the code block at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+numpad_subtract",
+        "command": "editor.fold",
+        "when": "editorFocus",
+        "detail": "Collapses the code block at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+=",
+        "command": "editor.unfoldAll",
+        "when": "editorFocus",
+        "detail": "Expands all code blocks",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+numpad_add",
+        "command": "editor.unfoldAll",
+        "when": "editorFocus",
+        "detail": "Expands all code blocks",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+-",
+        "command": "editor.foldAll",
+        "when": "editorFocus",
+        "detail": "Collapses all code blocks",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+numpad_subtract",
+        "command": "editor.foldAll",
+        "when": "editorFocus",
+        "detail": "Collapses all code blocks",
+        "native": "No"
+    },
+    // ===== Find, replace and search =====
+    {
+        "key": "ctrl+f",
+        "command": "actions.find",
+        "detail": "Opens the Find box in the editor",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "f3",
+        "command": "editor.action.nextMatchFindAction",
+        "when": "editorFocus",
+        "detail": "Jumps to the next Find match",
+        "native": "Yes (Windows and macOS)"
+    },
+    {
+        "key": "shift+f3",
+        "command": "editor.action.previousMatchFindAction",
+        "when": "editorFocus",
+        "detail": "Jumps to the previous Find match",
+        "native": "Yes (Windows and macOS)"
+    },
+    {
+        "key": "ctrl+r",
+        "command": "editor.action.startFindReplaceAction",
+        "detail": "Opens Find and Replace in the editor",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+f",
+        "command": "workbench.view.search",
+        "detail": "Opens the Search (find in files) sidebar",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "cmd+shift+f",
+        "command": "workbench.view.search",
+        "when": "isMac",
+        "detail": "Opens the Search (find in files) sidebar",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+shift+r",
+        "command": "workbench.action.replaceInFiles",
+        "detail": "Opens Replace in Files",
+        "native": "No"
+    },
+    {
+        "key": "alt+f7",
+        "command": "editor.action.referenceSearch.trigger",
+        "when": "editorHasReferenceProvider && editorTextFocus && !inReferenceSearchEditor",
+        "detail": "Finds all references (usages) of the symbol at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "alt+4",
+        "command": "workbench.view.search",
+        "when": "!searchViewletVisible",
+        "detail": "Opens the Search sidebar when it is not already open",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+enter",
+        "command": "editor.action.previousMatchFindAction",
+        "when": "editorFocus && findInputFocussed",
+        "detail": "Find box: jumps to the previous match",
+        "native": "No"
+    },
+    {
+        "key": "shift+enter",
+        "command": "editor.action.nextMatchFindAction",
+        "when": "editorFocus && findInputFocussed",
+        "detail": "Find box: jumps to the next match",
+        "native": "No"
+    },
+    // ===== Debugging and run/build =====
+    {
+        "key": "ctrl+f9",
+        "command": "workbench.action.tasks.build",
+        "detail": "Runs the default build task",
+        "native": "No"
+    },
+    {
+        "key": "alt+shift+f10",
+        "command": "workbench.action.tasks.runTask",
+        "detail": "Lets you pick a task to run",
+        "native": "No"
+    },
+    {
+        "key": "shift+f9",
+        "command": "workbench.action.debug.start",
+        "when": "!inDebugMode",
+        "detail": "Starts debugging",
+        "native": "No"
+    },
+    {
+        "key": "f8",
+        "command": "workbench.action.debug.stepOver",
+        "when": "inDebugMode",
+        "detail": "Debug: steps over the current line",
+        "native": "No"
+    },
+    {
+        "key": "f7",
+        "command": "workbench.action.debug.stepInto",
+        "when": "inDebugMode",
+        "detail": "Debug: steps into the function call",
+        "native": "No"
+    },
+    {
+        "key": "shift+f8",
+        "command": "workbench.action.debug.stepOut",
+        "when": "inDebugMode",
+        "detail": "Debug: steps out of the current function",
+        "native": "No"
+    },
+    {
+        "key": "alt+f9",
+        "command": "editor.debug.action.runToCursor",
+        "when": "inDebugMode",
+        "detail": "Debug: runs until the line at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "alt+f8",
+        "command": "workbench.debug.action.toggleRepl",
+        "detail": "Shows or hides the Debug Console (evaluate expressions)",
+        "native": "No"
+    },
+    {
+        "key": "alt+f8",
+        "command": "editor.debug.action.selectionToRepl",
+        "when": "editorTextFocus && editorHasSelection",
+        "detail": "Evaluates the selected text in the Debug Console",
+        "native": "No"
+    },
+    {
+        "key": "f9",
+        "command": "workbench.action.debug.continue",
+        "when": "inDebugMode",
+        "detail": "Debug: resumes execution until the next breakpoint",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+f8",
+        "command": "editor.debug.action.toggleBreakpoint",
+        "when": "editorTextFocus",
+        "detail": "Adds or removes a breakpoint on the current line",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+f8",
+        "command": "workbench.view.debug",
+        "todo": "show all debug",
+        "detail": "Opens the Run and Debug sidebar (breakpoints list)",
+        "native": "No"
+    },
+    {
+        "key": "shift+escape",
+        "command": "workbench.debug.action.toggleRepl",
+        "when": "inDebugRepl",
+        "detail": "Hides the Debug Console while it is focused",
+        "native": "No"
+    },
+    {
+        "key": "alt+5",
+        "command": "workbench.view.debug",
+        "when": "editorFocus",
+        "detail": "Opens the Run and Debug sidebar from the editor",
+        "native": "No"
+    },
+    {
+        "key": "alt+numpad5",
+        "command": "workbench.view.debug",
+        "when": "editorFocus",
+        "detail": "Opens the Run and Debug sidebar from the editor",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+shift+s",
+        "command": "workbench.action.tasks.configureTaskRunner",
+        "detail": "Configures the task runner (creates tasks.json)",
+        "native": "No"
+    },
+    {
+        "key": "alt+3",
+        "command": "workbench.view.debug",
+        "when": "!debugViewletVisible",
+        "detail": "Opens the Run and Debug sidebar when it is not already open",
+        "native": "No"
+    },
+    // ===== Navigation: go to, open, back/forward =====
+    {
+        "key": "ctrl+f4",
+        "command": "workbench.action.closeActiveEditor",
+        "detail": "Closes the active editor tab",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+n",
+        "command": "workbench.action.showAllSymbols",
+        "todo": "not only class",
+        "detail": "Searches symbols (classes, functions) across the workspace",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+e",
+        "command": "workbench.action.quickOpen",
+        "detail": "Opens a file by name (Quick Open)",
+        "native": "Yes (Windows only)"
+    },
+    {
+        "key": "ctrl+shift+n",
+        "command": "workbench.action.quickOpenWithModes",
+        "detail": "Opens Quick Open with modes (files, symbols, commands)",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+shift+n",
+        "command": "workbench.action.gotoSymbol",
+        "detail": "Goes to a symbol in the current file",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+g",
+        "command": "workbench.action.gotoLine",
+        "detail": "Goes to a specific line number",
+        "native": "Yes (Windows and macOS)"
+    },
+    {
+        "key": "cmd+alt+left",
+        "command": "workbench.action.navigateBack",
+        "detail": "Goes back to the previous cursor location",
+        "native": "No"
+    },
+    {
+        "key": "cmd+alt+right",
+        "command": "workbench.action.navigateForward",
+        "detail": "Goes forward to the next cursor location",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+b",
+        "command": "editor.action.goToDeclaration",
+        "when": "editorHasDefinitionProvider && editorTextFocus",
+        "detail": "Jumps to the definition of the symbol at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "cmd+b",
+        "command": "editor.action.goToDeclaration",
+        "when": "editorHasDefinitionProvider && editorTextFocus",
+        "detail": "Jumps to the definition of the symbol at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+i",
+        "command": "editor.action.previewDeclaration",
+        "when": "editorHasDefinitionProvider && editorTextFocus && !inReferenceSearchEditor",
+        "detail": "Peeks the definition of the symbol in an inline popup",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+f12",
+        "command": "workbench.action.gotoSymbol",
+        "when": "editorTextFocus",
+        "detail": "Goes to a symbol in the current file",
+        "native": "No"
+    },
+    {
+        "key": "f4",
+        "command": "editor.action.goToDeclaration",
+        "when": "editorHasDefinitionProvider && editorTextFocus",
+        "detail": "Jumps to the definition of the symbol at the cursor",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+f12",
+        "command": "workbench.action.maximizeEditor",
+        "todo": "toggle not working",
+        "detail": "Maximizes the editor area (hides sidebar and panel)",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+tab",
+        "command": "workbench.action.quickOpenNavigateNext",
+        "when": "inQuickOpen",
+        "detail": "Moves to the next item in the quick-open switcher",
+        "native": "No"
+    },
+    {
+        "key": "f7",
+        "command": "workbench.action.compareEditor.nextChange",
+        "when": "textCompareEditorVisible",
+        "detail": "Diff view: jumps to the next difference",
+        "native": "No"
+    },
+    {
+        "key": "shift+f7",
+        "command": "workbench.action.compareEditor.previousChange",
+        "when": "textCompareEditorVisible",
+        "detail": "Diff view: jumps to the previous difference",
+        "native": "No"
+    },
+    {
+        "key": "alt+left",
+        "command": "workbench.action.previousEditor",
+        "when": "isWindows",
+        "detail": "Switches to the previous editor tab",
+        "native": "No"
+    },
+    {
+        "key": "alt+right",
+        "command": "workbench.action.nextEditor",
+        "when": "isWindows",
+        "detail": "Switches to the next editor tab",
+        "native": "No"
+    },
+    // ===== Notebook =====
+    {
+        "key": "ctrl+enter",
+        "command": "notebook.cell.execute",
+        "when": "(notebookCellListFocused && notebookMissingKernelExtension && !notebookCellExecuting && notebookCellType == 'code' || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelCount > 0 || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelSourceCount > 0)",
+        "detail": "Notebook: runs the current cell and stays on it",
+        "native": "Yes (Windows and macOS)"
+    },
+    {
+        "key": "shift+enter",
+        "command": "notebook.cell.executeAndInsertBelow",
+        "when": "(notebookCellListFocused && notebookMissingKernelExtension && !notebookCellExecuting && notebookCellType == 'code' || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelCount > 0 || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelSourceCount > 0)",
+        "detail": "Notebook: runs the current cell, inserts a new cell below and moves the cursor into it",
+        "native": "No"
+    },
+    // ===== Tool windows and layout =====
+    {
+        "key": "shift+escape",
+        "command": "workbench.action.toggleSidebarVisibility",
+        "when": "!editorFocus && !terminalFocus && !problemFocus && !inDebugRepl",
+        "detail": "Hides the sidebar when focus is not in the editor, terminal or problems",
+        "native": "No"
+    },
+    {
+        "key": "shift+escape",
+        "command": "workbench.actions.view.problems",
+        "when": "problemFocus",
+        "detail": "Hides the Problems panel while it is focused",
+        "native": "No"
+    },
+    {
+        "key": "shift+escape",
+        "command": "workbench.action.terminal.toggleTerminal",
+        "when": "terminalFocus",
+        "detail": "Hides the terminal while it is focused",
+        "native": "No"
+    },
+    {
+        "key": "alt+0",
+        "command": "workbench.actions.view.problems",
+        "detail": "Shows or hides the Problems panel",
+        "native": "No"
+    },
+    {
+        "key": "alt+numpad0",
+        "command": "workbench.actions.view.problems",
+        "detail": "Shows or hides the Problems panel",
+        "native": "No"
+    },
+    {
+        "key": "alt+1",
+        "command": "workbench.view.explorer",
+        "when": "editorFocus",
+        "detail": "Opens the Explorer sidebar from the editor",
+        "native": "No"
+    },
+    {
+        "key": "alt+numpad1",
+        "command": "workbench.view.explorer",
+        "when": "editorFocus",
+        "detail": "Opens the Explorer sidebar from the editor",
+        "native": "No"
+    },
+    {
+        "key": "alt+1",
+        "command": "workbench.action.toggleSidebarVisibility",
+        "when": "!editorFocus",
+        "detail": "Closes the Explorer sidebar if it is already open",
+        "native": "No"
+    },
+    {
+        "key": "alt+numpad1",
+        "command": "workbench.action.toggleSidebarVisibility",
+        "when": "!editorFocus",
+        "detail": "Closes the Explorer sidebar if it is already open",
+        "native": "No"
+    },
+    {
+        "key": "alt+4",
+        "command": "workbench.action.toggleSidebarVisibility",
+        "when": "searchViewletVisible",
+        "detail": "Closes the Search sidebar if it is already open",
+        "native": "No"
+    },
+    {
+        "key": "alt+5",
+        "command": "workbench.action.toggleSidebarVisibility",
+        "when": "!editorFocus",
+        "detail": "Closes the Debug sidebar if it is already open",
+        "native": "No"
+    },
+    {
+        "key": "alt+numpad5",
+        "command": "workbench.action.toggleSidebarVisibility",
+        "when": "!editorFocus",
+        "detail": "Closes the Debug sidebar if it is already open",
+        "native": "No"
+    },
+    {
+        "key": "alt+9",
+        "command": "workbench.view.git",
+        "when": "editorFocus",
+        "detail": "Opens the Source Control sidebar from the editor",
+        "native": "No"
+    },
+    {
+        "key": "alt+numpad9",
+        "command": "workbench.view.git",
+        "when": "editorFocus",
+        "detail": "Opens the Source Control sidebar from the editor",
+        "native": "No"
+    },
+    {
+        "key": "alt+9",
+        "command": "workbench.action.toggleSidebarVisibility",
+        "when": "!editorFocus",
+        "detail": "Closes the Source Control sidebar if it is already open",
+        "native": "No"
+    },
+    {
+        "key": "alt+numpad9",
+        "command": "workbench.action.toggleSidebarVisibility",
+        "when": "!editorFocus",
+        "detail": "Closes the Source Control sidebar if it is already open",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+f",
+        "command": "workbench.action.toggleFullScreen",
+        "detail": "Toggles full screen mode",
+        "native": "No"
+    },
+    {
+        "key": "alt+f12",
+        "command": "workbench.action.terminal.toggleTerminal",
+        "detail": "Shows or hides the terminal panel",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+t",
+        "command": "workbench.action.togglePanel",
+        "detail": "Shows or hides the bottom panel",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+j",
+        "command": "-workbench.action.togglePanel",
+        "detail": "Unbinds the default shortcut: shows or hides the bottom panel",
+        "native": "No (removes a default binding)"
+    },
+    {
+        "key": "ctrl+alt+i",
+        "command": "-workbench.panel.chat",
+        "when": "workbench.panel.chat.view.copilot.active",
+        "detail": "Unbinds the default shortcut: opens the Chat view",
+        "native": "No (removes a default binding)"
+    },
+    {
+        "key": "alt+2",
+        "command": "workbench.action.toggleAuxiliaryBar",
+        "detail": "Shows or hides the secondary side bar (chat)",
+        "native": "No"
+    },
+    {
+        "key": "alt+left",
+        "command": "workbench.action.terminal.focusPrevious",
+        "when": "terminalFocus && isWindows",
+        "detail": "Terminal: focuses the previous terminal tab",
+        "native": "No"
+    },
+    {
+        "key": "alt+right",
+        "command": "workbench.action.terminal.focusNext",
+        "when": "terminalFocus && isWindows",
+        "detail": "Terminal: focuses the next terminal tab",
+        "native": "No"
+    },
+    {
+        "key": "alt+left",
+        "command": "workbench.action.terminal.sendSequence",
+        "when": "terminalFocus && isMac",
+        "detail": "Terminal: moves the cursor one word left",
+        "native": "No",
+        "args": {
+            "text": "\u001bb"
+        }
+    },
+    {
+        "key": "alt+right",
+        "command": "workbench.action.terminal.sendSequence",
+        "when": "terminalFocus && isMac",
+        "detail": "Terminal: moves the cursor one word right",
+        "native": "No",
+        "args": {
+            "text": "\u001bf"
+        }
+    },
+    {
+        "key": "alt+3",
+        "command": "workbench.action.toggleSidebarVisibility",
+        "when": "debugViewletVisible",
+        "detail": "Closes the Debug sidebar if it is already open",
+        "native": "No"
+    },
+    // ===== Git and sync =====
+    {
+        "key": "ctrl+k",
+        "command": "workbench.action.git.input-commit",
+        "detail": "Focuses the commit message box in Source Control",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+s",
+        "command": "workbench.action.files.saveAll",
+        "detail": "Saves all open files",
+        "native": "No"
+    },
+    {
+        "key": "cmd+s",
+        "command": "workbench.action.files.saveAll",
+        "when": "isMac",
+        "detail": "Saves all open files",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+y",
+        "command": "workbench.action.sync",
+        "detail": "Synchronizes (pull and push) the repository",
+        "native": "No"
+    },
+    // ===== AI / assistants =====
+    {
+        "key": "ctrl+shift+alt+i",
+        "command": "gl.webview.explainSelectedTerminalOutput",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab:chatTerminalContextAvailable && terminalFocus",
+        "detail": "GitLab Duo: explains the selected terminal output",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+t",
+        "command": "-gl.webview.explainSelectedTerminalOutput",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab:chatTerminalContextAvailable && terminalFocus",
+        "detail": "Unbinds the default shortcut: gitLab Duo: explains the selected terminal output",
+        "native": "No (removes a default binding)"
+    },
+    {
+        "key": "ctrl+alt+i",
+        "command": "antigravity.openAgent",
+        "detail": "Opens the Antigravity agent",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+b",
+        "command": "-antigravity.openAgent",
+        "detail": "Unbinds the default shortcut: opens the Antigravity agent",
+        "native": "No (removes a default binding)"
+    },
+    // ===== Workbench: commands, settings, windows, themes =====
+    {
+        "key": "ctrl+`",
+        "command": "workbench.action.selectTheme",
+        "detail": "Opens the color theme picker",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+alt+s",
+        "command": "workbench.action.openGlobalSettings",
+        "detail": "Opens user Settings",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+a",
+        "command": "workbench.action.showCommands",
+        "detail": "Opens the Command Palette",
+        "native": "No"
+    },
+    {
+        "key": "ctrl+shift+alt+n",
+        "command": "workbench.action.newWindow",
+        "detail": "Opens a new VS Code window",
+        "native": "No"
+    },
+    {
+        "key": "shift+cmd+p",
+        "command": "workbench.action.showCommands",
+        "when": "isMac",
+        "detail": "Opens the Command Palette",
+        "native": "Yes (macOS only)"
+    },
+    {
+        "key": "shift+ctrl+p",
+        "command": "workbench.action.showCommands",
+        "detail": "Opens the Command Palette",
+        "native": "Yes (Windows only)"
+    },
+    // ===== Python helpers (PyCharm-like) =====
+    {
+        "key": "ctrl+alt+b",
+        "command": "editor.action.goToImplementation",
+        "when": "editorHasImplementationProvider && editorTextFocus",
+        "detail": "Suggested: Go to Implementation; conflicts with the existing Antigravity unbinding for Ctrl+Alt+B",
+        "native": "No"
+    },
+    {
+        "key": "cmd+alt+b",
+        "command": "editor.action.goToImplementation",
+        "when": "editorHasImplementationProvider && editorTextFocus && isMac",
+        "detail": "Suggested macOS alias: Go to Implementation",
+        "native": "No"
+    },
+    {
+        "key": "cmd+alt+l",
+        "command": "editor.action.formatDocument",
+        "when": "editorHasDocumentFormattingProvider && editorTextFocus && !editorReadonly && isMac",
+        "detail": "Suggested macOS alias: Format Document; selection formatting can continue using the existing Ctrl+Alt+L binding",
+        "native": "No"
+    },
+    {
+        "key": "cmd+alt+o",
+        "command": "editor.action.organizeImports",
+        "when": "editorTextFocus && !editorReadonly && isMac",
+        "detail": "Suggested macOS alias: Organize Imports (Ruff already organizes imports on save)",
+        "native": "No"
+    },
+    // ACTION: Add a quick return to the last edited location.
+    // No matching shortcut is currently defined in this file. VS Code's default
+    // Ctrl/Cmd+K Ctrl/Cmd+Q chord may already cover this; use these only if preferred.
+    {
+        "key": "ctrl+shift+backspace",
+        "command": "workbench.action.navigateToLastEditLocation",
+        "detail": "Suggested: Navigate to Last Edit Location (Windows)",
+        "native": "No"
+    },
+    {
+        "key": "cmd+shift+backspace",
+        "command": "workbench.action.navigateToLastEditLocation",
+        "when": "isMac",
+        "detail": "Suggested: Navigate to Last Edit Location (macOS)",
+        "native": "No"
+    }
+    // ACTION: Review these existing bindings before changing them:
+    // - "alt+f8" -> "workbench.debug.action.toggleRepl" has no when clause and may
+    //   compete with "alt+f8" -> "editor.debug.action.selectionToRepl" when text is selected.
+    // - "alt+5" -> "workbench.action.toggleSidebarVisibility" uses "when": "!editorFocus";
+    //   narrow it to the Debug view being visible if you only intend to close that view.
+    // - "ctrl+shift+f8" -> "workbench.view.debug" currently opens the Debug view;
+    //   decide whether you intended a breakpoints-focused command instead.
+    // - "ctrl+n" -> "workbench.action.showAllSymbols" overrides the familiar New Window
+    //   action on Windows; choose which behavior you want on that chord.
+    // - "ctrl+shift+f12" -> "workbench.action.maximizeEditor" is marked "toggle not working";
+    //   verify its behavior in VS Code before relying on it.
+    //
+    // To enable a proposal, remove its surrounding /* */ markers and the leading
+    // comma before its object if it is placed after an existing final entry.
+]
