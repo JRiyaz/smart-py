@@ -785,9 +785,218 @@
         "when": "isMac"
       }
     ],
+    "configurationDefaults": {
+      "python.languageServer": "Pylance",
+      "python.envFile": "${workspaceFolder}/.env",
+      "python.terminal.useEnvFile": true,
+      "python.terminal.activateEnvInCurrentTerminal": false,
+      "python.terminal.activateEnvironment": false,
+      "python.analysis.importFormat": "relative",
+      "python.analysis.autoIndent": true,
+      "python.analysis.typeCheckingMode": "standard",
+      "python.analysis.autoFormatStrings": true,
+      "python.analysis.autoImportCompletions": true,
+      "python.analysis.completeFunctionParens": true,
+      "python.analysis.inlayHints.callArgumentNames": "partial",
+      "python.analysis.inlayHints.functionReturnTypes": true,
+      "python.analysis.inlayHints.variableTypes": true,
+      "python.analysis.supportDocstringTemplate": true,
+      "python.analysis.renameInDocstrings": true,
+      "python.analysis.indexing": true,
+      "python.analysis.enableParallelIndexing": true,
+      "python.analysis.persistAllIndexes": true,
+      "python.analysis.useLibraryCodeForTypes": true,
+      "python.analysis.diagnosticMode": "openFilesOnly",
+      "python.analysis.autoSearchPaths": true,
+      "python.analysis.diagnosticsSource": "Pylance",
+      "python.analysis.diagnosticSeverityOverrides": {
+        "reportMissingImports": "error",
+        "reportMissingModuleSource": "warning",
+        "reportImportCycles": "error",
+        "reportInvalidCast": "error",
+        "reportInvalidTypeArguments": "warning",
+        "reportUnusedVariable": "error",
+        "reportUnusedImport": "error",
+        "reportUnreachable": "error",
+        "reportExplicitAny": "warning",
+        "reportDuplicateImport": "error",
+        "reportUnusedFunction": "warning",
+        "reportUnusedExcept": "error",
+        "reportUndefinedVariable": "error",
+        "reportDeprecated": "error",
+        "reportImplicitOverride": "error",
+        "reportAbstractUsage": "error",
+        "reportConstantRedefinition": "warning",
+        "reportUnusedExpression": "error",
+        "reportUnnecessaryIsInstance": "error",
+        "reportUnnecessaryCast": "error",
+        "reportUnnecessaryContains": "error",
+        "reportUnnecessaryComparison": "error",
+        "reportMissingTypeStubs": "none",
+        "reportUnknownParameterType": "none",
+        "reportSelfClsParameterName": "error"
+      },
+      "python.analysis.aiCodeActions": {
+        "generateDocstring": true,
+        "implementAbstractClasses": true,
+        "generateSymbol": true,
+        "convertFormatString": true
+      },
+      "python.analysis.exclude": [
+        "**/.venv",
+        "**/venv",
+        "**/__pycache__",
+        "**/.pytest_cache",
+        "**/.mypy_cache",
+        "**/.ruff_cache",
+        "**/.tox",
+        "**/.nox",
+        "**/build",
+        "**/dist",
+        "**/*.egg-info",
+        "**/.ipynb_checkpoints",
+        "**/node_modules",
+        "**/.git",
+        "**/.idea",
+        "**/.vscode"
+      ],
+      "python.testing.pytestEnabled": true,
+      "python.testing.unittestEnabled": false,
+      "python.testing.cwd": "${workspaceFolder}",
+      "python.testing.autoTestDiscoverOnSaveEnabled": true,
+      "python.testing.promptToConfigure": false,
+      "jupyter.disableJupyterAutoStart": true,
+      "jupyter.excludeUserSitePackages": true,
+      "jupyter.themeMatplotlibPlots": true,
+      "jupyter.askForKernelRestart": false,
+      "jupyter.interactiveWindow.textEditor.executeSelection": true,
+      "jupyter.interactiveWindow.creationMode": "perFile",
+      "notebook.lineNumbers": "on",
+      "notebook.formatOnSave.enabled": true,
+      "notebook.languageServer": "Pylance",
+      "notebook.codeActionsOnSave": {
+        "notebook.source.organizeImports.ruff": "explicit",
+        "notebook.source.fixAll.ruff": "explicit"
+      },
+      "notebook.defaultFormatter": "charliermarsh.ruff",
+      "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true,
+        "editor.formatOnPaste": true,
+        "editor.formatOnType": true,
+        "editor.find.seedSearchStringFromSelection": "selection",
+        "editor.codeActionsOnSave": {
+          "source.organizeImports.ruff": "always",
+          "source.fixAll": "explicit"
+        },
+        "editor.rulers": [120],
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false,
+        "editor.autoIndent": "full",
+        "editor.tabCompletion": "on",
+        "editor.snippetSuggestions": "top",
+        "editor.suggestOnTriggerCharacters": true,
+        "editor.acceptSuggestionOnEnter": "smart",
+        "editor.suggest.snippetsPreventQuickSuggestions": false,
+        "editor.wordBasedSuggestions": "off",
+        "editor.quickSuggestions": {
+          "other": true,
+          "comments": false,
+          "strings": true
+        }
+      },
+      "[pyi]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true,
+        "editor.rulers": [120]
+      },
+      "[jupyter]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true
+      }
+    },
     "configuration": {
       "title": "PyCharm Lite",
       "properties": {
+        "pycharmLite.settings.editor": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply the PyCharm Lite global Editor settings (fonts, suggestions, auto-closing, sticky scroll, navigation, indentation, rulers). Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.formatters": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply default formatters and rulers for YAML, JavaScript, TypeScript, JSON, HTML and Markdown. Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.workbench": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply Workbench, Explorer and Breadcrumbs settings. Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.search": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply Search settings, including Python-friendly search excludes. Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.files": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply Files settings: hidden Python cache files, watcher excludes, trailing whitespace and final newline. Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.debug": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply Debug settings, including debugpy and the Debug Console font. Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.terminal": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply Integrated Terminal settings. Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.git": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply Git, blame and diff editor settings. Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.extensions": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply Extensions settings (ignore recommendations, auto-update off). Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.chat": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply Copilot and Chat settings. Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.telemetry": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Turn VS Code telemetry off. Turn this option off to restore the previous user values."
+        },
+        "pycharmLite.settings.security": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply Workspace Trust settings (open untrusted files without prompting). Turn off to restore the previous user values."
+        },
+        "pycharmLite.settings.window": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Apply Window and Update settings (manual updates, no window restore). Turn off to restore the previous user values."
+        },
         "pycharmLite.enablePostfix": {
           "type": "boolean",
           "default": true,

@@ -221,5 +221,11 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     expect(colorSettings()?.['debugConsole.errorForeground']).toBe('#bbbbbb');
     await config.update('enableDebugConsoleColors', false);
     await vi.waitFor(() => expect(colorSettings()).toEqual(original));
+
+    const root = workspace.getConfiguration('');
+    await config.update('settings.security', true);
+    await vi.waitFor(() => expect(root.inspect('security.workspace.trust.untrustedFiles').globalValue).toBe('open'));
+    await config.update('settings.security', false);
+    await vi.waitFor(() => expect(root.inspect('security.workspace.trust.untrustedFiles').globalValue).toBeUndefined());
   });
 });

@@ -62,6 +62,29 @@ Both settings are off by default and independent. Neither switches your theme.
 - **Docstring colors:** Enable `pycharmLite.enableDocstringColors` to render triple-quoted docstrings in italic `#5F826B`. Module, class, and function docstrings are styled; other string literals aren't. Disabling it removes the styling immediately. This uses editor decorations, not `editor.tokenColorCustomizations`.
 - **Debug Console colors:** Enable `pycharmLite.enableDebugConsoleColors` to set the error and warning text to `#bbbbbb`, info to `#9cdcfe`, source labels to `#888888`, and the input icon to `#3399ff`. VS Code requires these five keys to be written to user-level `workbench.colorCustomizations`. Other keys and theme-specific overrides are left alone. Disable the option to restore the prior values, or remove values that weren't originally set. If you change one of those values yourself after enabling, disabling won't overwrite your change. Turn the option off before uninstalling to restore the backed-up settings.
 
+## Recommended VS Code settings
+
+- **Python defaults (always on):** The extension ships Python-focused defaults through `contributes.configurationDefaults`: Pylance (`python.analysis.*`), pytest, Jupyter and notebook settings, and Ruff formatting plus Python-scoped editor settings under `[python]`, `[pyi]` and `[jupyter]`. Nothing is written to your `settings.json`; your own values always win, and you override a default the normal way. Ruff formatting needs the Ruff extension.
+- **Optional groups (off by default):** Each group has one toggle, `pycharmLite.settings.<group>`. Enabling it writes that group's settings to your **user** `settings.json`, backing up your previous values. Disabling restores them, or removes keys you hadn't set. Values you changed yourself after enabling are kept. Turn a group off before uninstalling to restore your settings.
+
+| Toggle | Applies |
+| --- | --- |
+| `settings.editor` | Global `editor.*` (fonts, suggestions, auto-closing, sticky scroll, navigation, indentation, rulers) |
+| `settings.formatters` | Formatters and rulers for YAML, JS, TS, JSON, HTML, Markdown |
+| `settings.workbench` | Workbench, Explorer, Breadcrumbs |
+| `settings.search` | Search and search excludes |
+| `settings.files` | Files, hidden files, watcher excludes |
+| `settings.debug` | Debug and debugpy |
+| `settings.terminal` | Integrated terminal |
+| `settings.git` | Git, blame, diff editor |
+| `settings.extensions` | Extension recommendations and auto-update |
+| `settings.chat` | Copilot and Chat |
+| `settings.telemetry` | Telemetry off |
+| `settings.security` | Workspace Trust |
+| `settings.window` | Updates and window restore |
+
+Personal items (spell-check words, project-specific excludes) are deliberately not included.
+
 ## Custom Keybindings
 
 The extension contributes 149 PyCharm-style shortcuts (Windows and macOS keys, with their original `when` clauses and `args`) via `contributes.keybindings` in `package.json`, mirroring [keybindings.json](keybindings.json). They apply globally, not only to Python files, and may override VS Code defaults (for example `Ctrl+N` opens Go to Symbol).
@@ -77,5 +100,6 @@ The extension contributes 149 PyCharm-style shortcuts (Windows and macOS keys, w
 | `pycharmLite.enableCodeActions` | On | Field assignment, quote cycling, Surround With, Unwrap, f-string conversion, and method generation |
 | `pycharmLite.enableDocstringColors` | Off | Italic green styling for triple-quoted Python docstrings |
 | `pycharmLite.enableDebugConsoleColors` | Off | Palette for five Debug Console colors only |
+| `pycharmLite.settings.*` | Off | Optional VS Code settings groups (see Recommended VS Code settings) |
 
 See [BUG.md](BUG.md) for fixed defects and their solutions.
