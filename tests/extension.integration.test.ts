@@ -13,6 +13,13 @@ import {
 import type { WorkspaceEdit } from './__mocks__/vscode.js';
 
 const SCHEME = 'vscode-notebook-cell';
+vi.mock('node:child_process', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:child_process')>();
+  const execFile = ((cmd: string, ...rest: unknown[]) => cmd === 'uv'
+    ? (rest.at(-1) as (error: null, stdout: string) => void)(null, '/cache/uv/bin/python\n')
+    : Reflect.apply(actual.execFile, actual, [cmd, ...rest])) as typeof actual.execFile;
+  return { ...actual, execFile };
+});
 const token = { isCancellationRequested: false } as CancellationToken;
 const context: CodeActionContext = { diagnostics: [], only: undefined, triggerKind: 1 };
 let documentId = 0;
@@ -203,7 +210,7 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     showMockEditors(createMockEditor(createMockDocument('print(1)'), new Position(0, 0)));
     await workspace.getConfiguration('pycharmLite').update('run.environment', 'uv');
     await commands.executeCommand('pycharmLite.runCurrentFile');
-    expect(startedDebugSessions.pop()?.config).toMatchObject({ type: 'debugpy', noDebug: true, python: ['uv', 'run'] });
+    expect(startedDebugSessions.pop()?.config).toMatchObject({ type: 'debugpy', noDebug: true, python: '/cache/uv/bin/python' });
   });
 
   it('wires the opt-in auto f-string listener and independently toggles both color features', async () => {

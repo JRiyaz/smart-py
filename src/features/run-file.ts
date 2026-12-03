@@ -1,8 +1,20 @@
+import { execFile } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import * as vscode from 'vscode';
 import { buildRunConfig, resolveEnvFilePath } from '../core/run-config.js';
 import type { RunConsole, RunEnvironment } from '../core/run-config.js';
+
+/** Asks `uv run` (which also syncs the project environment) for the interpreter it would use. */
+function resolveUvPython(root: string): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    execFile(
+      'uv', ['run', 'python', '-c', 'import sys; print(sys.executable)'],
+      { cwd: root, timeout: 120_000, windowsHide: true },
+      (error, stdout) => resolve(error ? undefined : stdout.trim().split(/\r?\n/).at(-1) || undefined),
+    );
+  });
+}
 
 export function registerRunFile(): vscode.Disposable[] {
   const start = async (noDebug: boolean): Promise<void> => {
@@ -19,8 +31,14 @@ export function registerRunFile(): vscode.Disposable[] {
       config.get<string>('run.envFile', '${workspaceFolder}/.env'), root, path.dirname(document.uri.fsPath),
     );
     const hasEnvFile = envFile !== '' && await access(envFile).then(() => true, () => false);
+    const environment = config.get<RunEnvironment>('run.environment', '.venv');
+    const uvPython = environment === 'uv' ? await resolveUvPython(root) : undefined;
+    if (environment === 'uv' && !uvPython) {
+      void vscode.window.showErrorMessage('PyCharm Lite: "uv run python" failed. Install uv and make sure the workspace is a uv project.');
+      return;
+    }
     const debugConfig = buildRunConfig({
-      environment: config.get<RunEnvironment>('run.environment', '.venv'),
+      environment,
       console: config.get<RunConsole>('run.console', 'internalConsole'),
       root,
       file: document.uri.fsPath,
@@ -28,6 +46,7 @@ export function registerRunFile(): vscode.Disposable[] {
       pythonArgs: config.get<string[]>('run.pythonArgs', []),
       env: config.get<Record<string, string>>('run.env', {}),
       justMyCode: config.get<boolean>('run.justMyCode', true),
+      ...(uvPython && { uvPython }),
       ...(hasEnvFile && { envFile }),
     });
     const started = await vscode.debug.startDebugging(folder, { ...debugConfig, noDebug });

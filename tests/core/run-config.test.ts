@@ -11,19 +11,16 @@ it('uses the project .venv interpreter with platform-specific paths', () => {
   expect(buildRunConfig({ ...base, root: '/app', file: '/app/main.py', platform: 'linux' }).python).toBe('/app/.venv/bin/python');
 });
 
-it('launches through uv run when requested', () => {
-  const config = buildRunConfig({ environment: 'uv', root: '/app', file: '/app/main.py', console: 'integratedTerminal', platform: 'linux' });
-  expect(config).toMatchObject({ python: ['uv', 'run'], console: 'integratedTerminal', cwd: '/app', justMyCode: true });
+it('launches with the interpreter resolved through uv run', () => {
+  const config = buildRunConfig({
+    environment: 'uv', root: '/app', file: '/app/main.py', console: 'integratedTerminal', platform: 'linux',
+    uvPython: '/cache/uv/bin/python', pythonArgs: ['-X', 'dev'],
+  });
+  expect(config).toMatchObject({ python: '/cache/uv/bin/python', pythonArgs: ['-X', 'dev'], console: 'integratedTerminal', cwd: '/app', justMyCode: true });
+  expect(config).not.toHaveProperty('uvPython');
   expect(config).not.toHaveProperty('args');
   expect(config).not.toHaveProperty('env');
   expect(config).not.toHaveProperty('envFile');
-});
-
-it('keeps interpreter flags away from uv by naming python explicitly', () => {
-  const config = buildRunConfig({
-    environment: 'uv', root: '/app', file: '/app/main.py', console: 'internalConsole', platform: 'linux', pythonArgs: ['-X', 'dev'],
-  });
-  expect(config.python).toEqual(['uv', 'run', 'python']);
 });
 
 it('includes the optional arguments, environment, env file and justMyCode only when set', () => {

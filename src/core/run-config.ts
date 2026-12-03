@@ -12,6 +12,8 @@ export interface RunConfigInput {
   readonly args?: readonly string[];
   readonly pythonArgs?: readonly string[];
   readonly env?: Readonly<Record<string, string>>;
+  /** Interpreter resolved through `uv run`; required when `environment` is `uv`. */
+  readonly uvPython?: string;
   /** Absolute path of an existing env file; omitted when there is none. */
   readonly envFile?: string;
   readonly justMyCode?: boolean;
@@ -24,8 +26,8 @@ export interface RunDebugConfiguration {
   readonly program: string;
   readonly console: RunConsole;
   readonly cwd: string;
-  /** Interpreter path, or a command prefix when the interpreter is launched through `uv run`. */
-  readonly python: string | readonly string[];
+  /** debugpy requires a plain interpreter path here, not a command list. */
+  readonly python: string;
   readonly justMyCode: boolean;
   readonly args?: readonly string[];
   readonly pythonArgs?: readonly string[];
@@ -44,14 +46,12 @@ export function resolveEnvFilePath(template: string, root: string, fileDir = roo
 
 /** Builds the debugpy launch configuration that mirrors the "Run Current File" launch.json entry. */
 export function buildRunConfig({
-  environment, root, file, console, platform = process.platform, args, pythonArgs, env, envFile, justMyCode = true,
+  environment, root, file, console, platform = process.platform, args, pythonArgs, env, envFile, justMyCode = true, uvPython,
 }: RunConfigInput): RunDebugConfiguration {
   const windows = platform === 'win32';
   const { join, basename } = windows ? path.win32 : path.posix;
-  // debugpy appends pythonArgs right after this command, so uv needs an explicit interpreter to forward them.
-  const uvCommand = pythonArgs?.length ? ['uv', 'run', 'python'] as const : ['uv', 'run'] as const;
-  const python = environment === 'uv'
-    ? uvCommand
+  const python = environment === 'uv' && uvPython
+    ? uvPython
     : join(root, '.venv', windows ? 'Scripts' : 'bin', windows ? 'python.exe' : 'python');
   return {
     name: `Run ${basename(file)}`,

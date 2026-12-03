@@ -2,6 +2,12 @@
 
 This log records fixed defects, not open issues or a feature changelog. Update it alongside each bug fix.
 
+## Run Py / Debug Py
+
+| Bug | Solution | Verification |
+| --- | --- | --- |
+| With `pycharmLite.run.environment` set to `uv`, Run Py and Debug Py failed with `TypeError: e.replace is not a function` in the Python Debugger extension, because the launch config passed `python` as the array `["uv", "run"]`. | Resolve the interpreter with `uv run python -c "import sys; print(sys.executable)"` (which also syncs the project) and pass that path as a string. If uv fails, show an error instead of starting a session. | `tests/core/run-config.test.ts`, `tests/features/run-file.test.ts` (including the uv failure path) and a live VS Code run of `.venv` and `uv` in both Run and Debug modes. |
+
 ## Code action development
 
 | Bug | Solution | Verification |

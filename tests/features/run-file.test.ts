@@ -1,18 +1,26 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { registerRunFile } from '../../src/features/run-file.js';
 import {
   commands, createMockDocument, createMockEditor, mockConfigValues, Position, shownMessages, showMockEditors,
   startedDebugSessions,
 } from '../__mocks__/vscode.js';
 
+const uvResult = vi.hoisted(() => ({ error: null as Error | null, stdout: '' }));
+vi.mock('node:child_process', () => ({
+  execFile: (_cmd: string, _args: string[], _opts: object, done: (error: Error | null, stdout: string) => void) =>
+    done(uvResult.error, uvResult.stdout),
+}));
+
 afterEach(() => {
   showMockEditors();
   mockConfigValues.clear();
   startedDebugSessions.length = 0;
   shownMessages.length = 0;
+  uvResult.error = null;
+  uvResult.stdout = '';
 });
 
 function open(uri?: string) {
@@ -25,14 +33,31 @@ it('runs without debugging and debugs with the configured interpreter and consol
   const disposables = registerRunFile();
   try {
     open();
+    uvResult.stdout = 'warning\n/cache/uv/bin/python\n';
     mockConfigValues.set('run.environment', 'uv');
     mockConfigValues.set('run.console', 'integratedTerminal');
     await commands.executeCommand('pycharmLite.runCurrentFile');
     await commands.executeCommand('pycharmLite.debugCurrentFile');
     expect(startedDebugSessions.map(({ config }) => config)).toMatchObject([
-      { noDebug: true, python: ['uv', 'run'], console: 'integratedTerminal', type: 'debugpy' },
+      { noDebug: true, python: '/cache/uv/bin/python', console: 'integratedTerminal', type: 'debugpy' },
       { noDebug: false },
     ]);
+  } finally {
+    disposables.forEach(({ dispose }) => dispose());
+  }
+});
+
+it('does not start a session when uv cannot resolve the interpreter', async () => {
+  const disposables = registerRunFile();
+  try {
+    open();
+    mockConfigValues.set('run.environment', 'uv');
+    uvResult.error = new Error('spawn uv ENOENT');
+    await commands.executeCommand('pycharmLite.runCurrentFile');
+    uvResult.error = null;
+    await commands.executeCommand('pycharmLite.runCurrentFile');
+    expect(startedDebugSessions).toHaveLength(0);
+    expect(shownMessages.at(-1)).toMatchObject({ level: 'error' });
   } finally {
     disposables.forEach(({ dispose }) => dispose());
   }

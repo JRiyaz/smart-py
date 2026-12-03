@@ -135,7 +135,7 @@ Both save the file first if it has unsaved edits, use the workspace folder as th
 - `pycharmLite.run.environment`: `.venv` (default) runs `<workspace>/.venv/Scripts/python.exe` (Windows) or `<workspace>/.venv/bin/python`; `uv` runs `uv run`. It is separate from `pycharmLite.quality.environment`.
 - `pycharmLite.run.console`: `internalConsole` (default), `integratedTerminal` (needed for `input()`) or `externalTerminal`.
 - `pycharmLite.run.args`: arguments passed to your script (default none).
-- `pycharmLite.run.pythonArgs`: arguments for the interpreter itself, e.g. `["-X", "dev"]` (with `uv`, the command becomes `uv run python` so the flags reach Python).
+- `pycharmLite.run.pythonArgs`: arguments for the interpreter itself, e.g. `["-X", "dev"]`.
 - `pycharmLite.run.env`: extra environment variables; they win over the env file.
 - `pycharmLite.run.envFile`: env file to load, default `${workspaceFolder}/.env`. Use an absolute path, a path relative to the workspace (`config/.env`), or `${fileDirname}/.env` for a file next to the script being run. Used only if the file exists; set `""` to disable.
 - `pycharmLite.run.justMyCode`: default `true`; turn off to step into library code while debugging.
