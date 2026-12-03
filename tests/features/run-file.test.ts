@@ -36,7 +36,8 @@ it('offers Run Py / Debug Py as debug configurations that start debugpy sessions
     open();
     expect(debugConfigProviders.map(({ type, kind }) => [type, kind])).toEqual([['pycharm-lite', 2]]);
     const { provider } = debugConfigProviders[0]!;
-    expect(provider.provideDebugConfigurations().map((c: { name: string }) => c.name)).toEqual(['Run Py', 'Debug Py']);
+    expect(provider.provideDebugConfigurations({}).map((c: { name: string }) => c.name)).toEqual(['Run Py', 'Debug Py']);
+    expect(provider.provideDebugConfigurations(undefined)).toEqual([]);
     expect(provider.resolveDebugConfiguration(undefined, { mode: 'run' })).toBeUndefined();
     expect(provider.resolveDebugConfiguration(undefined, { mode: 'debug' })).toBeUndefined();
     await vi.waitFor(() => expect(startedDebugSessions).toHaveLength(2));

@@ -2,7 +2,7 @@
     "name": "pycharm-lite",
     "displayName": "PyCharm Lite — Smart Python Ergonomics",
     "description": "Lightweight, cross-platform PyCharm-like postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
-    "version": "3.1.0",
+    "version": "3.1.1",
     "publisher": "local-poc",
     "license": "MIT",
     "icon": "assets/icon.png",

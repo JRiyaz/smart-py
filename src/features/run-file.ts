@@ -66,7 +66,7 @@ export function registerRunFile(): vscode.Disposable[] {
     vscode.commands.registerCommand('pycharmLite.runCurrentFile', () => start(true)),
     vscode.commands.registerCommand('pycharmLite.debugCurrentFile', () => start(false)),
     vscode.debug.registerDebugConfigurationProvider(DEBUG_TYPE, {
-      provideDebugConfigurations: () => entries,
+      provideDebugConfigurations: (folder) => (folder ? entries : []),
       resolveDebugConfiguration: (_folder, config) => {
         void start(config.mode !== 'debug');
         return undefined;
