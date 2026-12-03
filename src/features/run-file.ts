@@ -16,6 +16,8 @@ function resolveUvPython(root: string): Promise<string | undefined> {
   });
 }
 
+const DEBUG_TYPE = 'pycharm-lite';
+
 export function registerRunFile(): vscode.Disposable[] {
   const start = async (noDebug: boolean): Promise<void> => {
     const document = vscode.window.activeTextEditor?.document;
@@ -53,8 +55,22 @@ export function registerRunFile(): vscode.Disposable[] {
     if (!started) void vscode.window.showErrorMessage('PyCharm Lite: could not start the Python debug session. Check that the Python Debugger extension is installed.');
   };
 
+  // A dynamic provider lists "Run/Debug…" in the Run and Debug picker without touching launch.json;
+  // the placeholder session is dropped (undefined) and the real debugpy one is started instead.
+  const entries = [
+    { name: 'Run Py', type: DEBUG_TYPE, request: 'launch', mode: 'run' },
+    { name: 'Debug Py', type: DEBUG_TYPE, request: 'launch', mode: 'debug' },
+  ] satisfies vscode.DebugConfiguration[];
+
   return [
     vscode.commands.registerCommand('pycharmLite.runCurrentFile', () => start(true)),
     vscode.commands.registerCommand('pycharmLite.debugCurrentFile', () => start(false)),
+    vscode.debug.registerDebugConfigurationProvider(DEBUG_TYPE, {
+      provideDebugConfigurations: () => entries,
+      resolveDebugConfiguration: (_folder, config) => {
+        void start(config.mode !== 'debug');
+        return undefined;
+      },
+    }, vscode.DebugConfigurationProviderTriggerKind.Dynamic),
   ];
 }

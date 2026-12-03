@@ -129,6 +129,8 @@ Replaces a `launch.json` "Run Current File" entry, so no per-project configurati
 
 Both save the file first if it has unsaved edits, use the workspace folder as the working directory, and start a `debugpy` launch session. Untitled buffers and notebook cells are not supported (open a saved `.py` file).
 
+**Run and Debug picker:** the configuration dropdown also lists **Run/Debug…**, which offers **Run Py** and **Debug Py**, with or without a `launch.json`. Selecting one starts the session directly and never creates or edits `launch.json`. With no `launch.json`, pick **Run/Debug** when "Run and Debug" asks which debugger to use (needs a Python file open). The built-in "Python Debugger…" entry is a separate Microsoft feature and uses the terminal by default.
+
 **Prerequisites:** the Microsoft **Python Debugger** extension (`ms-python.debugpy`, installed with the Python extension), plus either a project `.venv` or [uv](https://docs.astral.sh/uv/). The script's own dependencies must be installed in that environment; no extra packages are needed for the commands themselves.
 
 **Configuration:**

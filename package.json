@@ -1,1213 +1,1290 @@
 {
-  "name": "pycharm-lite",
-  "displayName": "PyCharm Lite — Smart Python Ergonomics",
-  "description": "Lightweight, cross-platform PyCharm-like postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
-  "version": "3.0.0",
-  "publisher": "local-poc",
-  "license": "MIT",
-  "icon": "assets/icon.png",
-  "engines": {
-    "vscode": "^1.90.0"
-  },
-  "categories": [
-    "Programming Languages",
-    "Snippets",
-    "Other"
-  ],
-  "keywords": [
-    "python",
-    "pycharm",
-    "postfix",
-    "autocomplete",
-    "f-string",
-    "refactoring"
-  ],
-  "activationEvents": [
-    "onLanguage:python",
-    "onStartupFinished"
-  ],
-  "main": "./dist/extension.cjs",
-  "contributes": {
-    "commands": [
-      {
-        "command": "pycharmLite.completeStatement",
-        "title": "PyCharm Lite: Complete Current Statement"
-      },
-      {
-        "command": "pycharmLite.splitStringLine",
-        "title": "PyCharm Lite: Split String Literal Across Lines"
-      },
-      {
-        "command": "pycharmLite.onEnterKey",
-        "title": "PyCharm Lite: Smart Enter (internal)"
-      },
-      {
-        "command": "pycharmLite.selectNextSyntaxSibling",
-        "title": "PyCharm Lite: Select Next Syntax Sibling"
-      },
-      {
-        "command": "pycharmLite.selectPreviousSyntaxSibling",
-        "title": "PyCharm Lite: Select Previous Syntax Sibling"
-      },
-      {
-        "command": "pycharmLite.quality.runAll",
-        "title": "PyCharm Lite: Run All Quality Checks"
-      },
-      {
-        "command": "pycharmLite.quality.ruffCheck",
-        "title": "PyCharm Lite: Run Ruff Check"
-      },
-      {
-        "command": "pycharmLite.quality.formatFile",
-        "title": "PyCharm Lite: Ruff Format File"
-      },
-      {
-        "command": "pycharmLite.quality.formatSelection",
-        "title": "PyCharm Lite: Ruff Format Selection"
-      },
-      {
-        "command": "pycharmLite.quality.flake8",
-        "title": "PyCharm Lite: Run Flake8"
-      },
-      {
-        "command": "pycharmLite.quality.pylint",
-        "title": "PyCharm Lite: Run Pylint"
-      },
-      {
-        "command": "pycharmLite.quality.mypy",
-        "title": "PyCharm Lite: Run Mypy"
-      },
-      {
-        "command": "pycharmLite.quality.complexity",
-        "title": "PyCharm Lite: Check Complexity (built-in)"
-      },
-      {
-        "command": "pycharmLite.quality.clear",
-        "title": "PyCharm Lite: Clear Quality Diagnostics"
-      },
-      {
-        "command": "pycharmLite.runCurrentFile",
-        "title": "PyCharm Lite: Run Py"
-      },
-      {
-        "command": "pycharmLite.debugCurrentFile",
-        "title": "PyCharm Lite: Debug Py"
-      }
-    ],
-    "menus": {
-      "commandPalette": [
-        {
-          "command": "pycharmLite.onEnterKey",
-          "when": "false"
-        }
-      ]
+    "name": "pycharm-lite",
+    "displayName": "PyCharm Lite — Smart Python Ergonomics",
+    "description": "Lightweight, cross-platform PyCharm-like postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
+    "version": "3.1.0",
+    "publisher": "local-poc",
+    "license": "MIT",
+    "icon": "assets/icon.png",
+    "engines": {
+        "vscode": "^1.90.0"
     },
-    "keybindings": [
-      {
-        "command": "pycharmLite.completeStatement",
-        "key": "ctrl+shift+enter",
-        "mac": "cmd+shift+enter",
-        "when": "editorTextFocus && editorLangId == 'python' && !editorReadonly"
-      },
-      {
-        "command": "pycharmLite.onEnterKey",
-        "key": "enter",
-        "when": "editorTextFocus && editorLangId == 'python' && !editorReadonly && !suggestWidgetVisible && !inSnippetMode && !renameInputVisible"
-      },
-      {
-        "command": "editor.action.commentLine",
-        "key": "ctrl+/",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.commentLine",
-        "key": "ctrl+numpad_divide",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.blockComment",
-        "key": "ctrl+alt+/",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.blockComment",
-        "key": "ctrl+alt+numpad_divide",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.smartSelect.grow",
-        "key": "ctrl+w",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "editor.action.smartSelect.shrink",
-        "key": "ctrl+shift+w",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "editor.action.quickFix",
-        "key": "alt+enter",
-        "when": "editorHasCodeActionsProvider && editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.formatDocument",
-        "key": "ctrl+alt+l",
-        "when": "editorHasDocumentFormattingProvider && editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.formatSelection",
-        "key": "ctrl+alt+l",
-        "when": "editorHasDocumentFormattingProvider && editorHasSelection && editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.clipboardCutAction",
-        "key": "ctrl+x",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.clipboardCopyAction",
-        "key": "ctrl+c",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "editor.action.clipboardPasteAction",
-        "key": "ctrl+v",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.copyLinesDownAction",
-        "key": "ctrl+d",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.copyLinesDownAction",
-        "key": "cmd+d",
-        "when": "editorTextFocus && !editorReadonly && isMac"
-      },
-      {
-        "command": "redo",
-        "key": "ctrl+y",
-        "when": "editorTextFocus && !editorReadonly && isMac"
-      },
-      {
-        "command": "editor.action.deleteLines",
-        "key": "ctrl+y",
-        "when": "editorTextFocus && !editorReadonly && !isMac"
-      },
-      {
-        "command": "editor.action.deleteLines",
-        "key": "cmd+y",
-        "when": "editorTextFocus && !editorReadonly && isMac"
-      },
-      {
-        "command": "undo",
-        "key": "ctrl+z",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "undo",
-        "key": "cmd+z",
-        "when": "editorTextFocus && !editorReadonly && isMac"
-      },
-      {
-        "command": "editor.action.joinLines",
-        "key": "ctrl+shift+j",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "deleteWordRight",
-        "key": "ctrl+delete",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "deleteWordLeft",
-        "key": "ctrl+backspace",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.moveLinesDownAction",
-        "key": "shift+alt+down",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.moveLinesUpAction",
-        "key": "shift+alt+up",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.changeAll",
-        "key": "shift+f6",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.selectAll",
-        "key": "cmd+a",
-        "when": "isMac"
-      },
-      {
-        "command": "editor.action.selectAll",
-        "key": "ctrl+a"
-      },
-      {
-        "command": "editor.action.insertLineBefore",
-        "key": "ctrl+enter",
-        "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible && !notebookEditorFocused"
-      },
-      {
-        "command": "editor.action.insertLineBefore",
-        "key": "cmd+enter",
-        "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible && !notebookEditorFocused && isMac"
-      },
-      {
-        "command": "editor.action.insertLineBefore",
-        "key": "ctrl+alt+enter",
-        "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible"
-      },
-      {
-        "command": "editor.action.insertLineBefore",
-        "key": "cmd+alt+enter",
-        "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible && isMac"
-      },
-      {
-        "command": "editor.action.insertLineAfter",
-        "key": "shift+enter",
-        "when": "editorTextFocus && !editorReadonly && !notebookEditorFocused"
-      },
-      {
-        "command": "editor.action.insertLineAfter",
-        "key": "shift+alt+enter",
-        "when": "editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "editor.action.insertCursorAtEndOfEachLineSelected",
-        "key": "shift+alt+g",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "-editor.action.insertCursorAtEndOfEachLineSelected",
-        "key": "shift+alt+i",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "editor.action.addSelectionToNextFindMatch",
-        "key": "alt+j",
-        "when": "editorFocus"
-      },
-      {
-        "command": "cursorUndo",
-        "key": "alt+shift+j",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "editor.action.selectHighlights",
-        "key": "ctrl+shift+alt+j",
-        "when": "editorFocus"
-      },
-      {
-        "command": "cursorWordLeft",
-        "key": "alt+left",
-        "when": "editorTextFocus && isMac"
-      },
-      {
-        "command": "cursorWordEndRight",
-        "key": "alt+right",
-        "when": "editorTextFocus && isMac"
-      },
-      {
-        "command": "editor.action.triggerSuggest",
-        "key": "ctrl+space",
-        "when": "editorHasCompletionItemProvider && editorTextFocus && !editorReadonly"
-      },
-      {
-        "command": "acceptSelectedSuggestion",
-        "key": "ctrl+shift+enter",
-        "when": "editorFocus && suggestWidgetVisible"
-      },
-      {
-        "command": "editor.action.triggerParameterHints",
-        "key": "ctrl+p",
-        "when": "editorHasSignatureHelpProvider && editorTextFocus"
-      },
-      {
-        "command": "editor.action.showHover",
-        "key": "ctrl+q",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "workbench.action.showErrorsWarnings",
-        "key": "ctrl+f1",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "editor.unfold",
-        "key": "ctrl+=",
-        "when": "editorFocus"
-      },
-      {
-        "command": "editor.unfold",
-        "key": "ctrl+numpad_add",
-        "when": "editorFocus"
-      },
-      {
-        "command": "editor.fold",
-        "key": "ctrl+-",
-        "when": "editorFocus"
-      },
-      {
-        "command": "editor.fold",
-        "key": "ctrl+numpad_subtract",
-        "when": "editorFocus"
-      },
-      {
-        "command": "editor.unfoldAll",
-        "key": "ctrl+shift+=",
-        "when": "editorFocus"
-      },
-      {
-        "command": "editor.unfoldAll",
-        "key": "ctrl+shift+numpad_add",
-        "when": "editorFocus"
-      },
-      {
-        "command": "editor.foldAll",
-        "key": "ctrl+shift+-",
-        "when": "editorFocus"
-      },
-      {
-        "command": "editor.foldAll",
-        "key": "ctrl+shift+numpad_subtract",
-        "when": "editorFocus"
-      },
-      {
-        "command": "actions.find",
-        "key": "ctrl+f"
-      },
-      {
-        "command": "editor.action.nextMatchFindAction",
-        "key": "f3",
-        "when": "editorFocus"
-      },
-      {
-        "command": "editor.action.previousMatchFindAction",
-        "key": "shift+f3",
-        "when": "editorFocus"
-      },
-      {
-        "command": "editor.action.startFindReplaceAction",
-        "key": "ctrl+r"
-      },
-      {
-        "command": "workbench.view.search",
-        "key": "ctrl+shift+f"
-      },
-      {
-        "command": "workbench.view.search",
-        "key": "cmd+shift+f",
-        "when": "isMac"
-      },
-      {
-        "command": "workbench.action.replaceInFiles",
-        "key": "ctrl+shift+r"
-      },
-      {
-        "command": "editor.action.referenceSearch.trigger",
-        "key": "alt+f7",
-        "when": "editorHasReferenceProvider && editorTextFocus && !inReferenceSearchEditor"
-      },
-      {
-        "command": "workbench.view.search",
-        "key": "alt+4",
-        "when": "!searchViewletVisible"
-      },
-      {
-        "command": "editor.action.previousMatchFindAction",
-        "key": "ctrl+enter",
-        "when": "editorFocus && findInputFocussed"
-      },
-      {
-        "command": "editor.action.nextMatchFindAction",
-        "key": "shift+enter",
-        "when": "editorFocus && findInputFocussed"
-      },
-      {
-        "command": "workbench.action.tasks.build",
-        "key": "ctrl+f9"
-      },
-      {
-        "command": "workbench.action.tasks.runTask",
-        "key": "alt+shift+f10"
-      },
-      {
-        "command": "workbench.action.debug.start",
-        "key": "shift+f9",
-        "when": "!inDebugMode"
-      },
-      {
-        "command": "workbench.action.debug.stepOver",
-        "key": "f8",
-        "when": "inDebugMode"
-      },
-      {
-        "command": "workbench.action.debug.stepInto",
-        "key": "f7",
-        "when": "inDebugMode"
-      },
-      {
-        "command": "workbench.action.debug.stepOut",
-        "key": "shift+f8",
-        "when": "inDebugMode"
-      },
-      {
-        "command": "editor.debug.action.runToCursor",
-        "key": "alt+f9",
-        "when": "inDebugMode"
-      },
-      {
-        "command": "workbench.debug.action.toggleRepl",
-        "key": "alt+f8"
-      },
-      {
-        "command": "editor.debug.action.selectionToRepl",
-        "key": "alt+f8",
-        "when": "editorTextFocus && editorHasSelection"
-      },
-      {
-        "command": "workbench.action.debug.continue",
-        "key": "f9",
-        "when": "inDebugMode"
-      },
-      {
-        "command": "editor.debug.action.toggleBreakpoint",
-        "key": "ctrl+f8",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "workbench.view.debug",
-        "key": "ctrl+shift+f8"
-      },
-      {
-        "command": "workbench.debug.action.toggleRepl",
-        "key": "shift+escape",
-        "when": "inDebugRepl"
-      },
-      {
-        "command": "workbench.view.debug",
-        "key": "alt+5",
-        "when": "editorFocus"
-      },
-      {
-        "command": "workbench.view.debug",
-        "key": "alt+numpad5",
-        "when": "editorFocus"
-      },
-      {
-        "command": "workbench.action.tasks.configureTaskRunner",
-        "key": "ctrl+alt+shift+s"
-      },
-      {
-        "command": "workbench.view.debug",
-        "key": "alt+3",
-        "when": "!debugViewletVisible"
-      },
-      {
-        "command": "workbench.action.closeActiveEditor",
-        "key": "ctrl+f4"
-      },
-      {
-        "command": "workbench.action.showAllSymbols",
-        "key": "ctrl+n"
-      },
-      {
-        "command": "workbench.action.quickOpen",
-        "key": "ctrl+e"
-      },
-      {
-        "command": "workbench.action.quickOpenWithModes",
-        "key": "ctrl+shift+n"
-      },
-      {
-        "command": "workbench.action.gotoSymbol",
-        "key": "ctrl+alt+shift+n"
-      },
-      {
-        "command": "workbench.action.gotoLine",
-        "key": "ctrl+g"
-      },
-      {
-        "command": "workbench.action.navigateBack",
-        "key": "cmd+alt+left"
-      },
-      {
-        "command": "workbench.action.navigateForward",
-        "key": "cmd+alt+right"
-      },
-      {
-        "command": "editor.action.goToDeclaration",
-        "key": "ctrl+b",
-        "when": "editorHasDefinitionProvider && editorTextFocus"
-      },
-      {
-        "command": "editor.action.goToDeclaration",
-        "key": "cmd+b",
-        "when": "editorHasDefinitionProvider && editorTextFocus"
-      },
-      {
-        "command": "editor.action.previewDeclaration",
-        "key": "ctrl+shift+i",
-        "when": "editorHasDefinitionProvider && editorTextFocus && !inReferenceSearchEditor"
-      },
-      {
-        "command": "workbench.action.gotoSymbol",
-        "key": "ctrl+f12",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "editor.action.goToDeclaration",
-        "key": "f4",
-        "when": "editorHasDefinitionProvider && editorTextFocus"
-      },
-      {
-        "command": "workbench.action.maximizeEditor",
-        "key": "ctrl+shift+f12"
-      },
-      {
-        "command": "workbench.action.quickOpenNavigateNext",
-        "key": "ctrl+tab",
-        "when": "inQuickOpen"
-      },
-      {
-        "command": "workbench.action.compareEditor.nextChange",
-        "key": "f7",
-        "when": "textCompareEditorVisible"
-      },
-      {
-        "command": "workbench.action.compareEditor.previousChange",
-        "key": "shift+f7",
-        "when": "textCompareEditorVisible"
-      },
-      {
-        "command": "workbench.action.previousEditor",
-        "key": "alt+left",
-        "when": "isWindows"
-      },
-      {
-        "command": "workbench.action.nextEditor",
-        "key": "alt+right",
-        "when": "isWindows"
-      },
-      {
-        "command": "notebook.cell.execute",
-        "key": "ctrl+enter",
-        "when": "(notebookCellListFocused && notebookMissingKernelExtension && !notebookCellExecuting && notebookCellType == 'code' || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelCount > 0 || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelSourceCount > 0)"
-      },
-      {
-        "command": "notebook.cell.executeAndInsertBelow",
-        "key": "shift+enter",
-        "when": "(notebookCellListFocused && notebookMissingKernelExtension && !notebookCellExecuting && notebookCellType == 'code' || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelCount > 0 || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelSourceCount > 0)"
-      },
-      {
-        "command": "workbench.action.toggleSidebarVisibility",
-        "key": "shift+escape",
-        "when": "!editorFocus && !terminalFocus && !problemFocus && !inDebugRepl"
-      },
-      {
-        "command": "workbench.actions.view.problems",
-        "key": "shift+escape",
-        "when": "problemFocus"
-      },
-      {
-        "command": "workbench.action.terminal.toggleTerminal",
-        "key": "shift+escape",
-        "when": "terminalFocus"
-      },
-      {
-        "command": "workbench.actions.view.problems",
-        "key": "alt+0"
-      },
-      {
-        "command": "workbench.actions.view.problems",
-        "key": "alt+numpad0"
-      },
-      {
-        "command": "workbench.view.explorer",
-        "key": "alt+1",
-        "when": "editorFocus"
-      },
-      {
-        "command": "workbench.view.explorer",
-        "key": "alt+numpad1",
-        "when": "editorFocus"
-      },
-      {
-        "command": "workbench.action.toggleSidebarVisibility",
-        "key": "alt+1",
-        "when": "!editorFocus"
-      },
-      {
-        "command": "workbench.action.toggleSidebarVisibility",
-        "key": "alt+numpad1",
-        "when": "!editorFocus"
-      },
-      {
-        "command": "workbench.action.toggleSidebarVisibility",
-        "key": "alt+4",
-        "when": "searchViewletVisible"
-      },
-      {
-        "command": "workbench.action.toggleSidebarVisibility",
-        "key": "alt+5",
-        "when": "!editorFocus"
-      },
-      {
-        "command": "workbench.action.toggleSidebarVisibility",
-        "key": "alt+numpad5",
-        "when": "!editorFocus"
-      },
-      {
-        "command": "workbench.view.git",
-        "key": "alt+9",
-        "when": "editorFocus"
-      },
-      {
-        "command": "workbench.view.git",
-        "key": "alt+numpad9",
-        "when": "editorFocus"
-      },
-      {
-        "command": "workbench.action.toggleSidebarVisibility",
-        "key": "alt+9",
-        "when": "!editorFocus"
-      },
-      {
-        "command": "workbench.action.toggleSidebarVisibility",
-        "key": "alt+numpad9",
-        "when": "!editorFocus"
-      },
-      {
-        "command": "workbench.action.toggleFullScreen",
-        "key": "ctrl+alt+f"
-      },
-      {
-        "command": "workbench.action.terminal.toggleTerminal",
-        "key": "alt+f12"
-      },
-      {
-        "command": "workbench.action.togglePanel",
-        "key": "ctrl+t"
-      },
-      {
-        "command": "-workbench.action.togglePanel",
-        "key": "ctrl+j"
-      },
-      {
-        "command": "-workbench.panel.chat",
-        "key": "ctrl+alt+i",
-        "when": "workbench.panel.chat.view.copilot.active"
-      },
-      {
-        "command": "workbench.action.toggleAuxiliaryBar",
-        "key": "alt+2"
-      },
-      {
-        "command": "workbench.action.terminal.focusPrevious",
-        "key": "alt+left",
-        "when": "terminalFocus && isWindows"
-      },
-      {
-        "command": "workbench.action.terminal.focusNext",
-        "key": "alt+right",
-        "when": "terminalFocus && isWindows"
-      },
-      {
-        "command": "workbench.action.terminal.sendSequence",
-        "key": "alt+left",
-        "when": "terminalFocus && isMac",
-        "args": {
-          "text": "\u001bb"
-        }
-      },
-      {
-        "command": "workbench.action.terminal.sendSequence",
-        "key": "alt+right",
-        "when": "terminalFocus && isMac",
-        "args": {
-          "text": "\u001bf"
-        }
-      },
-      {
-        "command": "workbench.action.toggleSidebarVisibility",
-        "key": "alt+3",
-        "when": "debugViewletVisible"
-      },
-      {
-        "command": "workbench.action.git.input-commit",
-        "key": "ctrl+k"
-      },
-      {
-        "command": "workbench.action.files.saveAll",
-        "key": "ctrl+s"
-      },
-      {
-        "command": "workbench.action.files.saveAll",
-        "key": "cmd+s",
-        "when": "isMac"
-      },
-      {
-        "command": "workbench.action.sync",
-        "key": "ctrl+alt+y"
-      },
-      {
-        "command": "gl.webview.explainSelectedTerminalOutput",
-        "key": "ctrl+shift+alt+i",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab:chatTerminalContextAvailable && terminalFocus"
-      },
-      {
-        "command": "-gl.webview.explainSelectedTerminalOutput",
-        "key": "ctrl+alt+t",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab:chatTerminalContextAvailable && terminalFocus"
-      },
-      {
-        "command": "antigravity.openAgent",
-        "key": "ctrl+alt+i"
-      },
-      {
-        "command": "-antigravity.openAgent",
-        "key": "ctrl+alt+b"
-      },
-      {
-        "command": "workbench.action.selectTheme",
-        "key": "ctrl+`"
-      },
-      {
-        "command": "workbench.action.openGlobalSettings",
-        "key": "ctrl+alt+s"
-      },
-      {
-        "command": "workbench.action.showCommands",
-        "key": "ctrl+shift+a"
-      },
-      {
-        "command": "workbench.action.newWindow",
-        "key": "ctrl+shift+alt+n"
-      },
-      {
-        "command": "workbench.action.showCommands",
-        "key": "shift+cmd+p",
-        "when": "isMac"
-      },
-      {
-        "command": "workbench.action.showCommands",
-        "key": "shift+ctrl+p"
-      },
-      {
-        "command": "editor.action.goToImplementation",
-        "key": "ctrl+alt+b",
-        "when": "editorHasImplementationProvider && editorTextFocus"
-      },
-      {
-        "command": "editor.action.goToImplementation",
-        "key": "cmd+alt+b",
-        "when": "editorHasImplementationProvider && editorTextFocus && isMac"
-      },
-      {
-        "command": "editor.action.formatDocument",
-        "key": "cmd+alt+l",
-        "when": "editorHasDocumentFormattingProvider && editorTextFocus && !editorReadonly && isMac"
-      },
-      {
-        "command": "editor.action.organizeImports",
-        "key": "cmd+alt+o",
-        "when": "editorTextFocus && !editorReadonly && isMac"
-      },
-      {
-        "command": "workbench.action.navigateToLastEditLocation",
-        "key": "ctrl+shift+backspace"
-      },
-      {
-        "command": "workbench.action.navigateToLastEditLocation",
-        "key": "cmd+shift+backspace",
-        "when": "isMac"
-      }
+    "categories": [
+        "Programming Languages",
+        "Snippets",
+        "Other"
     ],
-    "configurationDefaults": {
-      "python.languageServer": "Pylance",
-      "python.envFile": "${workspaceFolder}/.env",
-      "python.terminal.useEnvFile": true,
-      "python.terminal.activateEnvInCurrentTerminal": false,
-      "python.terminal.activateEnvironment": false,
-      "python.analysis.importFormat": "relative",
-      "python.analysis.autoIndent": true,
-      "python.analysis.typeCheckingMode": "standard",
-      "python.analysis.autoFormatStrings": true,
-      "python.analysis.autoImportCompletions": true,
-      "python.analysis.completeFunctionParens": true,
-      "python.analysis.inlayHints.callArgumentNames": "partial",
-      "python.analysis.inlayHints.functionReturnTypes": true,
-      "python.analysis.inlayHints.variableTypes": true,
-      "python.analysis.supportDocstringTemplate": true,
-      "python.analysis.renameInDocstrings": true,
-      "python.analysis.indexing": true,
-      "python.analysis.enableParallelIndexing": true,
-      "python.analysis.persistAllIndexes": true,
-      "python.analysis.useLibraryCodeForTypes": true,
-      "python.analysis.diagnosticMode": "openFilesOnly",
-      "python.analysis.autoSearchPaths": true,
-      "python.analysis.diagnosticsSource": "Pylance",
-      "python.analysis.diagnosticSeverityOverrides": {
-        "reportMissingImports": "error",
-        "reportMissingModuleSource": "warning",
-        "reportImportCycles": "error",
-        "reportInvalidCast": "error",
-        "reportInvalidTypeArguments": "warning",
-        "reportUnusedVariable": "error",
-        "reportUnusedImport": "error",
-        "reportUnreachable": "error",
-        "reportExplicitAny": "warning",
-        "reportDuplicateImport": "error",
-        "reportUnusedFunction": "warning",
-        "reportUnusedExcept": "error",
-        "reportUndefinedVariable": "error",
-        "reportDeprecated": "error",
-        "reportImplicitOverride": "error",
-        "reportAbstractUsage": "error",
-        "reportConstantRedefinition": "warning",
-        "reportUnusedExpression": "error",
-        "reportUnnecessaryIsInstance": "error",
-        "reportUnnecessaryCast": "error",
-        "reportUnnecessaryContains": "error",
-        "reportUnnecessaryComparison": "error",
-        "reportMissingTypeStubs": "none",
-        "reportUnknownParameterType": "none",
-        "reportSelfClsParameterName": "error"
-      },
-      "python.analysis.aiCodeActions": {
-        "generateDocstring": true,
-        "implementAbstractClasses": true,
-        "generateSymbol": true,
-        "convertFormatString": true
-      },
-      "python.analysis.exclude": [
-        "**/.venv",
-        "**/venv",
-        "**/__pycache__",
-        "**/.pytest_cache",
-        "**/.mypy_cache",
-        "**/.ruff_cache",
-        "**/.tox",
-        "**/.nox",
-        "**/build",
-        "**/dist",
-        "**/*.egg-info",
-        "**/.ipynb_checkpoints",
-        "**/node_modules",
-        "**/.git",
-        "**/.idea",
-        "**/.vscode"
-      ],
-      "python.testing.pytestEnabled": true,
-      "python.testing.unittestEnabled": false,
-      "python.testing.cwd": "${workspaceFolder}",
-      "python.testing.autoTestDiscoverOnSaveEnabled": true,
-      "python.testing.promptToConfigure": false,
-      "jupyter.disableJupyterAutoStart": true,
-      "jupyter.excludeUserSitePackages": true,
-      "jupyter.themeMatplotlibPlots": true,
-      "jupyter.askForKernelRestart": false,
-      "jupyter.interactiveWindow.textEditor.executeSelection": true,
-      "jupyter.interactiveWindow.creationMode": "perFile",
-      "notebook.lineNumbers": "on",
-      "notebook.formatOnSave.enabled": true,
-      "notebook.languageServer": "Pylance",
-      "notebook.codeActionsOnSave": {
-        "notebook.source.organizeImports.ruff": "explicit",
-        "notebook.source.fixAll.ruff": "explicit"
-      },
-      "notebook.defaultFormatter": "charliermarsh.ruff",
-      "[python]": {
-        "editor.defaultFormatter": "charliermarsh.ruff",
-        "editor.formatOnSave": true,
-        "editor.formatOnPaste": true,
-        "editor.formatOnType": true,
-        "editor.find.seedSearchStringFromSelection": "selection",
-        "editor.codeActionsOnSave": {
-          "source.organizeImports.ruff": "always",
-          "source.fixAll": "explicit"
+    "keywords": [
+        "python",
+        "pycharm",
+        "postfix",
+        "autocomplete",
+        "f-string",
+        "refactoring"
+    ],
+    "activationEvents": [
+        "onLanguage:python",
+        "onStartupFinished"
+    ],
+    "main": "./dist/extension.cjs",
+    "contributes": {
+        "debuggers": [
+            {
+                "type": "pycharm-lite",
+                "label": "Run/Debug",
+                "languages": [
+                    "python"
+                ]
+            }
+        ],
+        "commands": [
+            {
+                "command": "pycharmLite.completeStatement",
+                "title": "PyCharm Lite: Complete Current Statement"
+            },
+            {
+                "command": "pycharmLite.splitStringLine",
+                "title": "PyCharm Lite: Split String Literal Across Lines"
+            },
+            {
+                "command": "pycharmLite.onEnterKey",
+                "title": "PyCharm Lite: Smart Enter (internal)"
+            },
+            {
+                "command": "pycharmLite.selectNextSyntaxSibling",
+                "title": "PyCharm Lite: Select Next Syntax Sibling"
+            },
+            {
+                "command": "pycharmLite.selectPreviousSyntaxSibling",
+                "title": "PyCharm Lite: Select Previous Syntax Sibling"
+            },
+            {
+                "command": "pycharmLite.quality.runAll",
+                "title": "PyCharm Lite: Run All Quality Checks"
+            },
+            {
+                "command": "pycharmLite.quality.ruffCheck",
+                "title": "PyCharm Lite: Run Ruff Check"
+            },
+            {
+                "command": "pycharmLite.quality.formatFile",
+                "title": "PyCharm Lite: Ruff Format File"
+            },
+            {
+                "command": "pycharmLite.quality.formatSelection",
+                "title": "PyCharm Lite: Ruff Format Selection"
+            },
+            {
+                "command": "pycharmLite.quality.flake8",
+                "title": "PyCharm Lite: Run Flake8"
+            },
+            {
+                "command": "pycharmLite.quality.pylint",
+                "title": "PyCharm Lite: Run Pylint"
+            },
+            {
+                "command": "pycharmLite.quality.mypy",
+                "title": "PyCharm Lite: Run Mypy"
+            },
+            {
+                "command": "pycharmLite.quality.complexity",
+                "title": "PyCharm Lite: Check Complexity (built-in)"
+            },
+            {
+                "command": "pycharmLite.quality.clear",
+                "title": "PyCharm Lite: Clear Quality Diagnostics"
+            },
+            {
+                "command": "pycharmLite.runCurrentFile",
+                "title": "PyCharm Lite: Run Py"
+            },
+            {
+                "command": "pycharmLite.debugCurrentFile",
+                "title": "PyCharm Lite: Debug Py"
+            }
+        ],
+        "menus": {
+            "commandPalette": [
+                {
+                    "command": "pycharmLite.onEnterKey",
+                    "when": "false"
+                }
+            ]
         },
-        "editor.rulers": [120],
-        "editor.tabSize": 4,
-        "editor.insertSpaces": true,
-        "editor.detectIndentation": false,
-        "editor.autoIndent": "full",
-        "editor.tabCompletion": "on",
-        "editor.snippetSuggestions": "top",
-        "editor.suggestOnTriggerCharacters": true,
-        "editor.acceptSuggestionOnEnter": "smart",
-        "editor.suggest.snippetsPreventQuickSuggestions": false,
-        "editor.wordBasedSuggestions": "off",
-        "editor.quickSuggestions": {
-          "other": true,
-          "comments": false,
-          "strings": true
+        "keybindings": [
+            {
+                "command": "pycharmLite.completeStatement",
+                "key": "ctrl+shift+enter",
+                "mac": "cmd+shift+enter",
+                "when": "editorTextFocus && editorLangId == 'python' && !editorReadonly"
+            },
+            {
+                "command": "pycharmLite.onEnterKey",
+                "key": "enter",
+                "when": "editorTextFocus && editorLangId == 'python' && !editorReadonly && !suggestWidgetVisible && !inSnippetMode && !renameInputVisible"
+            },
+            {
+                "command": "editor.action.commentLine",
+                "key": "ctrl+/",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.commentLine",
+                "key": "ctrl+numpad_divide",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.blockComment",
+                "key": "ctrl+alt+/",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.blockComment",
+                "key": "ctrl+alt+numpad_divide",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.smartSelect.grow",
+                "key": "ctrl+w",
+                "when": "editorTextFocus"
+            },
+            {
+                "command": "editor.action.smartSelect.shrink",
+                "key": "ctrl+shift+w",
+                "when": "editorTextFocus"
+            },
+            {
+                "command": "editor.action.quickFix",
+                "key": "alt+enter",
+                "when": "editorHasCodeActionsProvider && editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.formatDocument",
+                "key": "ctrl+alt+l",
+                "when": "editorHasDocumentFormattingProvider && editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.formatSelection",
+                "key": "ctrl+alt+l",
+                "when": "editorHasDocumentFormattingProvider && editorHasSelection && editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.clipboardCutAction",
+                "key": "ctrl+x",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.clipboardCopyAction",
+                "key": "ctrl+c",
+                "when": "editorTextFocus"
+            },
+            {
+                "command": "editor.action.clipboardPasteAction",
+                "key": "ctrl+v",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.copyLinesDownAction",
+                "key": "ctrl+d",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.copyLinesDownAction",
+                "key": "cmd+d",
+                "when": "editorTextFocus && !editorReadonly && isMac"
+            },
+            {
+                "command": "redo",
+                "key": "ctrl+y",
+                "when": "editorTextFocus && !editorReadonly && isMac"
+            },
+            {
+                "command": "editor.action.deleteLines",
+                "key": "ctrl+y",
+                "when": "editorTextFocus && !editorReadonly && !isMac"
+            },
+            {
+                "command": "editor.action.deleteLines",
+                "key": "cmd+y",
+                "when": "editorTextFocus && !editorReadonly && isMac"
+            },
+            {
+                "command": "undo",
+                "key": "ctrl+z",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "undo",
+                "key": "cmd+z",
+                "when": "editorTextFocus && !editorReadonly && isMac"
+            },
+            {
+                "command": "editor.action.joinLines",
+                "key": "ctrl+shift+j",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "deleteWordRight",
+                "key": "ctrl+delete",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "deleteWordLeft",
+                "key": "ctrl+backspace",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.moveLinesDownAction",
+                "key": "shift+alt+down",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.moveLinesUpAction",
+                "key": "shift+alt+up",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.changeAll",
+                "key": "shift+f6",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.selectAll",
+                "key": "cmd+a",
+                "when": "isMac"
+            },
+            {
+                "command": "editor.action.selectAll",
+                "key": "ctrl+a"
+            },
+            {
+                "command": "editor.action.insertLineBefore",
+                "key": "ctrl+enter",
+                "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible && !notebookEditorFocused"
+            },
+            {
+                "command": "editor.action.insertLineBefore",
+                "key": "cmd+enter",
+                "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible && !notebookEditorFocused && isMac"
+            },
+            {
+                "command": "editor.action.insertLineBefore",
+                "key": "ctrl+alt+enter",
+                "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible"
+            },
+            {
+                "command": "editor.action.insertLineBefore",
+                "key": "cmd+alt+enter",
+                "when": "editorTextFocus && !editorReadonly && !suggestWidgetVisible && isMac"
+            },
+            {
+                "command": "editor.action.insertLineAfter",
+                "key": "shift+enter",
+                "when": "editorTextFocus && !editorReadonly && !notebookEditorFocused"
+            },
+            {
+                "command": "editor.action.insertLineAfter",
+                "key": "shift+alt+enter",
+                "when": "editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "editor.action.insertCursorAtEndOfEachLineSelected",
+                "key": "shift+alt+g",
+                "when": "editorTextFocus"
+            },
+            {
+                "command": "-editor.action.insertCursorAtEndOfEachLineSelected",
+                "key": "shift+alt+i",
+                "when": "editorTextFocus"
+            },
+            {
+                "command": "editor.action.addSelectionToNextFindMatch",
+                "key": "alt+j",
+                "when": "editorFocus"
+            },
+            {
+                "command": "cursorUndo",
+                "key": "alt+shift+j",
+                "when": "editorTextFocus"
+            },
+            {
+                "command": "editor.action.selectHighlights",
+                "key": "ctrl+shift+alt+j",
+                "when": "editorFocus"
+            },
+            {
+                "command": "cursorWordLeft",
+                "key": "alt+left",
+                "when": "editorTextFocus && isMac"
+            },
+            {
+                "command": "cursorWordEndRight",
+                "key": "alt+right",
+                "when": "editorTextFocus && isMac"
+            },
+            {
+                "command": "editor.action.triggerSuggest",
+                "key": "ctrl+space",
+                "when": "editorHasCompletionItemProvider && editorTextFocus && !editorReadonly"
+            },
+            {
+                "command": "acceptSelectedSuggestion",
+                "key": "ctrl+shift+enter",
+                "when": "editorFocus && suggestWidgetVisible"
+            },
+            {
+                "command": "editor.action.triggerParameterHints",
+                "key": "ctrl+p",
+                "when": "editorHasSignatureHelpProvider && editorTextFocus"
+            },
+            {
+                "command": "editor.action.showHover",
+                "key": "ctrl+q",
+                "when": "editorTextFocus"
+            },
+            {
+                "command": "workbench.action.showErrorsWarnings",
+                "key": "ctrl+f1",
+                "when": "editorTextFocus"
+            },
+            {
+                "command": "editor.unfold",
+                "key": "ctrl+=",
+                "when": "editorFocus"
+            },
+            {
+                "command": "editor.unfold",
+                "key": "ctrl+numpad_add",
+                "when": "editorFocus"
+            },
+            {
+                "command": "editor.fold",
+                "key": "ctrl+-",
+                "when": "editorFocus"
+            },
+            {
+                "command": "editor.fold",
+                "key": "ctrl+numpad_subtract",
+                "when": "editorFocus"
+            },
+            {
+                "command": "editor.unfoldAll",
+                "key": "ctrl+shift+=",
+                "when": "editorFocus"
+            },
+            {
+                "command": "editor.unfoldAll",
+                "key": "ctrl+shift+numpad_add",
+                "when": "editorFocus"
+            },
+            {
+                "command": "editor.foldAll",
+                "key": "ctrl+shift+-",
+                "when": "editorFocus"
+            },
+            {
+                "command": "editor.foldAll",
+                "key": "ctrl+shift+numpad_subtract",
+                "when": "editorFocus"
+            },
+            {
+                "command": "actions.find",
+                "key": "ctrl+f"
+            },
+            {
+                "command": "editor.action.nextMatchFindAction",
+                "key": "f3",
+                "when": "editorFocus"
+            },
+            {
+                "command": "editor.action.previousMatchFindAction",
+                "key": "shift+f3",
+                "when": "editorFocus"
+            },
+            {
+                "command": "editor.action.startFindReplaceAction",
+                "key": "ctrl+r"
+            },
+            {
+                "command": "workbench.view.search",
+                "key": "ctrl+shift+f"
+            },
+            {
+                "command": "workbench.view.search",
+                "key": "cmd+shift+f",
+                "when": "isMac"
+            },
+            {
+                "command": "workbench.action.replaceInFiles",
+                "key": "ctrl+shift+r"
+            },
+            {
+                "command": "editor.action.referenceSearch.trigger",
+                "key": "alt+f7",
+                "when": "editorHasReferenceProvider && editorTextFocus && !inReferenceSearchEditor"
+            },
+            {
+                "command": "workbench.view.search",
+                "key": "alt+4",
+                "when": "!searchViewletVisible"
+            },
+            {
+                "command": "editor.action.previousMatchFindAction",
+                "key": "ctrl+enter",
+                "when": "editorFocus && findInputFocussed"
+            },
+            {
+                "command": "editor.action.nextMatchFindAction",
+                "key": "shift+enter",
+                "when": "editorFocus && findInputFocussed"
+            },
+            {
+                "command": "workbench.action.tasks.build",
+                "key": "ctrl+f9"
+            },
+            {
+                "command": "workbench.action.tasks.runTask",
+                "key": "alt+shift+f10"
+            },
+            {
+                "command": "workbench.action.debug.start",
+                "key": "shift+f9",
+                "when": "!inDebugMode"
+            },
+            {
+                "command": "workbench.action.debug.stepOver",
+                "key": "f8",
+                "when": "inDebugMode"
+            },
+            {
+                "command": "workbench.action.debug.stepInto",
+                "key": "f7",
+                "when": "inDebugMode"
+            },
+            {
+                "command": "workbench.action.debug.stepOut",
+                "key": "shift+f8",
+                "when": "inDebugMode"
+            },
+            {
+                "command": "editor.debug.action.runToCursor",
+                "key": "alt+f9",
+                "when": "inDebugMode"
+            },
+            {
+                "command": "workbench.debug.action.toggleRepl",
+                "key": "alt+f8"
+            },
+            {
+                "command": "editor.debug.action.selectionToRepl",
+                "key": "alt+f8",
+                "when": "editorTextFocus && editorHasSelection"
+            },
+            {
+                "command": "workbench.action.debug.continue",
+                "key": "f9",
+                "when": "inDebugMode"
+            },
+            {
+                "command": "editor.debug.action.toggleBreakpoint",
+                "key": "ctrl+f8",
+                "when": "editorTextFocus"
+            },
+            {
+                "command": "workbench.view.debug",
+                "key": "ctrl+shift+f8"
+            },
+            {
+                "command": "workbench.debug.action.toggleRepl",
+                "key": "shift+escape",
+                "when": "inDebugRepl"
+            },
+            {
+                "command": "workbench.view.debug",
+                "key": "alt+5",
+                "when": "editorFocus"
+            },
+            {
+                "command": "workbench.view.debug",
+                "key": "alt+numpad5",
+                "when": "editorFocus"
+            },
+            {
+                "command": "workbench.action.tasks.configureTaskRunner",
+                "key": "ctrl+alt+shift+s"
+            },
+            {
+                "command": "workbench.view.debug",
+                "key": "alt+3",
+                "when": "!debugViewletVisible"
+            },
+            {
+                "command": "workbench.action.closeActiveEditor",
+                "key": "ctrl+f4"
+            },
+            {
+                "command": "workbench.action.showAllSymbols",
+                "key": "ctrl+n"
+            },
+            {
+                "command": "workbench.action.quickOpen",
+                "key": "ctrl+e"
+            },
+            {
+                "command": "workbench.action.quickOpenWithModes",
+                "key": "ctrl+shift+n"
+            },
+            {
+                "command": "workbench.action.gotoSymbol",
+                "key": "ctrl+alt+shift+n"
+            },
+            {
+                "command": "workbench.action.gotoLine",
+                "key": "ctrl+g"
+            },
+            {
+                "command": "workbench.action.navigateBack",
+                "key": "cmd+alt+left"
+            },
+            {
+                "command": "workbench.action.navigateForward",
+                "key": "cmd+alt+right"
+            },
+            {
+                "command": "editor.action.goToDeclaration",
+                "key": "ctrl+b",
+                "when": "editorHasDefinitionProvider && editorTextFocus"
+            },
+            {
+                "command": "editor.action.goToDeclaration",
+                "key": "cmd+b",
+                "when": "editorHasDefinitionProvider && editorTextFocus"
+            },
+            {
+                "command": "editor.action.previewDeclaration",
+                "key": "ctrl+shift+i",
+                "when": "editorHasDefinitionProvider && editorTextFocus && !inReferenceSearchEditor"
+            },
+            {
+                "command": "workbench.action.gotoSymbol",
+                "key": "ctrl+f12",
+                "when": "editorTextFocus"
+            },
+            {
+                "command": "editor.action.goToDeclaration",
+                "key": "f4",
+                "when": "editorHasDefinitionProvider && editorTextFocus"
+            },
+            {
+                "command": "workbench.action.maximizeEditor",
+                "key": "ctrl+shift+f12"
+            },
+            {
+                "command": "workbench.action.quickOpenNavigateNext",
+                "key": "ctrl+tab",
+                "when": "inQuickOpen"
+            },
+            {
+                "command": "workbench.action.compareEditor.nextChange",
+                "key": "f7",
+                "when": "textCompareEditorVisible"
+            },
+            {
+                "command": "workbench.action.compareEditor.previousChange",
+                "key": "shift+f7",
+                "when": "textCompareEditorVisible"
+            },
+            {
+                "command": "workbench.action.previousEditor",
+                "key": "alt+left",
+                "when": "isWindows"
+            },
+            {
+                "command": "workbench.action.nextEditor",
+                "key": "alt+right",
+                "when": "isWindows"
+            },
+            {
+                "command": "notebook.cell.execute",
+                "key": "ctrl+enter",
+                "when": "(notebookCellListFocused && notebookMissingKernelExtension && !notebookCellExecuting && notebookCellType == 'code' || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelCount > 0 || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelSourceCount > 0)"
+            },
+            {
+                "command": "notebook.cell.executeAndInsertBelow",
+                "key": "shift+enter",
+                "when": "(notebookCellListFocused && notebookMissingKernelExtension && !notebookCellExecuting && notebookCellType == 'code' || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelCount > 0 || notebookCellListFocused && !notebookCellExecuting && notebookCellType == 'code' && notebookKernelSourceCount > 0)"
+            },
+            {
+                "command": "workbench.action.toggleSidebarVisibility",
+                "key": "shift+escape",
+                "when": "!editorFocus && !terminalFocus && !problemFocus && !inDebugRepl"
+            },
+            {
+                "command": "workbench.actions.view.problems",
+                "key": "shift+escape",
+                "when": "problemFocus"
+            },
+            {
+                "command": "workbench.action.terminal.toggleTerminal",
+                "key": "shift+escape",
+                "when": "terminalFocus"
+            },
+            {
+                "command": "workbench.actions.view.problems",
+                "key": "alt+0"
+            },
+            {
+                "command": "workbench.actions.view.problems",
+                "key": "alt+numpad0"
+            },
+            {
+                "command": "workbench.view.explorer",
+                "key": "alt+1",
+                "when": "editorFocus"
+            },
+            {
+                "command": "workbench.view.explorer",
+                "key": "alt+numpad1",
+                "when": "editorFocus"
+            },
+            {
+                "command": "workbench.action.toggleSidebarVisibility",
+                "key": "alt+1",
+                "when": "!editorFocus"
+            },
+            {
+                "command": "workbench.action.toggleSidebarVisibility",
+                "key": "alt+numpad1",
+                "when": "!editorFocus"
+            },
+            {
+                "command": "workbench.action.toggleSidebarVisibility",
+                "key": "alt+4",
+                "when": "searchViewletVisible"
+            },
+            {
+                "command": "workbench.action.toggleSidebarVisibility",
+                "key": "alt+5",
+                "when": "!editorFocus"
+            },
+            {
+                "command": "workbench.action.toggleSidebarVisibility",
+                "key": "alt+numpad5",
+                "when": "!editorFocus"
+            },
+            {
+                "command": "workbench.view.git",
+                "key": "alt+9",
+                "when": "editorFocus"
+            },
+            {
+                "command": "workbench.view.git",
+                "key": "alt+numpad9",
+                "when": "editorFocus"
+            },
+            {
+                "command": "workbench.action.toggleSidebarVisibility",
+                "key": "alt+9",
+                "when": "!editorFocus"
+            },
+            {
+                "command": "workbench.action.toggleSidebarVisibility",
+                "key": "alt+numpad9",
+                "when": "!editorFocus"
+            },
+            {
+                "command": "workbench.action.toggleFullScreen",
+                "key": "ctrl+alt+f"
+            },
+            {
+                "command": "workbench.action.terminal.toggleTerminal",
+                "key": "alt+f12"
+            },
+            {
+                "command": "workbench.action.togglePanel",
+                "key": "ctrl+t"
+            },
+            {
+                "command": "-workbench.action.togglePanel",
+                "key": "ctrl+j"
+            },
+            {
+                "command": "-workbench.panel.chat",
+                "key": "ctrl+alt+i",
+                "when": "workbench.panel.chat.view.copilot.active"
+            },
+            {
+                "command": "workbench.action.toggleAuxiliaryBar",
+                "key": "alt+2"
+            },
+            {
+                "command": "workbench.action.terminal.focusPrevious",
+                "key": "alt+left",
+                "when": "terminalFocus && isWindows"
+            },
+            {
+                "command": "workbench.action.terminal.focusNext",
+                "key": "alt+right",
+                "when": "terminalFocus && isWindows"
+            },
+            {
+                "command": "workbench.action.terminal.sendSequence",
+                "key": "alt+left",
+                "when": "terminalFocus && isMac",
+                "args": {
+                    "text": "\u001bb"
+                }
+            },
+            {
+                "command": "workbench.action.terminal.sendSequence",
+                "key": "alt+right",
+                "when": "terminalFocus && isMac",
+                "args": {
+                    "text": "\u001bf"
+                }
+            },
+            {
+                "command": "workbench.action.toggleSidebarVisibility",
+                "key": "alt+3",
+                "when": "debugViewletVisible"
+            },
+            {
+                "command": "workbench.action.git.input-commit",
+                "key": "ctrl+k"
+            },
+            {
+                "command": "workbench.action.files.saveAll",
+                "key": "ctrl+s"
+            },
+            {
+                "command": "workbench.action.files.saveAll",
+                "key": "cmd+s",
+                "when": "isMac"
+            },
+            {
+                "command": "workbench.action.sync",
+                "key": "ctrl+alt+y"
+            },
+            {
+                "command": "gl.webview.explainSelectedTerminalOutput",
+                "key": "ctrl+shift+alt+i",
+                "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab:chatTerminalContextAvailable && terminalFocus"
+            },
+            {
+                "command": "-gl.webview.explainSelectedTerminalOutput",
+                "key": "ctrl+alt+t",
+                "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab:chatTerminalContextAvailable && terminalFocus"
+            },
+            {
+                "command": "antigravity.openAgent",
+                "key": "ctrl+alt+i"
+            },
+            {
+                "command": "-antigravity.openAgent",
+                "key": "ctrl+alt+b"
+            },
+            {
+                "command": "workbench.action.selectTheme",
+                "key": "ctrl+`"
+            },
+            {
+                "command": "workbench.action.openGlobalSettings",
+                "key": "ctrl+alt+s"
+            },
+            {
+                "command": "workbench.action.showCommands",
+                "key": "ctrl+shift+a"
+            },
+            {
+                "command": "workbench.action.newWindow",
+                "key": "ctrl+shift+alt+n"
+            },
+            {
+                "command": "workbench.action.showCommands",
+                "key": "shift+cmd+p",
+                "when": "isMac"
+            },
+            {
+                "command": "workbench.action.showCommands",
+                "key": "shift+ctrl+p"
+            },
+            {
+                "command": "editor.action.goToImplementation",
+                "key": "ctrl+alt+b",
+                "when": "editorHasImplementationProvider && editorTextFocus"
+            },
+            {
+                "command": "editor.action.goToImplementation",
+                "key": "cmd+alt+b",
+                "when": "editorHasImplementationProvider && editorTextFocus && isMac"
+            },
+            {
+                "command": "editor.action.formatDocument",
+                "key": "cmd+alt+l",
+                "when": "editorHasDocumentFormattingProvider && editorTextFocus && !editorReadonly && isMac"
+            },
+            {
+                "command": "editor.action.organizeImports",
+                "key": "cmd+alt+o",
+                "when": "editorTextFocus && !editorReadonly && isMac"
+            },
+            {
+                "command": "workbench.action.navigateToLastEditLocation",
+                "key": "ctrl+shift+backspace"
+            },
+            {
+                "command": "workbench.action.navigateToLastEditLocation",
+                "key": "cmd+shift+backspace",
+                "when": "isMac"
+            }
+        ],
+        "configurationDefaults": {
+            "python.languageServer": "Pylance",
+            "python.envFile": "${workspaceFolder}/.env",
+            "python.terminal.useEnvFile": true,
+            "python.terminal.activateEnvInCurrentTerminal": false,
+            "python.terminal.activateEnvironment": false,
+            "python.analysis.importFormat": "relative",
+            "python.analysis.autoIndent": true,
+            "python.analysis.typeCheckingMode": "standard",
+            "python.analysis.autoFormatStrings": true,
+            "python.analysis.autoImportCompletions": true,
+            "python.analysis.completeFunctionParens": true,
+            "python.analysis.inlayHints.callArgumentNames": "partial",
+            "python.analysis.inlayHints.functionReturnTypes": true,
+            "python.analysis.inlayHints.variableTypes": true,
+            "python.analysis.supportDocstringTemplate": true,
+            "python.analysis.renameInDocstrings": true,
+            "python.analysis.indexing": true,
+            "python.analysis.enableParallelIndexing": true,
+            "python.analysis.persistAllIndexes": true,
+            "python.analysis.useLibraryCodeForTypes": true,
+            "python.analysis.diagnosticMode": "openFilesOnly",
+            "python.analysis.autoSearchPaths": true,
+            "python.analysis.diagnosticsSource": "Pylance",
+            "python.analysis.diagnosticSeverityOverrides": {
+                "reportMissingImports": "error",
+                "reportMissingModuleSource": "warning",
+                "reportImportCycles": "error",
+                "reportInvalidCast": "error",
+                "reportInvalidTypeArguments": "warning",
+                "reportUnusedVariable": "error",
+                "reportUnusedImport": "error",
+                "reportUnreachable": "error",
+                "reportExplicitAny": "warning",
+                "reportDuplicateImport": "error",
+                "reportUnusedFunction": "warning",
+                "reportUnusedExcept": "error",
+                "reportUndefinedVariable": "error",
+                "reportDeprecated": "error",
+                "reportImplicitOverride": "error",
+                "reportAbstractUsage": "error",
+                "reportConstantRedefinition": "warning",
+                "reportUnusedExpression": "error",
+                "reportUnnecessaryIsInstance": "error",
+                "reportUnnecessaryCast": "error",
+                "reportUnnecessaryContains": "error",
+                "reportUnnecessaryComparison": "error",
+                "reportMissingTypeStubs": "none",
+                "reportUnknownParameterType": "none",
+                "reportSelfClsParameterName": "error"
+            },
+            "python.analysis.aiCodeActions": {
+                "generateDocstring": true,
+                "implementAbstractClasses": true,
+                "generateSymbol": true,
+                "convertFormatString": true
+            },
+            "python.analysis.exclude": [
+                "**/.venv",
+                "**/venv",
+                "**/__pycache__",
+                "**/.pytest_cache",
+                "**/.mypy_cache",
+                "**/.ruff_cache",
+                "**/.tox",
+                "**/.nox",
+                "**/build",
+                "**/dist",
+                "**/*.egg-info",
+                "**/.ipynb_checkpoints",
+                "**/node_modules",
+                "**/.git",
+                "**/.idea",
+                "**/.vscode"
+            ],
+            "python.testing.pytestEnabled": true,
+            "python.testing.unittestEnabled": false,
+            "python.testing.cwd": "${workspaceFolder}",
+            "python.testing.autoTestDiscoverOnSaveEnabled": true,
+            "python.testing.promptToConfigure": false,
+            "jupyter.disableJupyterAutoStart": true,
+            "jupyter.excludeUserSitePackages": true,
+            "jupyter.themeMatplotlibPlots": true,
+            "jupyter.askForKernelRestart": false,
+            "jupyter.interactiveWindow.textEditor.executeSelection": true,
+            "jupyter.interactiveWindow.creationMode": "perFile",
+            "notebook.lineNumbers": "on",
+            "notebook.formatOnSave.enabled": true,
+            "notebook.languageServer": "Pylance",
+            "notebook.codeActionsOnSave": {
+                "notebook.source.organizeImports.ruff": "explicit",
+                "notebook.source.fixAll.ruff": "explicit"
+            },
+            "notebook.defaultFormatter": "charliermarsh.ruff",
+            "[python]": {
+                "editor.defaultFormatter": "charliermarsh.ruff",
+                "editor.formatOnSave": true,
+                "editor.formatOnPaste": true,
+                "editor.formatOnType": true,
+                "editor.find.seedSearchStringFromSelection": "selection",
+                "editor.codeActionsOnSave": {
+                    "source.organizeImports.ruff": "always",
+                    "source.fixAll": "explicit"
+                },
+                "editor.rulers": [
+                    120
+                ],
+                "editor.tabSize": 4,
+                "editor.insertSpaces": true,
+                "editor.detectIndentation": false,
+                "editor.autoIndent": "full",
+                "editor.tabCompletion": "on",
+                "editor.snippetSuggestions": "top",
+                "editor.suggestOnTriggerCharacters": true,
+                "editor.acceptSuggestionOnEnter": "smart",
+                "editor.suggest.snippetsPreventQuickSuggestions": false,
+                "editor.wordBasedSuggestions": "off",
+                "editor.quickSuggestions": {
+                    "other": true,
+                    "comments": false,
+                    "strings": true
+                }
+            },
+            "[pyi]": {
+                "editor.defaultFormatter": "charliermarsh.ruff",
+                "editor.formatOnSave": true,
+                "editor.rulers": [
+                    120
+                ]
+            },
+            "[jupyter]": {
+                "editor.defaultFormatter": "charliermarsh.ruff",
+                "editor.formatOnSave": true
+            }
+        },
+        "configuration": {
+            "title": "PyCharm Lite",
+            "properties": {
+                "pycharmLite.settings.editor": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply the PyCharm Lite global Editor settings (fonts, suggestions, auto-closing, sticky scroll, navigation, indentation, rulers). Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.formatters": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply default formatters and rulers for YAML, JavaScript, TypeScript, JSON, HTML and Markdown. Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.workbench": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply Workbench, Explorer and Breadcrumbs settings. Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.search": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply Search settings, including Python-friendly search excludes. Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.files": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply Files settings: hidden Python cache files, watcher excludes, trailing whitespace and final newline. Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.debug": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply Debug settings, including debugpy and the Debug Console font. Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.terminal": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply Integrated Terminal settings. Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.git": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply Git, blame and diff editor settings. Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.extensions": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply Extensions settings (ignore recommendations, auto-update off). Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.chat": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply Copilot and Chat settings. Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.telemetry": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Turn VS Code telemetry off. Turn this option off to restore the previous user values."
+                },
+                "pycharmLite.settings.security": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply Workspace Trust settings (open untrusted files without prompting). Turn off to restore the previous user values."
+                },
+                "pycharmLite.settings.window": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "application",
+                    "description": "Apply Window and Update settings (manual updates, no window restore). Turn off to restore the previous user values."
+                },
+                "pycharmLite.enablePostfix": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Enable PyCharm-style postfix completions (.print, .return, .if, .for, .nn, etc.)."
+                },
+                "pycharmLite.enableSmartSignatures": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Enable smart class/method signature completions, overrides, dict keys, and smart variable naming."
+                },
+                "pycharmLite.enableSmartStringSplit": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Automatically split single-line Python string literals across lines when pressing Enter inside a string."
+                },
+                "pycharmLite.enableAutoFString": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Automatically upgrade plain strings to f-strings when typing {variable} referencing an in-scope identifier (disabled by default when using Pyright/BasedPyright)."
+                },
+                "pycharmLite.enableCodeActions": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Enable Python code actions, including block rewrites, f-string conversion, and method generation."
+                },
+                "pycharmLite.enableDocstringColors": {
+                    "type": "boolean",
+                    "default": true,
+                    "scope": "application",
+                    "description": "Render triple-quoted Python docstrings in italic green without changing the active theme or color settings."
+                },
+                "pycharmLite.enableDebugConsoleColors": {
+                    "type": "boolean",
+                    "default": true,
+                    "scope": "application",
+                    "description": "Apply the PyCharm Lite palette to five Debug Console colors only. Turn off to restore their previous user settings."
+                },
+                "pycharmLite.run.environment": {
+                    "type": "string",
+                    "enum": [
+                        ".venv",
+                        "uv"
+                    ],
+                    "default": ".venv",
+                    "description": "Interpreter used by Run Py / Debug Py: the project's .venv (Scripts/bin), or `uv run`."
+                },
+                "pycharmLite.run.console": {
+                    "type": "string",
+                    "enum": [
+                        "internalConsole",
+                        "integratedTerminal",
+                        "externalTerminal"
+                    ],
+                    "default": "internalConsole",
+                    "description": "Where Run Py / Debug Py shows output and reads input."
+                },
+                "pycharmLite.run.args": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [],
+                    "description": "Command-line arguments passed to the script by Run Py / Debug Py."
+                },
+                "pycharmLite.run.pythonArgs": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [],
+                    "description": "Arguments passed to the Python interpreter itself (for example `-X`, `dev`, or `-W`, `error`)."
+                },
+                "pycharmLite.run.env": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "default": {},
+                    "description": "Extra environment variables for Run Py / Debug Py. They take priority over values from the env file."
+                },
+                "pycharmLite.run.envFile": {
+                    "type": "string",
+                    "default": "${workspaceFolder}/.env",
+                    "description": "Env file loaded by Run Py / Debug Py. Supports `${workspaceFolder}` and `${fileDirname}`; a relative path is resolved from the workspace folder. Ignored when the file doesn't exist; set to an empty string to disable."
+                },
+                "pycharmLite.run.justMyCode": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Debug Py only steps through your own code. Turn off to step into libraries."
+                },
+                "pycharmLite.quality.environment": {
+                    "type": "string",
+                    "enum": [
+                        ".venv",
+                        "uv"
+                    ],
+                    "default": ".venv",
+                    "description": "How quality tools are launched: from the project's .venv (Scripts/bin), or through `uv run`. Tools only run when you invoke a PyCharm Lite quality command."
+                },
+                "pycharmLite.quality.tools": {
+                    "type": "array",
+                    "items": {
+                        "enum": [
+                            "ruff",
+                            "flake8",
+                            "pylint",
+                            "mypy",
+                            "complexity"
+                        ]
+                    },
+                    "uniqueItems": true,
+                    "default": [
+                        "ruff",
+                        "flake8",
+                        "pylint",
+                        "mypy",
+                        "complexity"
+                    ],
+                    "description": "Tools included in PyCharm Lite: Run All Quality Checks."
+                },
+                "pycharmLite.quality.ruffArgs": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [
+                        "--select",
+                        "E,W,F,I,B,UP,SIM,C90,N",
+                        "--ignore",
+                        "E731",
+                        "--line-length",
+                        "120",
+                        "--no-cache"
+                    ],
+                    "description": "Extra arguments for `ruff check`."
+                },
+                "pycharmLite.quality.ruffFormatArgs": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [
+                        "--line-length",
+                        "120",
+                        "--no-cache"
+                    ],
+                    "description": "Extra arguments for `ruff format`."
+                },
+                "pycharmLite.quality.flake8Args": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [
+                        "--max-cognitive-complexity=2",
+                        "--max-line-length=120",
+                        "--max-complexity=5"
+                    ],
+                    "description": "Extra arguments for `flake8`."
+                },
+                "pycharmLite.quality.pylintArgs": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [
+                        "--load-plugins=pylint.extensions.mccabe",
+                        "--max-complexity=5",
+                        "--max-branches=10",
+                        "--max-statements=30",
+                        "--max-args=5"
+                    ],
+                    "description": "Extra arguments for `pylint`."
+                },
+                "pycharmLite.quality.mypyArgs": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [
+                        "--strict"
+                    ],
+                    "description": "Extra arguments for `mypy`."
+                },
+                "pycharmLite.quality.maxCognitiveComplexity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 15,
+                    "description": "Built-in check: highest allowed cognitive complexity per function (0 disables)."
+                },
+                "pycharmLite.quality.maxCyclomaticComplexity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 10,
+                    "description": "Built-in check: highest allowed cyclomatic complexity per function (0 disables)."
+                },
+                "pycharmLite.quality.maxParameters": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 5,
+                    "description": "Built-in check: most parameters per function, excluding self/cls (0 disables)."
+                },
+                "pycharmLite.quality.maxStatements": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "default": 30,
+                    "description": "Built-in check: most statements per function (0 disables)."
+                }
+            }
         }
-      },
-      "[pyi]": {
-        "editor.defaultFormatter": "charliermarsh.ruff",
-        "editor.formatOnSave": true,
-        "editor.rulers": [120]
-      },
-      "[jupyter]": {
-        "editor.defaultFormatter": "charliermarsh.ruff",
-        "editor.formatOnSave": true
-      }
     },
-    "configuration": {
-      "title": "PyCharm Lite",
-      "properties": {
-        "pycharmLite.settings.editor": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply the PyCharm Lite global Editor settings (fonts, suggestions, auto-closing, sticky scroll, navigation, indentation, rulers). Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.formatters": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply default formatters and rulers for YAML, JavaScript, TypeScript, JSON, HTML and Markdown. Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.workbench": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply Workbench, Explorer and Breadcrumbs settings. Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.search": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply Search settings, including Python-friendly search excludes. Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.files": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply Files settings: hidden Python cache files, watcher excludes, trailing whitespace and final newline. Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.debug": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply Debug settings, including debugpy and the Debug Console font. Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.terminal": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply Integrated Terminal settings. Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.git": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply Git, blame and diff editor settings. Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.extensions": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply Extensions settings (ignore recommendations, auto-update off). Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.chat": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply Copilot and Chat settings. Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.telemetry": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Turn VS Code telemetry off. Turn this option off to restore the previous user values."
-        },
-        "pycharmLite.settings.security": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply Workspace Trust settings (open untrusted files without prompting). Turn off to restore the previous user values."
-        },
-        "pycharmLite.settings.window": {
-          "type": "boolean",
-          "default": false,
-          "scope": "application",
-          "description": "Apply Window and Update settings (manual updates, no window restore). Turn off to restore the previous user values."
-        },
-        "pycharmLite.enablePostfix": {
-          "type": "boolean",
-          "default": true,
-          "description": "Enable PyCharm-style postfix completions (.print, .return, .if, .for, .nn, etc.)."
-        },
-        "pycharmLite.enableSmartSignatures": {
-          "type": "boolean",
-          "default": true,
-          "description": "Enable smart class/method signature completions, overrides, dict keys, and smart variable naming."
-        },
-        "pycharmLite.enableSmartStringSplit": {
-          "type": "boolean",
-          "default": true,
-          "description": "Automatically split single-line Python string literals across lines when pressing Enter inside a string."
-        },
-        "pycharmLite.enableAutoFString": {
-          "type": "boolean",
-          "default": false,
-          "description": "Automatically upgrade plain strings to f-strings when typing {variable} referencing an in-scope identifier (disabled by default when using Pyright/BasedPyright)."
-        },
-        "pycharmLite.enableCodeActions": {
-          "type": "boolean",
-          "default": true,
-          "description": "Enable Python code actions, including block rewrites, f-string conversion, and method generation."
-        },
-        "pycharmLite.enableDocstringColors": {
-          "type": "boolean",
-          "default": true,
-          "scope": "application",
-          "description": "Render triple-quoted Python docstrings in italic green without changing the active theme or color settings."
-        },
-        "pycharmLite.enableDebugConsoleColors": {
-          "type": "boolean",
-          "default": true,
-          "scope": "application",
-          "description": "Apply the PyCharm Lite palette to five Debug Console colors only. Turn off to restore their previous user settings."
-        },
-        "pycharmLite.run.environment": {
-          "type": "string",
-          "enum": [".venv", "uv"],
-          "default": ".venv",
-          "description": "Interpreter used by Run Py / Debug Py: the project's .venv (Scripts/bin), or `uv run`."
-        },
-        "pycharmLite.run.console": {
-          "type": "string",
-          "enum": ["internalConsole", "integratedTerminal", "externalTerminal"],
-          "default": "internalConsole",
-          "description": "Where Run Py / Debug Py shows output and reads input."
-        },
-        "pycharmLite.run.args": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": [],
-          "description": "Command-line arguments passed to the script by Run Py / Debug Py."
-        },
-        "pycharmLite.run.pythonArgs": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": [],
-          "description": "Arguments passed to the Python interpreter itself (for example `-X`, `dev`, or `-W`, `error`)."
-        },
-        "pycharmLite.run.env": {
-          "type": "object",
-          "additionalProperties": { "type": "string" },
-          "default": {},
-          "description": "Extra environment variables for Run Py / Debug Py. They take priority over values from the env file."
-        },
-        "pycharmLite.run.envFile": {
-          "type": "string",
-          "default": "${workspaceFolder}/.env",
-          "description": "Env file loaded by Run Py / Debug Py. Supports `${workspaceFolder}` and `${fileDirname}`; a relative path is resolved from the workspace folder. Ignored when the file doesn't exist; set to an empty string to disable."
-        },
-        "pycharmLite.run.justMyCode": {
-          "type": "boolean",
-          "default": true,
-          "description": "Debug Py only steps through your own code. Turn off to step into libraries."
-        },
-        "pycharmLite.quality.environment": {
-          "type": "string",
-          "enum": [".venv", "uv"],
-          "default": ".venv",
-          "description": "How quality tools are launched: from the project's .venv (Scripts/bin), or through `uv run`. Tools only run when you invoke a PyCharm Lite quality command."
-        },
-        "pycharmLite.quality.tools": {
-          "type": "array",
-          "items": { "enum": ["ruff", "flake8", "pylint", "mypy", "complexity"] },
-          "uniqueItems": true,
-          "default": ["ruff", "flake8", "pylint", "mypy", "complexity"],
-          "description": "Tools included in PyCharm Lite: Run All Quality Checks."
-        },
-        "pycharmLite.quality.ruffArgs": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": ["--select", "E,W,F,I,B,UP,SIM,C90,N", "--ignore", "E731", "--line-length", "120", "--no-cache"],
-          "description": "Extra arguments for `ruff check`."
-        },
-        "pycharmLite.quality.ruffFormatArgs": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": ["--line-length", "120", "--no-cache"],
-          "description": "Extra arguments for `ruff format`."
-        },
-        "pycharmLite.quality.flake8Args": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": ["--max-cognitive-complexity=2", "--max-line-length=120", "--max-complexity=5"],
-          "description": "Extra arguments for `flake8`."
-        },
-        "pycharmLite.quality.pylintArgs": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": ["--load-plugins=pylint.extensions.mccabe", "--max-complexity=5", "--max-branches=10", "--max-statements=30", "--max-args=5"],
-          "description": "Extra arguments for `pylint`."
-        },
-        "pycharmLite.quality.mypyArgs": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": ["--strict"],
-          "description": "Extra arguments for `mypy`."
-        },
-        "pycharmLite.quality.maxCognitiveComplexity": {
-          "type": "integer",
-          "minimum": 0,
-          "default": 15,
-          "description": "Built-in check: highest allowed cognitive complexity per function (0 disables)."
-        },
-        "pycharmLite.quality.maxCyclomaticComplexity": {
-          "type": "integer",
-          "minimum": 0,
-          "default": 10,
-          "description": "Built-in check: highest allowed cyclomatic complexity per function (0 disables)."
-        },
-        "pycharmLite.quality.maxParameters": {
-          "type": "integer",
-          "minimum": 0,
-          "default": 5,
-          "description": "Built-in check: most parameters per function, excluding self/cls (0 disables)."
-        },
-        "pycharmLite.quality.maxStatements": {
-          "type": "integer",
-          "minimum": 0,
-          "default": 30,
-          "description": "Built-in check: most statements per function (0 disables)."
-        }
-      }
+    "scripts": {
+        "build": "node esbuild.mjs --production",
+        "dev": "node esbuild.mjs --watch",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "test:coverage": "vitest run --coverage",
+        "test:watch": "vitest",
+        "package": "node esbuild.mjs --production && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links"
+    },
+    "dependencies": {
+        "web-tree-sitter": "^0.25.3"
+    },
+    "devDependencies": {
+        "@types/node": "^22.13.0",
+        "@types/vscode": "^1.90.0",
+        "@vitest/coverage-v8": "4.1.12",
+        "@vscode/vsce": "4.1.1",
+        "esbuild": "^0.25.0",
+        "tree-sitter-wasms": "^0.1.13",
+        "typescript": "^5.8.2",
+        "vitest": "4.1.12"
     }
-  },
-  "scripts": {
-    "build": "node esbuild.mjs --production",
-    "dev": "node esbuild.mjs --watch",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest",
-    "package": "node esbuild.mjs --production && vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links"
-  },
-  "dependencies": {
-    "web-tree-sitter": "^0.25.3"
-  },
-  "devDependencies": {
-    "@types/node": "^22.13.0",
-    "@types/vscode": "^1.90.0",
-    "@vitest/coverage-v8": "4.1.12",
-    "@vscode/vsce": "4.1.1",
-    "esbuild": "^0.25.0",
-    "tree-sitter-wasms": "^0.1.13",
-    "typescript": "^5.8.2",
-    "vitest": "4.1.12"
-  }
 }

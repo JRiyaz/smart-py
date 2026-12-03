@@ -285,7 +285,13 @@ export const window = {
 };
 
 export const startedDebugSessions: Array<{ folder: unknown; config: Record<string, unknown> }> = [];
+export const debugConfigProviders: Array<{ type: string; provider: any; kind: unknown }> = [];
+export const DebugConfigurationProviderTriggerKind = { Initial: 1, Dynamic: 2 } as const;
 export const debug = {
+  registerDebugConfigurationProvider: (type: string, provider: unknown, kind: unknown) => {
+    debugConfigProviders.push({ type, provider, kind });
+    return { dispose: () => {} };
+  },
   startDebugging: async (folder: unknown, config: Record<string, unknown>) => {
     startedDebugSessions.push({ folder, config });
     return config.program !== 'fail';

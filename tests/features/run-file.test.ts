@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { registerRunFile } from '../../src/features/run-file.js';
 import {
-  commands, createMockDocument, createMockEditor, mockConfigValues, Position, shownMessages, showMockEditors,
+  commands, createMockDocument, createMockEditor, debugConfigProviders, mockConfigValues, Position, shownMessages, showMockEditors,
   startedDebugSessions,
 } from '../__mocks__/vscode.js';
 
@@ -28,6 +28,26 @@ function open(uri?: string) {
   showMockEditors(editor);
   return editor;
 }
+
+it('offers Run Py / Debug Py as debug configurations that start debugpy sessions', async () => {
+  debugConfigProviders.length = 0;
+  const disposables = registerRunFile();
+  try {
+    open();
+    expect(debugConfigProviders.map(({ type, kind }) => [type, kind])).toEqual([['pycharm-lite', 2]]);
+    const { provider } = debugConfigProviders[0]!;
+    expect(provider.provideDebugConfigurations().map((c: { name: string }) => c.name)).toEqual(['Run Py', 'Debug Py']);
+    expect(provider.resolveDebugConfiguration(undefined, { mode: 'run' })).toBeUndefined();
+    expect(provider.resolveDebugConfiguration(undefined, { mode: 'debug' })).toBeUndefined();
+    await vi.waitFor(() => expect(startedDebugSessions).toHaveLength(2));
+    expect(startedDebugSessions.map(({ config }) => config)).toMatchObject([
+      { type: 'debugpy', noDebug: true, console: 'internalConsole' },
+      { type: 'debugpy', noDebug: false, console: 'internalConsole' },
+    ]);
+  } finally {
+    disposables.forEach(({ dispose }) => dispose());
+  }
+});
 
 it('runs without debugging and debugs with the configured interpreter and console', async () => {
   const disposables = registerRunFile();
