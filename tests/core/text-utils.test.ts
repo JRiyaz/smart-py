@@ -1,7 +1,15 @@
 import { expect, it } from 'vitest';
 import {
-  cyclePythonQuotes, detectIndentUnit, getLineIndentation, inferLoopVariableName, inferVariableName, singularize, toSnakeCase,
+  cyclePythonQuotes, detectIndentUnit, getLineIndentation, inferLoopVariableName, inferVariableName, minimalTextEdit, singularize,
+  toSnakeCase,
 } from '../../src/core/text-utils.js';
+
+it('computes the smallest replacement between two texts', () => {
+  expect(minimalTextEdit('same', 'same')).toBeNull();
+  expect(minimalTextEdit('x=1\ny=2\n', 'x = 1\ny=2\n')).toEqual({ start: 1, end: 2, text: ' = ' });
+  expect(minimalTextEdit('abc', 'abcd')).toEqual({ start: 3, end: 3, text: 'd' });
+  expect(minimalTextEdit('abcd', 'ad')).toEqual({ start: 1, end: 3, text: '' });
+});
 
 it('cycles Python quotes cleanly while handling escaping', () => {
   expect(cyclePythonQuotes("'say \"hi\"'")).toBe('"say \\"hi\\""');

@@ -5,6 +5,7 @@ import { PyCharmLiteCodeActionProvider } from './features/code-actions.js';
 import { registerSmartCommands } from './features/commands.js';
 import { registerDebugConsoleColors } from './features/debug-console-colors.js';
 import { registerDocstringColors } from './features/docstring-colors.js';
+import { registerQualityChecks } from './features/quality-checks.js';
 import { registerSettingsGroups } from './features/settings-groups.js';
 import { PostfixCompletionProvider } from './features/postfix-provider.js';
 import { SmartSignatureCompletionProvider } from './features/signature-provider.js';
@@ -60,6 +61,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     cacheEvictionDisposable,
     ...commandDisposables,
     ...registerSyntaxSelectionCommands(sharedAstEngine),
+    ...registerQualityChecks(sharedAstEngine),
     registerDocstringColors(sharedAstEngine, PYTHON_SELECTOR),
     registerDebugConsoleColors(context.globalState),
     registerSettingsGroups(context.globalState),

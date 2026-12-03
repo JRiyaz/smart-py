@@ -179,6 +179,20 @@ export function escapeSnippetPlaceholder(raw: string): string {
   return raw.replaceAll('\\', '\\\\').replaceAll('$', '\\$').replaceAll('}', '\\}');
 }
 
+/** The smallest single replacement that turns `before` into `after`, or null when they are equal. */
+export function minimalTextEdit(before: string, after: string): { start: number; end: number; text: string } | null {
+  if (before === after) return null;
+  let start = 0;
+  let beforeEnd = before.length;
+  let afterEnd = after.length;
+  while (start < beforeEnd && start < afterEnd && before[start] === after[start]) start++;
+  while (beforeEnd > start && afterEnd > start && before[beforeEnd - 1] === after[afterEnd - 1]) {
+    beforeEnd--;
+    afterEnd--;
+  }
+  return { start, end: beforeEnd, text: after.slice(start, afterEnd) };
+}
+
 /**
  * Cycles Python string delimiters: 'text' -> "text" -> """text""" -> 'text'
  * while preserving prefixes (f, r, b, u) and escaping inner quotes safely.

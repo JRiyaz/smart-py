@@ -2,7 +2,7 @@
   "name": "pycharm-lite",
   "displayName": "PyCharm Lite — Smart Python Ergonomics",
   "description": "Lightweight, cross-platform PyCharm-like postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "publisher": "local-poc",
   "license": "MIT",
   "icon": "assets/icon.png",
@@ -48,6 +48,42 @@
       {
         "command": "pycharmLite.selectPreviousSyntaxSibling",
         "title": "PyCharm Lite: Select Previous Syntax Sibling"
+      },
+      {
+        "command": "pycharmLite.quality.runAll",
+        "title": "PyCharm Lite: Run All Quality Checks"
+      },
+      {
+        "command": "pycharmLite.quality.ruffCheck",
+        "title": "PyCharm Lite: Run Ruff Check"
+      },
+      {
+        "command": "pycharmLite.quality.formatFile",
+        "title": "PyCharm Lite: Ruff Format File"
+      },
+      {
+        "command": "pycharmLite.quality.formatSelection",
+        "title": "PyCharm Lite: Ruff Format Selection"
+      },
+      {
+        "command": "pycharmLite.quality.flake8",
+        "title": "PyCharm Lite: Run Flake8"
+      },
+      {
+        "command": "pycharmLite.quality.pylint",
+        "title": "PyCharm Lite: Run Pylint"
+      },
+      {
+        "command": "pycharmLite.quality.mypy",
+        "title": "PyCharm Lite: Run Mypy"
+      },
+      {
+        "command": "pycharmLite.quality.complexity",
+        "title": "PyCharm Lite: Check Complexity (built-in)"
+      },
+      {
+        "command": "pycharmLite.quality.clear",
+        "title": "PyCharm Lite: Clear Quality Diagnostics"
       }
     ],
     "menus": {
@@ -1033,6 +1069,73 @@
           "default": true,
           "scope": "application",
           "description": "Apply the PyCharm Lite palette to five Debug Console colors only. Turn off to restore their previous user settings."
+        },
+        "pycharmLite.quality.environment": {
+          "type": "string",
+          "enum": [".venv", "uv"],
+          "default": ".venv",
+          "description": "How quality tools are launched: from the project's .venv (Scripts/bin), or through `uv run`. Tools only run when you invoke a PyCharm Lite quality command."
+        },
+        "pycharmLite.quality.tools": {
+          "type": "array",
+          "items": { "enum": ["ruff", "flake8", "pylint", "mypy", "complexity"] },
+          "uniqueItems": true,
+          "default": ["ruff", "flake8", "pylint", "mypy", "complexity"],
+          "description": "Tools included in PyCharm Lite: Run All Quality Checks."
+        },
+        "pycharmLite.quality.ruffArgs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["--select", "E,W,F,I,B,UP,SIM,C90,N", "--ignore", "E731", "--line-length", "120", "--no-cache"],
+          "description": "Extra arguments for `ruff check`."
+        },
+        "pycharmLite.quality.ruffFormatArgs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["--line-length", "120", "--no-cache"],
+          "description": "Extra arguments for `ruff format`."
+        },
+        "pycharmLite.quality.flake8Args": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["--max-cognitive-complexity=2", "--max-line-length=120", "--max-complexity=5"],
+          "description": "Extra arguments for `flake8`."
+        },
+        "pycharmLite.quality.pylintArgs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["--load-plugins=pylint.extensions.mccabe", "--max-complexity=5", "--max-branches=10", "--max-statements=30", "--max-args=5"],
+          "description": "Extra arguments for `pylint`."
+        },
+        "pycharmLite.quality.mypyArgs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["--strict"],
+          "description": "Extra arguments for `mypy`."
+        },
+        "pycharmLite.quality.maxCognitiveComplexity": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 15,
+          "description": "Built-in check: highest allowed cognitive complexity per function (0 disables)."
+        },
+        "pycharmLite.quality.maxCyclomaticComplexity": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 10,
+          "description": "Built-in check: highest allowed cyclomatic complexity per function (0 disables)."
+        },
+        "pycharmLite.quality.maxParameters": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 5,
+          "description": "Built-in check: most parameters per function, excluding self/cls (0 disables)."
+        },
+        "pycharmLite.quality.maxStatements": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 30,
+          "description": "Built-in check: most statements per function (0 disables)."
         }
       }
     }

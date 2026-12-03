@@ -7,7 +7,7 @@ import { activate, deactivate } from '../src/extension.js';
 import { sharedAstEngine } from '../src/core/parser.js';
 import {
   appliedWorkspaceEdits, codeActionProviders, commands, completionProviders, createMockDocument,
-  createMockEditor, createMockExtensionContext, defaultTypeCalls, languages, mockConfigValues,
+  createMockEditor, createMockExtensionContext, defaultTypeCalls, diagnosticCollections, languages, mockConfigValues,
   mockDecorations, showMockEditors, workspace,
 } from './__mocks__/vscode.js';
 import type { WorkspaceEdit } from './__mocks__/vscode.js';
@@ -185,6 +185,18 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     expect(selected()).toBe('second');
     await commands.executeCommand('pycharmLite.selectPreviousSyntaxSibling');
     expect(selected()).toBe('first');
+  });
+
+  it('runs the built-in complexity check on demand only and highlights the function name', async () => {
+    const editor = focus('|def busy(a, b):\n    if a:\n        if b:\n            return 1\n    return 0');
+    expect(diagnosticCollections.at(-1)?.entries.size).toBe(0);
+    await workspace.getConfiguration('pycharmLite.quality').update('maxCognitiveComplexity', 2);
+    await commands.executeCommand('pycharmLite.quality.complexity');
+    const [issue] = diagnosticCollections.at(-1)!.get(editor.document.uri)!;
+    expect(issue).toMatchObject({ code: 'PCL-COGNITIVE', range: { start: { line: 0, character: 4 }, end: { line: 0, character: 8 } } });
+    expect(issue?.message).toContain('Recommended:');
+    await commands.executeCommand('pycharmLite.quality.clear');
+    expect(diagnosticCollections.at(-1)?.entries.size).toBe(0);
   });
 
   it('wires the opt-in auto f-string listener and independently toggles both color features', async () => {

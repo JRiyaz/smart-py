@@ -170,6 +170,8 @@ export const mockConfigValues = new Map<string, unknown>();
 export const defaultTypeCalls: Array<{ text: string }> = [];
 
 export const workspace = {
+  workspaceFolders: undefined as undefined | Array<{ uri: { fsPath: string } }>,
+  getWorkspaceFolder: (): { uri: { fsPath: string } } | undefined => undefined,
   getConfiguration: (section = 'pycharmLite') => ({
     get: <T>(key: string, defaultValue: T): T =>
       (mockConfigValues.has(key) ? mockConfigValues.get(key) : defaultValue) as T,
@@ -239,6 +241,11 @@ export const languages = {
     codeActionProviders.add(entry);
     return new Disposable(() => codeActionProviders.delete(entry));
   },
+  createDiagnosticCollection: () => {
+    const collection = new MockDiagnosticCollection();
+    diagnosticCollections.push(collection);
+    return collection;
+  },
 };
 
 const registeredCommands = new Map<string, (...args: unknown[]) => unknown>();
@@ -249,6 +256,20 @@ export const mockDecorations = new Set<{ readonly options: object; dispose(): vo
 export const window = {
   activeTextEditor: undefined as unknown,
   visibleTextEditors: [] as MockEditor[],
+  showInformationMessage: async (text: string) => void shownMessages.push({ level: 'info', text }),
+  showWarningMessage: async (text: string) => void shownMessages.push({ level: 'warning', text }),
+  showErrorMessage: async (text: string) => void shownMessages.push({ level: 'error', text }),
+  setStatusBarMessage: (text: string) => {
+    shownMessages.push({ level: 'status', text });
+    return new Disposable(() => undefined);
+  },
+  withProgress: async <T>(_options: unknown, task: (progress: unknown, token: unknown) => Promise<T>): Promise<T> =>
+    task({ report: () => undefined }, {
+      onCancellationRequested: (listener: () => void) => {
+        progressCancelListeners.add(listener);
+        return new Disposable(() => progressCancelListeners.delete(listener));
+      },
+    }),
   onDidChangeVisibleTextEditors: (listener: (editors: readonly MockEditor[]) => void) => {
     visibleEditorListeners.add(listener);
     return new Disposable(() => visibleEditorListeners.delete(listener));
@@ -288,10 +309,54 @@ export const commands = {
 
 export const Uri = {
   file: (fsPath: string) => ({ fsPath, toString: () => `file://${fsPath}` }),
+  parse: (value: string) => ({ fsPath: value, toString: () => value }),
   joinPath: (base: { fsPath: string }, ...segments: string[]) => ({
     fsPath: path.join(base.fsPath, ...segments),
   }),
 };
+
+export const DiagnosticSeverity = { Error: 0, Warning: 1, Information: 2, Hint: 3 } as const;
+export const ProgressLocation = { Notification: 15 } as const;
+
+export class Diagnostic {
+  public source?: string;
+  public code?: string | number | { value: string | number; target: unknown };
+
+  constructor(
+    public readonly range: Range,
+    public readonly message: string,
+    public readonly severity?: number,
+  ) {}
+}
+
+export class MockDiagnosticCollection {
+  readonly entries = new Map<string, Diagnostic[]>();
+
+  set(uri: { toString(): string }, diagnostics: Diagnostic[]): void {
+    this.entries.set(uri.toString(), diagnostics);
+  }
+
+  get(uri: { toString(): string }): Diagnostic[] | undefined {
+    return this.entries.get(uri.toString());
+  }
+
+  delete(uri: { toString(): string }): void {
+    this.entries.delete(uri.toString());
+  }
+
+  clear(): void {
+    this.entries.clear();
+  }
+
+  dispose(): void {
+    this.entries.clear();
+  }
+}
+
+export const diagnosticCollections: MockDiagnosticCollection[] = [];
+const progressCancelListeners = new Set<() => void>();
+export const cancelProgress = (): void => progressCancelListeners.forEach((listener) => listener());
+export const shownMessages: Array<{ level: 'info' | 'warning' | 'error' | 'status'; text: string }> = [];
 
 let nextMockDocId = 1;
 
@@ -303,6 +368,8 @@ export function createMockDocument(sourceText: string, uri?: string, version = 1
     languageId: 'python',
     version,
     isClosed: false,
+    isDirty: false,
+    lineCount: lines.length,
     eol: /\r\n/.test(sourceText) ? EndOfLine.CRLF : EndOfLine.LF,
     getText: () => sourceText,
     lineAt: (line: number) => {

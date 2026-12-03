@@ -55,6 +55,23 @@ Type `.` after a Python expression, then choose a PyCharm Lite suggestion. The e
 | Create Method from Usage | Open code actions at a call such as `self.load(path, retries=3)` to generate `def load(self, path, *, retries):` with a `raise NotImplementedError` stub. It works for simple local classes and skips cases such as inherited or existing members and calls with unpacked arguments. |
 | Syntax sibling selection | Run **PyCharm Lite: Select Next Syntax Sibling** or **PyCharm Lite: Select Previous Syntax Sibling** from the Command Palette. For example, from `first` in `send(first, second)`, the next command selects `second`. It doesn't wrap at the end of the syntax group. |
 
+## Code quality checks (on demand)
+
+Nothing here runs in the background. A check only runs when you run one of these Command Palette commands, and results stay until you edit the file, close it, or run **PyCharm Lite: Clear Quality Diagnostics**.
+
+| Command | What it does |
+| --- | --- |
+| Run All Quality Checks | Runs every tool listed in `pycharmLite.quality.tools` in parallel and merges the results. |
+| Run Ruff Check / Run Flake8 / Run Pylint / Run Mypy | Runs one tool on the current file, notebook cell or untitled buffer. Unsaved edits are checked. |
+| Check Complexity (built-in) | No external tool needed. Computes Sonar-style cognitive complexity, cyclomatic complexity, parameter count and statement count per function. |
+| Ruff Format File / Ruff Format Selection | Formats the buffer (or only the selected range) with `ruff format` and applies just the changed span. |
+
+Findings appear as squiggles and in the Problems panel. Ruff, Flake8 and Pylint read the buffer through stdin; Mypy, which can't, analyses a temporary copy for notebook cells, untitled buffers and unsaved edits. In a `.ipynb` the commands check the current cell only, and "missing final newline" findings (W292, C0304) are hidden there. Sample files to try are in [samples/](samples). Function-level issues highlight the function name. The hover shows the message, a **Recommended** fix when the extension knows one, and the rule code as a link to its documentation when the tool provides one. Tools are launched from the project's `.venv` (default) or `uv run` when `pycharmLite.quality.environment` is `uv`, and show an install hint if missing. A notification lets you cancel a running tool.
+
+Example: with the default limits, a function with cognitive complexity 18 is flagged on its `def` name with "Cognitive complexity of "process" is 18 (allowed 15)" and advice to use guard clauses or extract helpers.
+
+Limitations: nested functions are measured separately and not added to their parent. Results are dropped if the file changes while a tool is running. Run All checks only and never rewrites your code; formatting is a separate command. Install tools in the project, for example `uv add --dev ruff flake8 flake8-cognitive-complexity mypy pylint`.
+
 ## Optional colors
 
 Both settings are off by default and independent. Neither switches your theme.
@@ -101,5 +118,9 @@ The extension contributes 149 PyCharm-style shortcuts (Windows and macOS keys, w
 | `pycharmLite.enableDocstringColors` | Off | Italic green styling for triple-quoted Python docstrings |
 | `pycharmLite.enableDebugConsoleColors` | Off | Palette for five Debug Console colors only |
 | `pycharmLite.settings.*` | Off | Optional VS Code settings groups (see Recommended VS Code settings) |
+| `pycharmLite.quality.environment` | `.venv` | Launch quality tools from the project `.venv` or through `uv run` |
+| `pycharmLite.quality.tools` | all five | Tools included in Run All Quality Checks |
+| `pycharmLite.quality.ruffArgs`, `ruffFormatArgs`, `flake8Args`, `pylintArgs`, `mypyArgs` | Your `alias.sh` options | Extra arguments for each tool |
+| `pycharmLite.quality.maxCognitiveComplexity`, `maxCyclomaticComplexity`, `maxParameters`, `maxStatements` | 15, 10, 5, 30 | Limits for the built-in check (0 disables one) |
 
 See [BUG.md](BUG.md) for fixed defects and their solutions.
