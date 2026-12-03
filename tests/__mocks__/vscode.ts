@@ -284,6 +284,14 @@ export const window = {
   },
 };
 
+export const startedDebugSessions: Array<{ folder: unknown; config: Record<string, unknown> }> = [];
+export const debug = {
+  startDebugging: async (folder: unknown, config: Record<string, unknown>) => {
+    startedDebugSessions.push({ folder, config });
+    return config.program !== 'fail';
+  },
+};
+
 export const commands = {
   registerCommand: (id: string, handler: (...args: unknown[]) => unknown) => {
     registeredCommands.set(id, handler);

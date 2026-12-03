@@ -72,6 +72,89 @@ Example: with the default limits, a function with cognitive complexity 18 is fla
 
 Limitations: nested functions are measured separately and not added to their parent. Results are dropped if the file changes while a tool is running. Run All checks only and never rewrites your code; formatting is a separate command. Install tools in the project, for example `uv add --dev ruff flake8 flake8-cognitive-complexity mypy pylint`.
 
+### Prerequisites and required packages
+
+The extension bundles no linters. Each tool must be installed in the project you are editing, and the extension only launches it.
+
+| Tool / command | Required package(s) | Notes |
+| --- | --- | --- |
+| Run Ruff Check, Ruff Format File / Selection | `ruff` | Formatting also uses `ruff`; no extra plugin. The separate Ruff VS Code extension is only needed for the `[python]` format-on-save default. |
+| Run Flake8 | `flake8`, `flake8-cognitive-complexity` | The plugin is required for the default `--max-cognitive-complexity` flag; without it Flake8 rejects the option. |
+| Run Pylint | `pylint` | The default args load `pylint.extensions.mccabe`, which ships with Pylint. |
+| Run Mypy | `mypy` | Default args use `--strict`. |
+| Check Complexity (built-in) | none | Works with no Python environment. |
+| Run All Quality Checks | the packages for every tool in `pycharmLite.quality.tools` | A missing tool shows an install hint; the others still run. |
+
+Common requirements: a Python project with a virtual environment (or `uv`), and a workspace folder opened in VS Code.
+
+Install everything at once:
+
+```bash
+# uv (recommended)
+uv add --dev ruff flake8 flake8-cognitive-complexity mypy pylint
+# or pip inside .venv
+.venv/Scripts/python -m pip install ruff flake8 flake8-cognitive-complexity mypy pylint   # Windows
+.venv/bin/python -m pip install ruff flake8 flake8-cognitive-complexity mypy pylint       # macOS / Linux
+```
+
+### How to run and configure
+
+1. Open a Python file, untitled buffer or notebook cell.
+2. Press `Ctrl+Shift+P` / `Cmd+Shift+P` and run a **PyCharm Lite: …** command from the table above. Nothing runs automatically.
+3. Pick the launch mode with `pycharmLite.quality.environment`:
+   - `.venv` (default): runs `<workspace>/.venv/Scripts/<tool>.exe` on Windows or `<workspace>/.venv/bin/<tool>` elsewhere. Create it first, e.g. `uv venv` or `python -m venv .venv`.
+   - `uv`: runs `uv run <tool>`. Requires [uv](https://docs.astral.sh/uv/) on `PATH` and the tool in the project's dependencies.
+4. Tune behavior in `settings.json`:
+
+```jsonc
+{
+  "pycharmLite.quality.environment": "uv",
+  "pycharmLite.quality.tools": ["ruff", "mypy", "complexity"],   // used by Run All
+  "pycharmLite.quality.ruffArgs": ["--select", "E,F,I", "--line-length", "100"],
+  "pycharmLite.quality.mypyArgs": [],                             // drop --strict
+  "pycharmLite.quality.maxCognitiveComplexity": 20                // 0 disables a limit
+}
+```
+
+Troubleshooting: "was not found in .venv" means the tool isn't installed there or the `.venv` is not in the workspace root; install it or switch to `uv`. Setting a `*Args` array replaces its default list entirely.
+
+## Run Py and Debug Py
+
+Replaces a `launch.json` "Run Current File" entry, so no per-project configuration is needed.
+
+| Command | What it does |
+| --- | --- |
+| **PyCharm Lite: Run Py** | Runs the active saved `.py` file without the debugger. |
+| **PyCharm Lite: Debug Py** | Runs it under debugpy so breakpoints are hit. |
+
+Both save the file first if it has unsaved edits, use the workspace folder as the working directory, and start a `debugpy` launch session. Untitled buffers and notebook cells are not supported (open a saved `.py` file).
+
+**Prerequisites:** the Microsoft **Python Debugger** extension (`ms-python.debugpy`, installed with the Python extension), plus either a project `.venv` or [uv](https://docs.astral.sh/uv/). The script's own dependencies must be installed in that environment; no extra packages are needed for the commands themselves.
+
+**Configuration:**
+- `pycharmLite.run.environment`: `.venv` (default) runs `<workspace>/.venv/Scripts/python.exe` (Windows) or `<workspace>/.venv/bin/python`; `uv` runs `uv run`. It is separate from `pycharmLite.quality.environment`.
+- `pycharmLite.run.console`: `internalConsole` (default), `integratedTerminal` (needed for `input()`) or `externalTerminal`.
+- `pycharmLite.run.args`: arguments passed to your script (default none).
+- `pycharmLite.run.pythonArgs`: arguments for the interpreter itself, e.g. `["-X", "dev"]` (with `uv`, the command becomes `uv run python` so the flags reach Python).
+- `pycharmLite.run.env`: extra environment variables; they win over the env file.
+- `pycharmLite.run.envFile`: env file to load, default `${workspaceFolder}/.env`. Use an absolute path, a path relative to the workspace (`config/.env`), or `${fileDirname}/.env` for a file next to the script being run. Used only if the file exists; set `""` to disable.
+- `pycharmLite.run.justMyCode`: default `true`; turn off to step into library code while debugging.
+
+```jsonc
+{
+  "pycharmLite.run.environment": "uv",
+  "pycharmLite.run.console": "integratedTerminal",
+  "pycharmLite.run.args": ["--verbose"],
+  "pycharmLite.run.env": { "APP_ENV": "dev" },
+  "pycharmLite.run.envFile": "${workspaceFolder}/.env.local",
+  "pycharmLite.run.justMyCode": false
+}
+```
+
+These commands never read or change `launch.json`; for anything beyond these settings, use a normal launch configuration.
+
+If the `.venv` interpreter is missing, the debugger reports it; create it with `uv venv` or `python -m venv .venv`, or switch to `uv`.
+
 ## Optional colors
 
 Both settings are off by default and independent. Neither switches your theme.
@@ -81,7 +164,7 @@ Both settings are off by default and independent. Neither switches your theme.
 
 ## Recommended VS Code settings
 
-- **Python defaults (always on):** The extension ships Python-focused defaults through `contributes.configurationDefaults`: Pylance (`python.analysis.*`), pytest, Jupyter and notebook settings, and Ruff formatting plus Python-scoped editor settings under `[python]`, `[pyi]` and `[jupyter]`. Nothing is written to your `settings.json`; your own values always win, and you override a default the normal way. Ruff formatting needs the Ruff extension.
+- **Python defaults (always on):** The extension ships Python-focused defaults through `contributes.configurationDefaults`: Pylance (`python.analysis.*`), pytest, Jupyter and notebook settings, and Ruff formatting plus Python-scoped editor settings under `[python]`, `[pyi]` and `[jupyter]`. Nothing is written to your `settings.json`; your own values always win, and you override a default the normal way. Ruff formatting needs the Ruff extension. The Python defaults include `python.languageServer: Pylance`, `python.envFile`, terminal settings that don't auto-activate the environment (`python.terminal.activateEnvironment: false`, `python.terminal.useEnvFile: true`), `python.analysis.*` (standard type checking, inlay hints, auto-import, indexing, excludes, diagnostic severity overrides) and `python.testing.*` (pytest on, unittest off, discover on save). The Pylance and Python extensions are required for these to have any effect. See `contributes.configurationDefaults` in [package.json](package.json) for the full list.
 - **Optional groups (off by default):** Each group has one toggle, `pycharmLite.settings.<group>`. Enabling it writes that group's settings to your **user** `settings.json`, backing up your previous values. Disabling restores them, or removes keys you hadn't set. Values you changed yourself after enabling are kept. Turn a group off before uninstalling to restore your settings.
 
 | Toggle | Applies |
@@ -92,7 +175,7 @@ Both settings are off by default and independent. Neither switches your theme.
 | `settings.search` | Search and search excludes |
 | `settings.files` | Files, hidden files, watcher excludes |
 | `settings.debug` | Debug and debugpy |
-| `settings.terminal` | Integrated terminal |
+| `settings.terminal` | Integrated terminal (JetBrains Mono font, copy on select, line cursor, 10000 scrollback, zsh on macOS) |
 | `settings.git` | Git, blame, diff editor |
 | `settings.extensions` | Extension recommendations and auto-update |
 | `settings.chat` | Copilot and Chat |
@@ -119,8 +202,14 @@ The extension contributes 149 PyCharm-style shortcuts (Windows and macOS keys, w
 | `pycharmLite.enableDebugConsoleColors` | Off | Palette for five Debug Console colors only |
 | `pycharmLite.settings.*` | Off | Optional VS Code settings groups (see Recommended VS Code settings) |
 | `pycharmLite.quality.environment` | `.venv` | Launch quality tools from the project `.venv` or through `uv run` |
+| `pycharmLite.run.environment` | `.venv` | Interpreter for Run Py / Debug Py: project `.venv` or `uv run` |
+| `pycharmLite.run.console` | `internalConsole` | Console used by Run Py / Debug Py |
+| `pycharmLite.run.args`, `run.pythonArgs`, `run.env` | empty | Script arguments, interpreter arguments and extra environment variables |
+| `pycharmLite.run.envFile` | `${workspaceFolder}/.env` | Env file for Run Py / Debug Py; skipped if missing, `""` disables |
+| `pycharmLite.run.justMyCode` | On | Debug Py skips library code; turn off to step into it |
 | `pycharmLite.quality.tools` | all five | Tools included in Run All Quality Checks |
-| `pycharmLite.quality.ruffArgs`, `ruffFormatArgs`, `flake8Args`, `pylintArgs`, `mypyArgs` | Your `alias.sh` options | Extra arguments for each tool |
+| `pycharmLite.quality.ruffArgs`, `ruffFormatArgs`, `flake8Args`, `pylintArgs`, `mypyArgs` | Your `alias.sh` options (e.g. line length 120, mypy `--strict`) | Extra arguments for each tool; a value replaces the default list |
+| `pycharmLite.settings.<group>` | Off | 13 optional groups: editor, formatters, workbench, search, files, debug, terminal, git, extensions, chat, telemetry, security, window |
 | `pycharmLite.quality.maxCognitiveComplexity`, `maxCyclomaticComplexity`, `maxParameters`, `maxStatements` | 15, 10, 5, 30 | Limits for the built-in check (0 disables one) |
 
 See [BUG.md](BUG.md) for fixed defects and their solutions.

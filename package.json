@@ -2,7 +2,7 @@
   "name": "pycharm-lite",
   "displayName": "PyCharm Lite — Smart Python Ergonomics",
   "description": "Lightweight, cross-platform PyCharm-like postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "publisher": "local-poc",
   "license": "MIT",
   "icon": "assets/icon.png",
@@ -84,6 +84,14 @@
       {
         "command": "pycharmLite.quality.clear",
         "title": "PyCharm Lite: Clear Quality Diagnostics"
+      },
+      {
+        "command": "pycharmLite.runCurrentFile",
+        "title": "PyCharm Lite: Run Py"
+      },
+      {
+        "command": "pycharmLite.debugCurrentFile",
+        "title": "PyCharm Lite: Debug Py"
       }
     ],
     "menus": {
@@ -1069,6 +1077,46 @@
           "default": true,
           "scope": "application",
           "description": "Apply the PyCharm Lite palette to five Debug Console colors only. Turn off to restore their previous user settings."
+        },
+        "pycharmLite.run.environment": {
+          "type": "string",
+          "enum": [".venv", "uv"],
+          "default": ".venv",
+          "description": "Interpreter used by Run Py / Debug Py: the project's .venv (Scripts/bin), or `uv run`."
+        },
+        "pycharmLite.run.console": {
+          "type": "string",
+          "enum": ["internalConsole", "integratedTerminal", "externalTerminal"],
+          "default": "internalConsole",
+          "description": "Where Run Py / Debug Py shows output and reads input."
+        },
+        "pycharmLite.run.args": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Command-line arguments passed to the script by Run Py / Debug Py."
+        },
+        "pycharmLite.run.pythonArgs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Arguments passed to the Python interpreter itself (for example `-X`, `dev`, or `-W`, `error`)."
+        },
+        "pycharmLite.run.env": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "default": {},
+          "description": "Extra environment variables for Run Py / Debug Py. They take priority over values from the env file."
+        },
+        "pycharmLite.run.envFile": {
+          "type": "string",
+          "default": "${workspaceFolder}/.env",
+          "description": "Env file loaded by Run Py / Debug Py. Supports `${workspaceFolder}` and `${fileDirname}`; a relative path is resolved from the workspace folder. Ignored when the file doesn't exist; set to an empty string to disable."
+        },
+        "pycharmLite.run.justMyCode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Debug Py only steps through your own code. Turn off to step into libraries."
         },
         "pycharmLite.quality.environment": {
           "type": "string",

@@ -8,7 +8,7 @@ import { sharedAstEngine } from '../src/core/parser.js';
 import {
   appliedWorkspaceEdits, codeActionProviders, commands, completionProviders, createMockDocument,
   createMockEditor, createMockExtensionContext, defaultTypeCalls, diagnosticCollections, languages, mockConfigValues,
-  mockDecorations, showMockEditors, workspace,
+  mockDecorations, showMockEditors, startedDebugSessions, workspace,
 } from './__mocks__/vscode.js';
 import type { WorkspaceEdit } from './__mocks__/vscode.js';
 
@@ -197,6 +197,13 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     expect(issue?.message).toContain('Recommended:');
     await commands.executeCommand('pycharmLite.quality.clear');
     expect(diagnosticCollections.at(-1)?.entries.size).toBe(0);
+  });
+
+  it('starts Run Py and Debug Py sessions from the configured environment', async () => {
+    showMockEditors(createMockEditor(createMockDocument('print(1)'), new Position(0, 0)));
+    await workspace.getConfiguration('pycharmLite').update('run.environment', 'uv');
+    await commands.executeCommand('pycharmLite.runCurrentFile');
+    expect(startedDebugSessions.pop()?.config).toMatchObject({ type: 'debugpy', noDebug: true, python: ['uv', 'run'] });
   });
 
   it('wires the opt-in auto f-string listener and independently toggles both color features', async () => {

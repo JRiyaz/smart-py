@@ -6,6 +6,7 @@ import { registerSmartCommands } from './features/commands.js';
 import { registerDebugConsoleColors } from './features/debug-console-colors.js';
 import { registerDocstringColors } from './features/docstring-colors.js';
 import { registerQualityChecks } from './features/quality-checks.js';
+import { registerRunFile } from './features/run-file.js';
 import { registerSettingsGroups } from './features/settings-groups.js';
 import { PostfixCompletionProvider } from './features/postfix-provider.js';
 import { SmartSignatureCompletionProvider } from './features/signature-provider.js';
@@ -62,6 +63,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     ...commandDisposables,
     ...registerSyntaxSelectionCommands(sharedAstEngine),
     ...registerQualityChecks(sharedAstEngine),
+    ...registerRunFile(),
     registerDocstringColors(sharedAstEngine, PYTHON_SELECTOR),
     registerDebugConsoleColors(context.globalState),
     registerSettingsGroups(context.globalState),
