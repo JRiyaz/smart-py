@@ -1,8 +1,8 @@
 {
     "name": "smart-py",
-    "displayName": "Smart Py — Python Ergonomics",
+    "displayName": "Smart Py",
     "description": "Lightweight, cross-platform postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
-    "version": "3.1.1",
+    "version": "4.0.0",
     "publisher": "local-poc",
     "license": "MIT",
     "icon": "assets/icon.png",
