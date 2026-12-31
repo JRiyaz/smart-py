@@ -157,6 +157,12 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     }
   });
 
+  it('does not re-offer class and function templates while editing an inserted snippet', async () => {
+    for (const source of ['class Foo|:', 'class Foo|(Base):', 'def foo|(a) -> None:', 'class A:\n    def run|(self) -> None:']) {
+      expect(await completions(source, ' '), source).toEqual([]);
+    }
+  });
+
   it('uses the first implementation in Python method resolution order when generating an override', async () => {
     const source = [
       'class A:', '    def run(self, value): pass',

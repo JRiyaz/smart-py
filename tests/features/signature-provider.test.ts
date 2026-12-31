@@ -53,6 +53,20 @@ describe('Smart Signatures, Overrides, Dict Keys & Context Snippets', () => {
     expect(labels(await complete(source, source.startsWith('for z') ? 5 : undefined))).toEqual(expected);
   });
 
+  it.each([
+    ['class Foo:', 0, 'class Foo'.length],
+    ['class Foo(Base):', 0, 'class Foo'.length],
+    ['def foo(a) -> None:', 0, 'def foo'.length],
+    ['class A:\n    def run(self) -> None:', 1, '    def run'.length],
+    ['class UserRepo:\n    pass\nuser_repo = UserRepo()', 2, 'user'.length],
+  ])('does not re-offer templates while editing an inserted snippet %j', async (source, row, column) => {
+    const doc = createMockDocument(source);
+    const result = await provider.provideCompletionItems(
+      doc as unknown as vscode.TextDocument, new vscode.Position(row, column),
+    );
+    expect(result).toBeUndefined();
+  });
+
   it('filters nonmatching overrides and does not offer a second copy of an existing dunder', async () => {
     const source = 'class Base:\n    def run(self): pass\nclass Child(Base):\n    def __init__(self): pass\n    def __';
     const names = labels(await complete(source));

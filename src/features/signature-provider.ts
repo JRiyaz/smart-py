@@ -204,6 +204,9 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
     offset: number,
   ): vscode.CompletionList | undefined {
     const linePrefix = lineText.slice(0, position.character);
+    // Text after the cursor means a previously inserted snippet is being edited (e.g. `class |Name|:`),
+    // so declaration templates must not be offered again.
+    const hasTrailingText = lineText.slice(position.character).trim() !== '';
     // 1. Dict key completion: data["..."] or data.get("...")
     const dictMatch = DICT_BRACKET_KEY_RE.exec(linePrefix) ?? DICT_GET_KEY_RE.exec(linePrefix);
     if (dictMatch?.[1]) {
@@ -236,7 +239,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
     }
 
     // 2. Method / Function `def ...` smart signatures, dunders, and base overrides
-    const defMatch = DEF_LINE_RE.exec(linePrefix);
+    const defMatch = hasTrailingText ? null : DEF_LINE_RE.exec(linePrefix);
     if (defMatch) {
       const [, indent = '', asyncKeyword, typedName = ''] = defMatch;
       const isAsyncTyped = Boolean(asyncKeyword);
@@ -360,7 +363,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
     }
 
     // 3. Smart Class signature completion
-    const classMatch = CLASS_LINE_RE.exec(linePrefix);
+    const classMatch = hasTrailingText ? null : CLASS_LINE_RE.exec(linePrefix);
     if (classMatch) {
       const [, , typedClass = ''] = classMatch;
       const replaceRange = new vscode.Range(
@@ -417,7 +420,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
     }
 
     // 5. Contextual `main`, `super`, and Constructor Variable Naming (`user_service = UserService(...)`)
-    const bareMatch = BARE_IDENT_STATEMENT_RE.exec(linePrefix);
+    const bareMatch = hasTrailingText ? null : BARE_IDENT_STATEMENT_RE.exec(linePrefix);
     if (bareMatch?.[1]) {
       const typedIdent = bareMatch[1];
       const replaceRange = new vscode.Range(

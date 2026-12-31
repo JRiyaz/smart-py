@@ -6,6 +6,7 @@ This log records fixed defects, not open issues or a feature changelog. Update i
 
 | Bug | Solution | Verification |
 | --- | --- | --- |
+| After accepting `class`/`def` templates, typing the name in the snippet placeholder re-offered the same templates, and Tab/Enter accepted one instead of jumping to the next field. | Smart signature and bare-identifier templates are skipped when text follows the cursor. | `tests/features/signature-provider.test.ts` covers class, subclass, function, method, and instance-variable lines. |
 | In multiple inheritance, an override could take its signature from a different base than the one called by `super()`. | Use Python's C3 method resolution order for resolvable local class hierarchies. Skip unresolved or inconsistent hierarchies. | `tests/core/ast-utils.test.ts` and `tests/extension.integration.test.ts` cover diamonds, conflicting order, and the generated `super()` call. |
 | Same-named dictionaries in unrelated scopes leaked keys into each other's completions. | Resolve keys from recognized bindings and subscript assignments in visible scopes, not sibling scopes. | `tests/core/ast-utils.test.ts` and `tests/extension.integration.test.ts` cover nested scopes, parameters that shadow dictionaries, and notebook completion. |
 | Ruff formatting could say it formatted a buffer even when VS Code rejected the edit. | Check the result of applying the edit and show an error on rejection. | `tests/features/quality-checks.test.ts` checks that rejection does not report success. |
