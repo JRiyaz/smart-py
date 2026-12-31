@@ -188,7 +188,7 @@ export const workspace = {
     if (!found) throw new Error('File not found');
     return found;
   },
-  getConfiguration: (section = 'pycharmLite') => ({
+  getConfiguration: (section = 'smartPy') => ({
     get: <T>(key: string, defaultValue: T): T =>
       (mockConfigValues.has(key) ? mockConfigValues.get(key) : defaultValue) as T,
     inspect: <T>(key: string) => ({ globalValue: mockConfigValues.get(`${section}.${key}`) as T | undefined }),

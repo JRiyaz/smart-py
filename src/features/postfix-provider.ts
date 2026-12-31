@@ -190,7 +190,7 @@ export class PostfixCompletionProvider implements vscode.CompletionItemProvider 
     document: vscode.TextDocument,
     position: vscode.Position,
   ): Promise<vscode.CompletionList | undefined> {
-    const config = vscode.workspace.getConfiguration('pycharmLite', document.uri);
+    const config = vscode.workspace.getConfiguration('smartPy', document.uri);
     if (!config.get<boolean>('enablePostfix', true)) {
       return undefined;
     }
@@ -235,7 +235,7 @@ export class PostfixCompletionProvider implements vscode.CompletionItemProvider 
         },
         vscode.CompletionItemKind.Snippet,
       );
-      item.detail = `PyCharm Lite Postfix: ${entry.detail}`;
+      item.detail = `Smart Py Postfix: ${entry.detail}`;
       item.documentation = new vscode.MarkdownString(entry.description);
       item.insertText = new vscode.SnippetString(entry.snippet);
       item.range = suffixRange;

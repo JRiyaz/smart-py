@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { sharedAstEngine } from './core/parser.js';
 import { registerAutoFStringListener } from './features/auto-fstring.js';
-import { PyCharmLiteCodeActionProvider } from './features/code-actions.js';
+import { SmartPyCodeActionProvider } from './features/code-actions.js';
 import { registerSmartCommands } from './features/commands.js';
 import { registerDebugConsoleColors } from './features/debug-console-colors.js';
 import { registerDocstringColors } from './features/docstring-colors.js';
@@ -43,9 +43,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const codeActionProvider = vscode.languages.registerCodeActionsProvider(
     PYTHON_SELECTOR,
-    new PyCharmLiteCodeActionProvider(sharedAstEngine),
+    new SmartPyCodeActionProvider(sharedAstEngine),
     {
-      providedCodeActionKinds: PyCharmLiteCodeActionProvider.providedCodeActionKinds,
+      providedCodeActionKinds: SmartPyCodeActionProvider.providedCodeActionKinds,
     },
   );
 

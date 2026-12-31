@@ -168,7 +168,7 @@ export function registerSmartCommands(
   engine: PythonAstEngine = sharedAstEngine,
 ): vscode.Disposable[] {
   const completeStmtDisposable = vscode.commands.registerCommand(
-    'pycharmLite.completeStatement',
+    'smartPy.completeStatement',
     async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor || editor.document.languageId !== 'python') {
@@ -202,7 +202,7 @@ export function registerSmartCommands(
   );
 
   const splitStringDisposable = vscode.commands.registerCommand(
-    'pycharmLite.splitStringLine',
+    'smartPy.splitStringLine',
     async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor || editor.document.languageId !== 'python') {
@@ -226,7 +226,7 @@ export function registerSmartCommands(
   );
 
   const onEnterDisposable = vscode.commands.registerCommand(
-    'pycharmLite.onEnterKey',
+    'smartPy.onEnterKey',
     async () => {
       const fallbackEnter = async (): Promise<void> => {
         await vscode.commands.executeCommand('default:type', { text: '\n' });
@@ -261,7 +261,7 @@ export function registerSmartCommands(
         return;
       }
 
-      const config = vscode.workspace.getConfiguration('pycharmLite', editor.document.uri);
+      const config = vscode.workspace.getConfiguration('smartPy', editor.document.uri);
       if (!config.get<boolean>('enableSmartStringSplit', true)) {
         await fallbackEnter();
         return;

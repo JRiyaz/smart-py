@@ -4,10 +4,10 @@ import type { PythonAstEngine } from '../core/parser.js';
 import { planPytestFile, planPytestSkeleton, pytestTargetFor } from '../core/pytest-skeleton.js';
 import type { OffsetEdit } from '../core/refactor-utils.js';
 
-const PREFIX = 'PyCharm Lite:';
+const PREFIX = 'Smart Py:';
 
 export function registerPytestSkeletonCommand(engine: PythonAstEngine): vscode.Disposable {
-  return vscode.commands.registerCommand('pycharmLite.generatePytestSkeleton', async () => {
+  return vscode.commands.registerCommand('smartPy.generatePytestSkeleton', async () => {
     const editor = vscode.window.activeTextEditor;
     const document = editor?.document;
     const folder = document && vscode.workspace.getWorkspaceFolder(document.uri);

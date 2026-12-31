@@ -34,7 +34,7 @@ it('offers Run Py / Debug Py as debug configurations that start debugpy sessions
   const disposables = registerRunFile();
   try {
     open();
-    expect(debugConfigProviders.map(({ type, kind }) => [type, kind])).toEqual([['pycharm-lite', 2]]);
+    expect(debugConfigProviders.map(({ type, kind }) => [type, kind])).toEqual([['smart-py', 2]]);
     const { provider } = debugConfigProviders[0]!;
     expect(provider.provideDebugConfigurations({}).map((c: { name: string }) => c.name)).toEqual(['Run Py', 'Debug Py']);
     expect(provider.provideDebugConfigurations(undefined)).toEqual([]);
@@ -57,8 +57,8 @@ it('runs without debugging and debugs with the configured interpreter and consol
     uvResult.stdout = 'warning\n/cache/uv/bin/python\n';
     mockConfigValues.set('run.environment', 'uv');
     mockConfigValues.set('run.console', 'integratedTerminal');
-    await commands.executeCommand('pycharmLite.runCurrentFile');
-    await commands.executeCommand('pycharmLite.debugCurrentFile');
+    await commands.executeCommand('smartPy.runCurrentFile');
+    await commands.executeCommand('smartPy.debugCurrentFile');
     expect(startedDebugSessions.map(({ config }) => config)).toMatchObject([
       { noDebug: true, python: '/cache/uv/bin/python', console: 'integratedTerminal', type: 'debugpy' },
       { noDebug: false },
@@ -74,9 +74,9 @@ it('does not start a session when uv cannot resolve the interpreter', async () =
     open();
     mockConfigValues.set('run.environment', 'uv');
     uvResult.error = new Error('spawn uv ENOENT');
-    await commands.executeCommand('pycharmLite.runCurrentFile');
+    await commands.executeCommand('smartPy.runCurrentFile');
     uvResult.error = null;
-    await commands.executeCommand('pycharmLite.runCurrentFile');
+    await commands.executeCommand('smartPy.runCurrentFile');
     expect(startedDebugSessions).toHaveLength(0);
     expect(shownMessages.at(-1)).toMatchObject({ level: 'error' });
   } finally {
@@ -94,9 +94,9 @@ it('passes the run settings and only includes an env file that exists', async ()
     mockConfigValues.set('run.env', { MODE: 'dev' });
     mockConfigValues.set('run.justMyCode', false);
     mockConfigValues.set('run.envFile', envFile);
-    await commands.executeCommand('pycharmLite.debugCurrentFile');
+    await commands.executeCommand('smartPy.debugCurrentFile');
     await writeFile(envFile, 'A=1\n');
-    await commands.executeCommand('pycharmLite.debugCurrentFile');
+    await commands.executeCommand('smartPy.debugCurrentFile');
     const [missing, present] = startedDebugSessions.map(({ config }) => config);
     expect(missing).toMatchObject({ args: ['--fast'], env: { MODE: 'dev' }, justMyCode: false });
     expect(missing).not.toHaveProperty('envFile');
@@ -114,7 +114,7 @@ it('reports a failed debug session start', async () => {
     Object.assign(editor.document.uri, { fsPath: 'fail' });
     showMockEditors(editor);
     mockConfigValues.set('run.envFile', '');
-    await commands.executeCommand('pycharmLite.debugCurrentFile');
+    await commands.executeCommand('smartPy.debugCurrentFile');
     expect(shownMessages.at(-1)).toMatchObject({ level: 'error' });
   } finally {
     disposables.forEach(({ dispose }) => dispose());
@@ -127,16 +127,16 @@ it('saves a dirty file first and rejects untitled buffers', async () => {
     const editor = open();
     let saved = 0;
     Object.assign(editor.document, { isDirty: true, save: async () => ++saved > 0 });
-    await commands.executeCommand('pycharmLite.runCurrentFile');
+    await commands.executeCommand('smartPy.runCurrentFile');
     expect(saved).toBe(1);
     expect(startedDebugSessions).toHaveLength(1);
 
     Object.assign(editor.document, { save: async () => false });
-    await commands.executeCommand('pycharmLite.runCurrentFile');
+    await commands.executeCommand('smartPy.runCurrentFile');
     expect(startedDebugSessions).toHaveLength(1);
 
     open('untitled:///Untitled-2');
-    await commands.executeCommand('pycharmLite.runCurrentFile');
+    await commands.executeCommand('smartPy.runCurrentFile');
     expect(startedDebugSessions).toHaveLength(1);
     expect(shownMessages.at(-1)?.text).toContain('saved Python file');
   } finally {

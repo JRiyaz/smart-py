@@ -88,7 +88,7 @@ function planFromTree(
   };
 }
 
-export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider {
+export class SmartPyCodeActionProvider implements vscode.CodeActionProvider {
   static readonly providedCodeActionKinds = [
     vscode.CodeActionKind.QuickFix,
     vscode.CodeActionKind.RefactorExtract,
@@ -107,7 +107,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
     context?: vscode.CodeActionContext,
     token?: vscode.CancellationToken,
   ): Promise<vscode.CodeAction[] | undefined> {
-    const config = vscode.workspace.getConfiguration('pycharmLite', document.uri);
+    const config = vscode.workspace.getConfiguration('smartPy', document.uri);
     if (!config.get<boolean>('enableCodeActions', true) || token?.isCancellationRequested) {
       return undefined;
     }

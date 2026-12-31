@@ -9,7 +9,7 @@ it('does not replace selections made while a command was parsing', async () => {
   const document = createMockDocument('run(first, second)');
   const editor = createMockEditor(document, new Position(0, 5));
   const updated = new Selection(new Position(0, 2), new Position(0, 2));
-  const command = 'pycharmLite.selectNextSyntaxSibling';
+  const command = 'smartPy.selectNextSyntaxSibling';
   const read = vi.spyOn(engine, 'readDocument');
   try {
     await commands.executeCommand(command);
@@ -35,7 +35,7 @@ it('moves all eligible cursors and preserves a selection with no next sibling', 
   editor.selections.push(new Selection(last, last));
   showMockEditors(editor);
   try {
-    await commands.executeCommand('pycharmLite.selectNextSyntaxSibling');
+    await commands.executeCommand('smartPy.selectNextSyntaxSibling');
     expect(editor.selections).toEqual([
       new Selection(new Position(0, 11), new Position(0, 17)),
       new Selection(last, last),

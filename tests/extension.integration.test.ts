@@ -219,12 +219,12 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
 
   it('runs the editing commands and both sibling selection commands in a notebook cell', async () => {
     const header = focus('if ready|');
-    await commands.executeCommand('pycharmLite.completeStatement');
+    await commands.executeCommand('smartPy.completeStatement');
     expect(header.edits[0]?.newText).toBe('if ready:\n    ');
-    await commands.executeCommand('pycharmLite.onEnterKey');
+    await commands.executeCommand('smartPy.onEnterKey');
     expect(defaultTypeCalls).toEqual([{ text: '\n' }]);
 
-    for (const command of ['pycharmLite.onEnterKey', 'pycharmLite.splitStringLine']) {
+    for (const command of ['smartPy.onEnterKey', 'smartPy.splitStringLine']) {
       const string = focus('value = "hello |world"');
       await commands.executeCommand(command);
       expect(string.edits[0]?.newText).toBe('(\n    "hello "\n    "world"\n)');
@@ -234,16 +234,16 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     const selected = () => args.document.getText().slice(
       args.document.offsetAt(args.selection.start), args.document.offsetAt(args.selection.end),
     );
-    await commands.executeCommand('pycharmLite.selectNextSyntaxSibling');
+    await commands.executeCommand('smartPy.selectNextSyntaxSibling');
     expect(selected()).toBe('second');
-    await commands.executeCommand('pycharmLite.selectPreviousSyntaxSibling');
+    await commands.executeCommand('smartPy.selectPreviousSyntaxSibling');
     expect(selected()).toBe('first');
 
     const moving = focus('a = 1\nb = |2');
-    await commands.executeCommand('pycharmLite.moveStatementUp');
+    await commands.executeCommand('smartPy.moveStatementUp');
     expect(moving.edits.map(({ newText }) => newText)).toEqual(['b = 2\na = 1']);
     expect(moving.selection.start.line).toBe(0);
-    await commands.executeCommand('pycharmLite.moveStatementDown');
+    await commands.executeCommand('smartPy.moveStatementDown');
     expect(moving.edits).toHaveLength(2);
   });
 
@@ -257,7 +257,7 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
       return true;
     });
     try {
-      await commands.executeCommand('pycharmLite.generatePytestSkeleton');
+      await commands.executeCommand('smartPy.generatePytestSkeleton');
       expect((apply.mock.calls[0]?.[0] as unknown as WorkspaceEdit).edits.map(({ text }) => text))
         .toEqual(['from test import load\n\n\ndef test_load():\n    raise NotImplementedError\n']);
     } finally {
@@ -270,12 +270,12 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
   it('runs the built-in complexity check on demand only and highlights the function name', async () => {
     const editor = focus('|def busy(a, b):\n    if a:\n        if b:\n            return 1\n    return 0');
     expect(diagnosticCollections.at(-1)?.entries.size).toBe(0);
-    await workspace.getConfiguration('pycharmLite.quality').update('maxCognitiveComplexity', 2);
-    await commands.executeCommand('pycharmLite.quality.complexity');
+    await workspace.getConfiguration('smartPy.quality').update('maxCognitiveComplexity', 2);
+    await commands.executeCommand('smartPy.quality.complexity');
     const [issue] = diagnosticCollections.at(-1)!.get(editor.document.uri)!;
     expect(issue).toMatchObject({ code: 'PCL-COGNITIVE', range: { start: { line: 0, character: 4 }, end: { line: 0, character: 8 } } });
     expect(issue?.message).toContain('Recommended:');
-    await commands.executeCommand('pycharmLite.quality.clear');
+    await commands.executeCommand('smartPy.quality.clear');
     expect(diagnosticCollections.at(-1)?.entries.size).toBe(0);
   });
 
@@ -292,8 +292,8 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
 
   it('starts Run Py and Debug Py sessions from the configured environment', async () => {
     showMockEditors(createMockEditor(createMockDocument('print(1)'), new Position(0, 0)));
-    await workspace.getConfiguration('pycharmLite').update('run.environment', 'uv');
-    await commands.executeCommand('pycharmLite.runCurrentFile');
+    await workspace.getConfiguration('smartPy').update('run.environment', 'uv');
+    await commands.executeCommand('smartPy.runCurrentFile');
     expect(startedDebugSessions.pop()?.config).toMatchObject({ type: 'debugpy', noDebug: true, python: '/cache/uv/bin/python' });
   });
 
@@ -308,9 +308,9 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     ].join('\n');
     const { doc } = documentAt(marked);
     workspace.emitDidOpenTextDocument(doc);
-    const collection = diagnosticCollections.findLast(({ name }) => name === 'pycharm-lite-docstrings')!;
+    const collection = diagnosticCollections.findLast(({ name }) => name === 'smart-py-docstrings')!;
     expect(collection.get(doc.uri)).toBeUndefined();
-    await workspace.getConfiguration('pycharmLite').update('enableDocstringHints', true);
+    await workspace.getConfiguration('smartPy').update('enableDocstringHints', true);
     workspace.emitDidOpenTextDocument(doc);
     await vi.waitFor(() => {
       expect(collection.get(doc.uri)?.map(({ message, severity }) => [message, severity])).toEqual([
@@ -326,7 +326,7 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
   });
 
   it('wires the opt-in auto f-string listener and independently toggles both color features', async () => {
-    const config = workspace.getConfiguration('pycharmLite');
+    const config = workspace.getConfiguration('smartPy');
     const { doc, position } = documentAt('user = "Ada"\nmsg = "Hello {user}|"');
     const change = {
       document: doc,

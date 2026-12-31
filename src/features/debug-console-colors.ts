@@ -7,7 +7,7 @@ const COLORS = {
   'debugConsole.sourceForeground': '#888888',
   'debugConsoleInputIcon.foreground': '#3399ff',
 } as const;
-const SETTING = 'pycharmLite.enableDebugConsoleColors';
+const SETTING = 'smartPy.enableDebugConsoleColors';
 const STATE_KEY = 'debugConsoleColorBackup';
 type ColorSettings = Record<string, unknown>;
 type ColorBackup = Readonly<Record<string, { readonly previous?: string | null }>>;
@@ -45,7 +45,7 @@ export function registerDebugConsoleColors(state: vscode.Memento): vscode.Dispos
 
   async function refresh(): Promise<void> {
     if (disposed) return;
-    const enabled = vscode.workspace.getConfiguration('pycharmLite').get('enableDebugConsoleColors', false);
+    const enabled = vscode.workspace.getConfiguration('smartPy').get('enableDebugConsoleColors', false);
     const backup = state.get<ColorBackup>(STATE_KEY);
     if (enabled === (backup !== undefined)) return;
     const workbench = vscode.workspace.getConfiguration('workbench');
@@ -78,7 +78,7 @@ export function registerDebugConsoleColors(state: vscode.Memento): vscode.Dispos
 
   function schedule(): void {
     queue = queue.then(refresh).catch((error: unknown) => {
-      console.error('[pycharm-lite] Debug Console styling failed:', error);
+      console.error('[smart-py] Debug Console styling failed:', error);
     });
   }
 

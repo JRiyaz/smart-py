@@ -89,7 +89,7 @@ function describeFailure(spec: Pick<QualityToolSpec, 'id' | 'installHint'>, envi
     case 'missing':
       return environment === 'uv'
         ? `Could not start "uv run ${spec.id}". Install uv and the tool in the project (${spec.installHint}).`
-        : `${spec.id} was not found in .venv. Create the virtual environment and install it (${spec.installHint}), or set pycharmLite.quality.environment to "uv".`;
+        : `${spec.id} was not found in .venv. Create the virtual environment and install it (${spec.installHint}), or set smartPy.quality.environment to "uv".`;
     case 'timeout':
       return `${spec.id} timed out.`;
     case 'cancelled':
@@ -103,7 +103,7 @@ function describeFailure(spec: Pick<QualityToolSpec, 'id' | 'installHint'>, envi
 
 export async function runQualityTool(request: QualityRunRequest): Promise<QualityRunResult> {
   const tempDir = !request.spec.stdin && request.useTempFile
-    ? await mkdtemp(path.join(tmpdir(), 'pycharm-lite-'))
+    ? await mkdtemp(path.join(tmpdir(), 'smart-py-'))
     : undefined;
   try {
     let filename = request.filename;

@@ -5,11 +5,11 @@ import type { PythonAstEngine } from '../core/parser.js';
 const SETTING = 'enableDocstringHints';
 
 export function docstringHintsEnabled(document: vscode.TextDocument): boolean {
-  return vscode.workspace.getConfiguration('pycharmLite', document.uri).get(SETTING, true);
+  return vscode.workspace.getConfiguration('smartPy', document.uri).get(SETTING, true);
 }
 
 export function registerDocstringHints(engine: PythonAstEngine, selector: vscode.DocumentSelector): vscode.Disposable {
-  const collection = vscode.languages.createDiagnosticCollection('pycharm-lite-docstrings');
+  const collection = vscode.languages.createDiagnosticCollection('smart-py-docstrings');
   const pending = new Map<string, ReturnType<typeof setTimeout>>();
   let disposed = false;
 
@@ -34,7 +34,7 @@ export function registerDocstringHints(engine: PythonAstEngine, selector: vscode
     collection.set(document.uri, hints.map(({ start, end, message }) => {
       const range = new vscode.Range(document.positionAt(start), document.positionAt(end));
       const diagnostic = new vscode.Diagnostic(range, message, vscode.DiagnosticSeverity.Hint);
-      diagnostic.source = 'PyCharm Lite';
+      diagnostic.source = 'Smart Py';
       return diagnostic;
     }));
   }
@@ -46,7 +46,7 @@ export function registerDocstringHints(engine: PythonAstEngine, selector: vscode
     collection.delete(document.uri);
     pending.set(uri, setTimeout(() => {
       pending.delete(uri);
-      void refresh(document, uri).catch((error: unknown) => console.error('[pycharm-lite] Docstring hints failed:', error));
+      void refresh(document, uri).catch((error: unknown) => console.error('[smart-py] Docstring hints failed:', error));
     }, 150));
   }
 
@@ -60,7 +60,7 @@ export function registerDocstringHints(engine: PythonAstEngine, selector: vscode
       collection.delete(document.uri);
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (!event.affectsConfiguration(`pycharmLite.${SETTING}`)) return;
+      if (!event.affectsConfiguration(`smartPy.${SETTING}`)) return;
       cancelAll();
       collection.clear();
       for (const document of vscode.workspace.textDocuments) schedule(document);

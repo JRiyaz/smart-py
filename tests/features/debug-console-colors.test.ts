@@ -5,7 +5,7 @@ import { createMockExtensionContext, mockConfigValues, workspace } from '../__mo
 it('does not save a backup when the user already has every color or registration was disposed', async () => {
   const { globalState } = createMockExtensionContext();
   const update = vi.spyOn(globalState, 'update');
-  const config = workspace.getConfiguration('pycharmLite');
+  const config = workspace.getConfiguration('smartPy');
   const workbench = workspace.getConfiguration('workbench');
   await config.update('enableDebugConsoleColors', true);
   const disposed = registerDebugConsoleColors(globalState);
@@ -31,7 +31,7 @@ it('does not save a backup when the user already has every color or registration
 it('does not rewrite the palette if the user replaces every managed color before it is applied', async () => {
   const { globalState } = createMockExtensionContext();
   const update = globalState.update.bind(globalState);
-  const config = workspace.getConfiguration('pycharmLite');
+  const config = workspace.getConfiguration('smartPy');
   const workbench = workspace.getConfiguration('workbench');
   const colors = Object.fromEntries(Object.keys(applyDebugConsoleColors({}).next).map((key) => [key, '#111111']));
   const key = 'debugConsoleColorBackup';
@@ -87,7 +87,7 @@ it('applies and restores only the five Debug Console colors without altering the
 
 it('restores a persisted palette backup after reactivation and removes the setting when it was originally absent', async () => {
   const { globalState } = createMockExtensionContext();
-  const config = workspace.getConfiguration('pycharmLite');
+  const config = workspace.getConfiguration('smartPy');
   const current = () => workspace.getConfiguration('workbench').inspect('colorCustomizations').globalValue;
   const first = registerDebugConsoleColors(globalState);
   try {
@@ -109,7 +109,7 @@ it('restores a persisted palette backup after reactivation and removes the setti
 
 it('logs a failed backup write, then retries, without overwriting a concurrent user edit', async () => {
   const { globalState } = createMockExtensionContext();
-  const config = workspace.getConfiguration('pycharmLite');
+  const config = workspace.getConfiguration('smartPy');
   const workbench = workspace.getConfiguration('workbench');
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
   const update = globalState.update.bind(globalState);

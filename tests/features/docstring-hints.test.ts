@@ -13,7 +13,7 @@ it('opts in, publishes subtle name-only hints, and clears them after a fix, clos
   const read = vi.spyOn(engine, 'readDocument');
   const registration = registerDocstringHints(engine, { language: 'python' });
   const collection = diagnosticCollections.at(-1)!;
-  const config = workspace.getConfiguration('pycharmLite');
+  const config = workspace.getConfiguration('smartPy');
   const change = () => workspace.emitDidChangeTextDocument({ document, contentChanges: [{}] });
   try {
     expect(collection.get(document.uri)).toBeUndefined();
@@ -81,7 +81,7 @@ it('ignores unrelated documents, rejects stale results, and logs parsing errors'
     read.mockRejectedValueOnce(new Error('parse failed'));
     workspace.emitDidOpenTextDocument(document);
     await vi.waitFor(() => expect(log).toHaveBeenCalledWith(
-      '[pycharm-lite] Docstring hints failed:', expect.objectContaining({ message: 'parse failed' }),
+      '[smart-py] Docstring hints failed:', expect.objectContaining({ message: 'parse failed' }),
     ));
     const delayed = createMockDocument(source);
     workspace.emitDidOpenTextDocument(delayed);
@@ -103,7 +103,7 @@ it('cancels queued analysis when disabled or disposed before the debounce expire
   const engine = new PythonAstEngine();
   const read = vi.spyOn(engine, 'readDocument');
   const registration = registerDocstringHints(engine, { language: 'python' });
-  const config = workspace.getConfiguration('pycharmLite');
+  const config = workspace.getConfiguration('smartPy');
   try {
     await config.update(setting, true);
     workspace.emitDidOpenTextDocument(createMockDocument(source));

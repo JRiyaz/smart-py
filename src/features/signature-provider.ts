@@ -166,7 +166,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
     document: vscode.TextDocument,
     position: vscode.Position,
   ): Promise<vscode.CompletionList | undefined> {
-    const config = vscode.workspace.getConfiguration('pycharmLite', document.uri);
+    const config = vscode.workspace.getConfiguration('smartPy', document.uri);
     if (!config.get<boolean>('enableSmartSignatures', true)) {
       return undefined;
     }
@@ -261,7 +261,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
           },
           vscode.CompletionItemKind.Method,
         );
-        genericItem.detail = 'PyCharm Lite: Smart method signature';
+        genericItem.detail = 'Smart Py: Smart method signature';
         genericItem.insertText = new vscode.SnippetString(
           `\${1:${escapeSnippetPlaceholder(typedName || 'method_name')}}(${receiver ? `${receiver}\${2:, args}` : '${2}'}) -> \${3:None}:\n\t\${0:pass}`,
         );
@@ -330,7 +330,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
             },
             vscode.CompletionItemKind.Constructor,
           );
-          dunderItem.detail = `PyCharm Lite Dunder: ${dunder.summary}`;
+          dunderItem.detail = `Smart Py Dunder: ${dunder.summary}`;
           dunderItem.insertText = new vscode.SnippetString(
             `${dunder.name}(${paramList}) -> ${dunder.returnType}:\n\t${dunder.body.replaceAll('${self.__class__.__name__}', scope.enclosingClass.name || 'ClassName')}`,
           );
@@ -347,7 +347,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
           },
           vscode.CompletionItemKind.Function,
         );
-        fnItem.detail = 'PyCharm Lite: Function signature template';
+        fnItem.detail = 'Smart Py: Function signature template';
         fnItem.insertText = new vscode.SnippetString(
           `\${1:${escapeSnippetPlaceholder(typedName || 'function_name')}}(\${2}) -> \${3:None}:\n\t\${0:pass}`,
         );
@@ -373,7 +373,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
         { label: `${typedClass || 'ClassName'}`, description: 'class + __init__' },
         vscode.CompletionItemKind.Class,
       );
-      classWithInit.detail = 'PyCharm Lite: Class with __init__ constructor';
+      classWithInit.detail = 'Smart Py: Class with __init__ constructor';
       classWithInit.insertText = new vscode.SnippetString(
         `\${1:${defaultClassName}}:\n\tdef __init__(self, \${2}) -> None:\n\t\t\${0:pass}`,
       );
@@ -384,7 +384,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
         { label: `${typedClass || 'SubClass'}(Base)`, description: 'subclass + super().__init__' },
         vscode.CompletionItemKind.Class,
       );
-      subClassItem.detail = 'PyCharm Lite: Subclass with super().__init__()';
+      subClassItem.detail = 'Smart Py: Subclass with super().__init__()';
       subClassItem.insertText = new vscode.SnippetString(
         `\${1:${defaultClassName}}(\${2:BaseClass}):\n\tdef __init__(self, \${3:*args: object, **kwargs: object}) -> None:\n\t\tsuper().__init__(\${4:*args, **kwargs})\n\t\t\${0}`,
       );
@@ -433,7 +433,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
           { label: 'main', description: 'if __name__ == "__main__":' },
           vscode.CompletionItemKind.Snippet,
         );
-        mainItem.detail = 'PyCharm Lite: Entry-point guard';
+        mainItem.detail = 'Smart Py: Entry-point guard';
         mainItem.insertText = new vscode.SnippetString('if __name__ == "__main__":\n\t${0:main()}');
         mainItem.range = replaceRange;
         mainItem.sortText = '\u0000_ctx_main';
@@ -453,7 +453,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
           { label: 'super', description: superCall },
           vscode.CompletionItemKind.Snippet,
         );
-        superItem.detail = `PyCharm Lite: Forward call to super().${fn.name}(...)`;
+        superItem.detail = `Smart Py: Forward call to super().${fn.name}(...)`;
         superItem.insertText = new vscode.SnippetString(`${escapeSnippetPlaceholder(superCall)}$0`);
         superItem.range = replaceRange;
         superItem.sortText = '\u0000_ctx_super';
@@ -473,7 +473,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
             vscode.CompletionItemKind.Variable,
           );
           instItem.filterText = suggestedVar;
-          instItem.detail = `PyCharm Lite: Instantiate ${className} with idiomatic variable name`;
+          instItem.detail = `Smart Py: Instantiate ${className} with idiomatic variable name`;
           instItem.insertText = new vscode.SnippetString(
             `\${1:${escapeSnippetPlaceholder(suggestedVar)}} = ${className}(\${2})$0`,
           );

@@ -2,7 +2,7 @@ import type { Node, Point } from 'web-tree-sitter';
 import type { PythonAstEngine } from './parser.js';
 import { detectIndentUnit, getLineIndentation } from './text-utils.js';
 
-const POSTFIX_SENTINEL = '__pycharm_lite_attr__';
+const POSTFIX_SENTINEL = '__smart_py_attr__';
 const POSTFIX_LINE_SUFFIX_RE = /(?<!\.)\.([A-Za-z_]\w*)?$/;
 const FLOAT_DOT_RE = /\d\.([A-Za-z_]\w*)?$/;
 
@@ -116,7 +116,7 @@ export async function extractPostfixTarget(
     return null;
   }
 
-  // Replace `.typedPrefix` with `.__pycharm_lite_attr__` so keywords like `.return` / `.if` parse cleanly
+  // Replace `.typedPrefix` with `.__smart_py_attr__` so keywords like `.return` / `.if` parse cleanly
   const patchedLine = `${currentLine.slice(0, dotColumn)}.${POSTFIX_SENTINEL}${currentLine.slice(column)}`;
   const patchedLines = [...lines];
   patchedLines[row] = patchedLine;

@@ -56,7 +56,7 @@ export function registerAutoFStringListener(
       return;
     }
 
-    const config = vscode.workspace.getConfiguration('pycharmLite', event.document.uri);
+    const config = vscode.workspace.getConfiguration('smartPy', event.document.uri);
     if (!config.get<boolean>('enableAutoFString', false)) {
       return;
     }

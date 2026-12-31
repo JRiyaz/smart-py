@@ -13,7 +13,7 @@ it('retries WASM initialization and locates bundled assets in the dist directory
   vi.resetModules();
   const { PythonAstEngine: IsolatedEngine } = await import('../../src/core/parser.js');
   const requireModule = createRequire(import.meta.url);
-  const base = await mkdtemp(path.join(tmpdir(), 'pycharm-lite-wasm-'));
+  const base = await mkdtemp(path.join(tmpdir(), 'smart-py-wasm-'));
   const dist = path.join(base, 'dist');
   const runtime = path.join(dist, 'tree-sitter.wasm');
   const python = path.join(dist, 'tree-sitter-python.wasm');

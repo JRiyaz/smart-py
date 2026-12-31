@@ -23,7 +23,7 @@ it('preserves CRLF in all three editor commands, including Enter in single-quote
   const run = async (command: string, source: string, column: number) => {
     const editor = createMockEditor(createMockDocument(source), new vscode.Position(0, column));
     showMockEditors(editor);
-    await vscode.commands.executeCommand(`pycharmLite.${command}`);
+    await vscode.commands.executeCommand(`smartPy.${command}`);
     return editor.edits[0]?.newText;
   };
   try {
@@ -50,7 +50,7 @@ it('preserves the cursor when VS Code rejects a statement completion or string s
       const editor = createMockEditor(createMockDocument(source), position);
       const rejectEdit = vi.spyOn(editor, 'edit').mockResolvedValue(false);
       showMockEditors(editor);
-      await vscode.commands.executeCommand(`pycharmLite.${command}`);
+      await vscode.commands.executeCommand(`smartPy.${command}`);
       expect(rejectEdit).toHaveBeenCalledOnce();
       expect(editor.selection.active).toEqual(position);
       expect(editor.edits).toEqual([]);
@@ -70,11 +70,11 @@ it('leaves non-Python editors alone and delegates mid-line Enter outside strings
   defaultTypeCalls.length = 0;
   try {
     showMockEditors(plain);
-    await vscode.commands.executeCommand('pycharmLite.completeStatement');
-    await vscode.commands.executeCommand('pycharmLite.splitStringLine');
-    await vscode.commands.executeCommand('pycharmLite.onEnterKey');
+    await vscode.commands.executeCommand('smartPy.completeStatement');
+    await vscode.commands.executeCommand('smartPy.splitStringLine');
+    await vscode.commands.executeCommand('smartPy.onEnterKey');
     showMockEditors(python);
-    await vscode.commands.executeCommand('pycharmLite.onEnterKey');
+    await vscode.commands.executeCommand('smartPy.onEnterKey');
     expect(read).not.toHaveBeenCalled();
     expect(plain.edits).toEqual([]);
     expect(python.edits).toEqual([]);
@@ -133,13 +133,13 @@ it('delegates Enter when disabled, with selected text, and inside a triple-quote
     const editor = createMockEditor(doc, position);
     showMockEditors(editor);
     mockConfigValues.set('enableSmartStringSplit', false);
-    await vscode.commands.executeCommand('pycharmLite.onEnterKey');
+    await vscode.commands.executeCommand('smartPy.onEnterKey');
     mockConfigValues.clear();
     editor.selection = new vscode.Selection(position, new vscode.Position(0, 12));
-    await vscode.commands.executeCommand('pycharmLite.onEnterKey');
+    await vscode.commands.executeCommand('smartPy.onEnterKey');
     const triple = createMockEditor(createMockDocument('value = """hello"""'), new vscode.Position(0, 13));
     showMockEditors(triple);
-    await vscode.commands.executeCommand('pycharmLite.onEnterKey');
+    await vscode.commands.executeCommand('smartPy.onEnterKey');
     expect(defaultTypeCalls).toEqual(Array.from({ length: 3 }, () => ({ text: '\n' })));
     expect([...editor.edits, ...triple.edits]).toEqual([]);
   } finally {
@@ -156,7 +156,7 @@ it('discards a stale split plan instead of editing a changed document', async ()
   showMockEditors(editor);
   const read = vi.spyOn(engine, 'readDocument');
   try {
-    for (const command of ['pycharmLite.splitStringLine', 'pycharmLite.onEnterKey']) {
+    for (const command of ['smartPy.splitStringLine', 'smartPy.onEnterKey']) {
       read.mockClear();
       const task = vscode.commands.executeCommand(command);
       expect(read).toHaveBeenCalledOnce();
@@ -191,13 +191,13 @@ it('executes Complete Statement and Enter-inside-string commands cleanly with fa
     };
     (vscode.window as { activeTextEditor: unknown }).activeTextEditor = mockEditor;
 
-    await vscode.commands.executeCommand('pycharmLite.completeStatement');
+    await vscode.commands.executeCommand('smartPy.completeStatement');
     expect(replaced).toHaveLength(1);
     expect(replaced[0]?.text).toBe('if check(x):\n    ');
     expect(mockEditor.selection.active).toEqual(new vscode.Position(1, 4));
 
     // Plain Enter outside string delegates to `default:type` `\n`
-    await vscode.commands.executeCommand('pycharmLite.onEnterKey');
+    await vscode.commands.executeCommand('smartPy.onEnterKey');
     expect(defaultTypeCalls).toEqual([{ text: '\n' }]);
 
     // Plain Enter inside single-line string splits across lines automatically
@@ -211,7 +211,7 @@ it('executes Complete Statement and Enter-inside-string commands cleanly with fa
     mockEditor.selection = strSel;
     mockEditor.selections = [strSel];
 
-    await vscode.commands.executeCommand('pycharmLite.onEnterKey');
+    await vscode.commands.executeCommand('smartPy.onEnterKey');
     expect(defaultTypeCalls).toHaveLength(1); // Did NOT fallback to raw newline
     expect(replaced).toHaveLength(1);
     expect(replaced[0]?.text).toBe('(\n    "hello "\n    "world"\n)');

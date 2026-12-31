@@ -1,4 +1,4 @@
-# Copilot Instructions — PyCharm Lite (`pycharm-lite`)
+# Copilot Instructions — Smart Py (`smart-py`)
 
 ## 1. Overview
 

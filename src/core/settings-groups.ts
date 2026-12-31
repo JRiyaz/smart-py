@@ -314,7 +314,7 @@ export const SETTINGS_GROUPS = [
   },
 ] as const satisfies readonly SettingsGroup[];
 
-export const SETTINGS_GROUP_PREFIX = 'pycharmLite.settings';
+export const SETTINGS_GROUP_PREFIX = 'smartPy.settings';
 
 export function settingsGroupKey(group: Pick<SettingsGroup, 'id'>): string {
   return `${SETTINGS_GROUP_PREFIX}.${group.id}`;

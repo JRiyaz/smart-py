@@ -33,7 +33,7 @@ export function registerSettingsGroups(state: vscode.Memento): vscode.Disposable
 
   async function refresh(group: SettingsGroup): Promise<void> {
     if (disposed) return;
-    const enabled = vscode.workspace.getConfiguration('pycharmLite').get(`settings.${group.id}`, false);
+    const enabled = vscode.workspace.getConfiguration('smartPy').get(`settings.${group.id}`, false);
     const backup = state.get<SettingsBackup>(stateKey(group));
     if (enabled === (backup !== undefined)) return;
     const current = readGlobal(Object.keys(group.entries));
@@ -49,7 +49,7 @@ export function registerSettingsGroups(state: vscode.Memento): vscode.Disposable
 
   function schedule(group: SettingsGroup): void {
     queue = queue.then(() => refresh(group)).catch((error: unknown) => {
-      console.error(`[pycharm-lite] Settings group "${group.id}" failed:`, error);
+      console.error(`[smart-py] Settings group "${group.id}" failed:`, error);
     });
   }
 

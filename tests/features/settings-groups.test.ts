@@ -6,7 +6,7 @@ const root = () => workspace.getConfiguration('');
 
 it('applies a group on enable and restores the previous values on disable', async () => {
   const { globalState } = createMockExtensionContext();
-  const config = workspace.getConfiguration('pycharmLite');
+  const config = workspace.getConfiguration('smartPy');
   await root().update('git.defaultBranchName', 'master');
   const registration = registerSettingsGroups(globalState);
   try {
@@ -27,7 +27,7 @@ it('applies a group on enable and restores the previous values on disable', asyn
 
 it('keeps values the user edited after enabling, and logs failures', async () => {
   const { globalState } = createMockExtensionContext();
-  const config = workspace.getConfiguration('pycharmLite');
+  const config = workspace.getConfiguration('smartPy');
   const registration = registerSettingsGroups(globalState);
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
   try {
@@ -51,7 +51,7 @@ it('keeps values the user edited after enabling, and logs failures', async () =>
 
 it('does nothing after disposal', async () => {
   const { globalState } = createMockExtensionContext();
-  await workspace.getConfiguration('pycharmLite').update('settings.telemetry', true);
+  await workspace.getConfiguration('smartPy').update('settings.telemetry', true);
   registerSettingsGroups(globalState).dispose();
   await Promise.resolve();
   expect(globalState.get('settingsGroupBackup.telemetry')).toBeUndefined();

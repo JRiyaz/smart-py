@@ -16,19 +16,19 @@ function resolveUvPython(root: string): Promise<string | undefined> {
   });
 }
 
-const DEBUG_TYPE = 'pycharm-lite';
+const DEBUG_TYPE = 'smart-py';
 
 export function registerRunFile(): vscode.Disposable[] {
   const start = async (noDebug: boolean): Promise<void> => {
     const document = vscode.window.activeTextEditor?.document;
     if (document?.languageId !== 'python' || document.uri.scheme !== 'file') {
-      void vscode.window.showInformationMessage('PyCharm Lite: open a saved Python file to run it.');
+      void vscode.window.showInformationMessage('Smart Py: open a saved Python file to run it.');
       return;
     }
     if (document.isDirty && !(await document.save())) return;
     const folder = vscode.workspace.getWorkspaceFolder(document.uri) ?? vscode.workspace.workspaceFolders?.[0];
     const root = folder?.uri.fsPath ?? path.dirname(document.uri.fsPath);
-    const config = vscode.workspace.getConfiguration('pycharmLite');
+    const config = vscode.workspace.getConfiguration('smartPy');
     const envFile = resolveEnvFilePath(
       config.get<string>('run.envFile', '${workspaceFolder}/.env'), root, path.dirname(document.uri.fsPath),
     );
@@ -36,7 +36,7 @@ export function registerRunFile(): vscode.Disposable[] {
     const environment = config.get<RunEnvironment>('run.environment', '.venv');
     const uvPython = environment === 'uv' ? await resolveUvPython(root) : undefined;
     if (environment === 'uv' && !uvPython) {
-      void vscode.window.showErrorMessage('PyCharm Lite: "uv run python" failed. Install uv and make sure the workspace is a uv project.');
+      void vscode.window.showErrorMessage('Smart Py: "uv run python" failed. Install uv and make sure the workspace is a uv project.');
       return;
     }
     const debugConfig = buildRunConfig({
@@ -52,7 +52,7 @@ export function registerRunFile(): vscode.Disposable[] {
       ...(hasEnvFile && { envFile }),
     });
     const started = await vscode.debug.startDebugging(folder, { ...debugConfig, noDebug });
-    if (!started) void vscode.window.showErrorMessage('PyCharm Lite: could not start the Python debug session. Check that the Python Debugger extension is installed.');
+    if (!started) void vscode.window.showErrorMessage('Smart Py: could not start the Python debug session. Check that the Python Debugger extension is installed.');
   };
 
   // A dynamic provider lists "Run/Debug…" in the Run and Debug picker without touching launch.json;
@@ -63,8 +63,8 @@ export function registerRunFile(): vscode.Disposable[] {
   ] satisfies vscode.DebugConfiguration[];
 
   return [
-    vscode.commands.registerCommand('pycharmLite.runCurrentFile', () => start(true)),
-    vscode.commands.registerCommand('pycharmLite.debugCurrentFile', () => start(false)),
+    vscode.commands.registerCommand('smartPy.runCurrentFile', () => start(true)),
+    vscode.commands.registerCommand('smartPy.debugCurrentFile', () => start(false)),
     vscode.debug.registerDebugConfigurationProvider(DEBUG_TYPE, {
       provideDebugConfigurations: (folder) => (folder ? entries : []),
       resolveDebugConfiguration: (_folder, config) => {

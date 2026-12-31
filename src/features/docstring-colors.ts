@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { findMultilineDocstrings } from '../core/docstring-ranges.js';
 import type { PythonAstEngine } from '../core/parser.js';
 
-const SETTING = 'pycharmLite.enableDocstringColors';
+const SETTING = 'smartPy.enableDocstringColors';
 
 export function registerDocstringColors(engine: PythonAstEngine, selector: vscode.DocumentSelector): vscode.Disposable {
   let enabled = false;
@@ -48,12 +48,12 @@ export function registerDocstringColors(engine: PythonAstEngine, selector: vscod
     if (!pending.size) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
-      void render().catch((error: unknown) => console.error('[pycharm-lite] Docstring styling failed:', error));
+      void render().catch((error: unknown) => console.error('[smart-py] Docstring styling failed:', error));
     }, 100);
   }
 
   function configure(): void {
-    const next = vscode.workspace.getConfiguration('pycharmLite').get('enableDocstringColors', false);
+    const next = vscode.workspace.getConfiguration('smartPy').get('enableDocstringColors', false);
     if (enabled === next) return;
     enabled = next;
     if (enabled) {

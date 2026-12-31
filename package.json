@@ -1,7 +1,7 @@
 {
-    "name": "pycharm-lite",
-    "displayName": "PyCharm Lite — Smart Python Ergonomics",
-    "description": "Lightweight, cross-platform PyCharm-like postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
+    "name": "smart-py",
+    "displayName": "Smart Py — Python Ergonomics",
+    "description": "Lightweight, cross-platform postfix completions (.print, .return, .for), smart method signatures, auto f-strings, __init__ field generation, and Complete Current Statement for Python.",
     "version": "3.1.1",
     "publisher": "local-poc",
     "license": "MIT",
@@ -30,7 +30,7 @@
     "contributes": {
         "debuggers": [
             {
-                "type": "pycharm-lite",
+                "type": "smart-py",
                 "label": "Run/Debug",
                 "languages": [
                     "python"
@@ -39,99 +39,99 @@
         ],
         "commands": [
             {
-                "command": "pycharmLite.completeStatement",
-                "title": "PyCharm Lite: Complete Current Statement"
+                "command": "smartPy.completeStatement",
+                "title": "Smart Py: Complete Current Statement"
             },
             {
-                "command": "pycharmLite.splitStringLine",
-                "title": "PyCharm Lite: Split String Literal Across Lines"
+                "command": "smartPy.splitStringLine",
+                "title": "Smart Py: Split String Literal Across Lines"
             },
             {
-                "command": "pycharmLite.onEnterKey",
-                "title": "PyCharm Lite: Smart Enter (internal)"
+                "command": "smartPy.onEnterKey",
+                "title": "Smart Py: Smart Enter (internal)"
             },
             {
-                "command": "pycharmLite.selectNextSyntaxSibling",
-                "title": "PyCharm Lite: Select Next Syntax Sibling"
+                "command": "smartPy.selectNextSyntaxSibling",
+                "title": "Smart Py: Select Next Syntax Sibling"
             },
             {
-                "command": "pycharmLite.selectPreviousSyntaxSibling",
-                "title": "PyCharm Lite: Select Previous Syntax Sibling"
+                "command": "smartPy.selectPreviousSyntaxSibling",
+                "title": "Smart Py: Select Previous Syntax Sibling"
             },
             {
-                "command": "pycharmLite.moveStatementUp",
-                "title": "PyCharm Lite: Move Statement Up"
+                "command": "smartPy.moveStatementUp",
+                "title": "Smart Py: Move Statement Up"
             },
             {
-                "command": "pycharmLite.moveStatementDown",
-                "title": "PyCharm Lite: Move Statement Down"
+                "command": "smartPy.moveStatementDown",
+                "title": "Smart Py: Move Statement Down"
             },
             {
-                "command": "pycharmLite.generatePytestSkeleton",
-                "title": "PyCharm Lite: Generate pytest Skeleton"
+                "command": "smartPy.generatePytestSkeleton",
+                "title": "Smart Py: Generate pytest Skeleton"
             },
             {
-                "command": "pycharmLite.quality.runAll",
-                "title": "PyCharm Lite: Run All Quality Checks"
+                "command": "smartPy.quality.runAll",
+                "title": "Smart Py: Run All Quality Checks"
             },
             {
-                "command": "pycharmLite.quality.ruffCheck",
-                "title": "PyCharm Lite: Run Ruff Check"
+                "command": "smartPy.quality.ruffCheck",
+                "title": "Smart Py: Run Ruff Check"
             },
             {
-                "command": "pycharmLite.quality.formatFile",
-                "title": "PyCharm Lite: Ruff Format File"
+                "command": "smartPy.quality.formatFile",
+                "title": "Smart Py: Ruff Format File"
             },
             {
-                "command": "pycharmLite.quality.formatSelection",
-                "title": "PyCharm Lite: Ruff Format Selection"
+                "command": "smartPy.quality.formatSelection",
+                "title": "Smart Py: Ruff Format Selection"
             },
             {
-                "command": "pycharmLite.quality.flake8",
-                "title": "PyCharm Lite: Run Flake8"
+                "command": "smartPy.quality.flake8",
+                "title": "Smart Py: Run Flake8"
             },
             {
-                "command": "pycharmLite.quality.pylint",
-                "title": "PyCharm Lite: Run Pylint"
+                "command": "smartPy.quality.pylint",
+                "title": "Smart Py: Run Pylint"
             },
             {
-                "command": "pycharmLite.quality.mypy",
-                "title": "PyCharm Lite: Run Mypy"
+                "command": "smartPy.quality.mypy",
+                "title": "Smart Py: Run Mypy"
             },
             {
-                "command": "pycharmLite.quality.complexity",
-                "title": "PyCharm Lite: Check Complexity (built-in)"
+                "command": "smartPy.quality.complexity",
+                "title": "Smart Py: Check Complexity (built-in)"
             },
             {
-                "command": "pycharmLite.quality.clear",
-                "title": "PyCharm Lite: Clear Quality Diagnostics"
+                "command": "smartPy.quality.clear",
+                "title": "Smart Py: Clear Quality Diagnostics"
             },
             {
-                "command": "pycharmLite.runCurrentFile",
-                "title": "PyCharm Lite: Run Py"
+                "command": "smartPy.runCurrentFile",
+                "title": "Smart Py: Run Py"
             },
             {
-                "command": "pycharmLite.debugCurrentFile",
-                "title": "PyCharm Lite: Debug Py"
+                "command": "smartPy.debugCurrentFile",
+                "title": "Smart Py: Debug Py"
             }
         ],
         "menus": {
             "commandPalette": [
                 {
-                    "command": "pycharmLite.onEnterKey",
+                    "command": "smartPy.onEnterKey",
                     "when": "false"
                 }
             ]
         },
         "keybindings": [
             {
-                "command": "pycharmLite.completeStatement",
+                "command": "smartPy.completeStatement",
                 "key": "ctrl+shift+enter",
                 "mac": "cmd+shift+enter",
                 "when": "editorTextFocus && editorLangId == 'python' && !editorReadonly"
             },
             {
-                "command": "pycharmLite.onEnterKey",
+                "command": "smartPy.onEnterKey",
                 "key": "enter",
                 "when": "editorTextFocus && editorLangId == 'python' && !editorReadonly && !suggestWidgetVisible && !inSnippetMode && !renameInputVisible"
             },
@@ -988,136 +988,136 @@
             }
         },
         "configuration": {
-            "title": "PyCharm Lite",
+            "title": "Smart Py",
             "properties": {
-                "pycharmLite.settings.editor": {
+                "smartPy.settings.editor": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
-                    "description": "Apply the PyCharm Lite global Editor settings (fonts, suggestions, auto-closing, sticky scroll, navigation, indentation, rulers). Turn off to restore the previous user values."
+                    "description": "Apply the Smart Py global Editor settings (fonts, suggestions, auto-closing, sticky scroll, navigation, indentation, rulers). Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.formatters": {
+                "smartPy.settings.formatters": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply default formatters and rulers for YAML, JavaScript, TypeScript, JSON, HTML and Markdown. Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.workbench": {
+                "smartPy.settings.workbench": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply Workbench, Explorer and Breadcrumbs settings. Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.search": {
+                "smartPy.settings.search": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply Search settings, including Python-friendly search excludes. Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.files": {
+                "smartPy.settings.files": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply Files settings: hidden Python cache files, watcher excludes, trailing whitespace and final newline. Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.debug": {
+                "smartPy.settings.debug": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply Debug settings, including debugpy and the Debug Console font. Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.terminal": {
+                "smartPy.settings.terminal": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply Integrated Terminal settings. Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.git": {
+                "smartPy.settings.git": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply Git, blame and diff editor settings. Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.extensions": {
+                "smartPy.settings.extensions": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply Extensions settings (ignore recommendations, auto-update off). Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.chat": {
+                "smartPy.settings.chat": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply Copilot and Chat settings. Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.telemetry": {
+                "smartPy.settings.telemetry": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Turn VS Code telemetry off. Turn this option off to restore the previous user values."
                 },
-                "pycharmLite.settings.security": {
+                "smartPy.settings.security": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply Workspace Trust settings (open untrusted files without prompting). Turn off to restore the previous user values."
                 },
-                "pycharmLite.settings.window": {
+                "smartPy.settings.window": {
                     "type": "boolean",
                     "default": false,
                     "scope": "application",
                     "description": "Apply Window and Update settings (manual updates, no window restore). Turn off to restore the previous user values."
                 },
-                "pycharmLite.enablePostfix": {
+                "smartPy.enablePostfix": {
                     "type": "boolean",
                     "default": true,
                     "description": "Enable PyCharm-style postfix completions (.print, .return, .if, .for, .nn, etc.)."
                 },
-                "pycharmLite.enableSmartSignatures": {
+                "smartPy.enableSmartSignatures": {
                     "type": "boolean",
                     "default": true,
                     "description": "Enable smart class/method signature completions, overrides, dict keys, and smart variable naming."
                 },
-                "pycharmLite.enableSmartStringSplit": {
+                "smartPy.enableSmartStringSplit": {
                     "type": "boolean",
                     "default": true,
                     "description": "Automatically split single-line Python string literals across lines when pressing Enter inside a string."
                 },
-                "pycharmLite.enableAutoFString": {
+                "smartPy.enableAutoFString": {
                     "type": "boolean",
                     "default": false,
                     "description": "Automatically upgrade plain strings to f-strings when typing {variable} referencing an in-scope identifier (disabled by default when using Pyright/BasedPyright)."
                 },
-                "pycharmLite.enableCodeActions": {
+                "smartPy.enableCodeActions": {
                     "type": "boolean",
                     "default": true,
                     "description": "Enable Python code actions, including block rewrites, f-string conversion, and method generation."
                 },
-                "pycharmLite.enableMethodKindConversion": {
+                "smartPy.enableMethodKindConversion": {
                     "type": "boolean",
                     "default": true,
                     "scope": "resource",
                     "description": "Offer code actions that convert a method between instance, static, and class methods when its receiver is unused."
                 },
-                "pycharmLite.enableDocstringColors": {
+                "smartPy.enableDocstringColors": {
                     "type": "boolean",
                     "default": true,
                     "scope": "application",
                     "description": "Render triple-quoted Python docstrings in italic green without changing the active theme or color settings."
                 },
-                "pycharmLite.enableDocstringHints": {
+                "smartPy.enableDocstringHints": {
                     "type": "boolean",
                     "default": true,
                     "scope": "resource",
                     "description": "Show subtle hints and quick fixes for missing parameters or mismatched types in Google-style Python docstrings."
                 },
-                "pycharmLite.enableDebugConsoleColors": {
+                "smartPy.enableDebugConsoleColors": {
                     "type": "boolean",
                     "default": true,
                     "scope": "application",
-                    "description": "Apply the PyCharm Lite palette to five Debug Console colors only. Turn off to restore their previous user settings."
+                    "description": "Apply the Smart Py palette to five Debug Console colors only. Turn off to restore their previous user settings."
                 },
-                "pycharmLite.run.environment": {
+                "smartPy.run.environment": {
                     "type": "string",
                     "enum": [
                         ".venv",
@@ -1126,7 +1126,7 @@
                     "default": ".venv",
                     "description": "Interpreter used by Run Py / Debug Py: the project's .venv (Scripts/bin), or `uv run`."
                 },
-                "pycharmLite.run.console": {
+                "smartPy.run.console": {
                     "type": "string",
                     "enum": [
                         "internalConsole",
@@ -1136,7 +1136,7 @@
                     "default": "internalConsole",
                     "description": "Where Run Py / Debug Py shows output and reads input."
                 },
-                "pycharmLite.run.args": {
+                "smartPy.run.args": {
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -1144,7 +1144,7 @@
                     "default": [],
                     "description": "Command-line arguments passed to the script by Run Py / Debug Py."
                 },
-                "pycharmLite.run.pythonArgs": {
+                "smartPy.run.pythonArgs": {
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -1152,7 +1152,7 @@
                     "default": [],
                     "description": "Arguments passed to the Python interpreter itself (for example `-X`, `dev`, or `-W`, `error`)."
                 },
-                "pycharmLite.run.env": {
+                "smartPy.run.env": {
                     "type": "object",
                     "additionalProperties": {
                         "type": "string"
@@ -1160,26 +1160,26 @@
                     "default": {},
                     "description": "Extra environment variables for Run Py / Debug Py. They take priority over values from the env file."
                 },
-                "pycharmLite.run.envFile": {
+                "smartPy.run.envFile": {
                     "type": "string",
                     "default": "${workspaceFolder}/.env",
                     "description": "Env file loaded by Run Py / Debug Py. Supports `${workspaceFolder}` and `${fileDirname}`; a relative path is resolved from the workspace folder. Ignored when the file doesn't exist; set to an empty string to disable."
                 },
-                "pycharmLite.run.justMyCode": {
+                "smartPy.run.justMyCode": {
                     "type": "boolean",
                     "default": true,
                     "description": "Debug Py only steps through your own code. Turn off to step into libraries."
                 },
-                "pycharmLite.quality.environment": {
+                "smartPy.quality.environment": {
                     "type": "string",
                     "enum": [
                         ".venv",
                         "uv"
                     ],
                     "default": ".venv",
-                    "description": "How quality tools are launched: from the project's .venv (Scripts/bin), or through `uv run`. Tools only run when you invoke a PyCharm Lite quality command."
+                    "description": "How quality tools are launched: from the project's .venv (Scripts/bin), or through `uv run`. Tools only run when you invoke a Smart Py quality command."
                 },
-                "pycharmLite.quality.tools": {
+                "smartPy.quality.tools": {
                     "type": "array",
                     "items": {
                         "enum": [
@@ -1198,9 +1198,9 @@
                         "mypy",
                         "complexity"
                     ],
-                    "description": "Tools included in PyCharm Lite: Run All Quality Checks."
+                    "description": "Tools included in Smart Py: Run All Quality Checks."
                 },
-                "pycharmLite.quality.ruffArgs": {
+                "smartPy.quality.ruffArgs": {
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -1216,7 +1216,7 @@
                     ],
                     "description": "Extra arguments for `ruff check`."
                 },
-                "pycharmLite.quality.ruffFormatArgs": {
+                "smartPy.quality.ruffFormatArgs": {
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -1228,7 +1228,7 @@
                     ],
                     "description": "Extra arguments for `ruff format`."
                 },
-                "pycharmLite.quality.flake8Args": {
+                "smartPy.quality.flake8Args": {
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -1240,7 +1240,7 @@
                     ],
                     "description": "Extra arguments for `flake8`."
                 },
-                "pycharmLite.quality.pylintArgs": {
+                "smartPy.quality.pylintArgs": {
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -1254,7 +1254,7 @@
                     ],
                     "description": "Extra arguments for `pylint`."
                 },
-                "pycharmLite.quality.mypyArgs": {
+                "smartPy.quality.mypyArgs": {
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -1264,25 +1264,25 @@
                     ],
                     "description": "Extra arguments for `mypy`."
                 },
-                "pycharmLite.quality.maxCognitiveComplexity": {
+                "smartPy.quality.maxCognitiveComplexity": {
                     "type": "integer",
                     "minimum": 0,
                     "default": 15,
                     "description": "Built-in check: highest allowed cognitive complexity per function (0 disables)."
                 },
-                "pycharmLite.quality.maxCyclomaticComplexity": {
+                "smartPy.quality.maxCyclomaticComplexity": {
                     "type": "integer",
                     "minimum": 0,
                     "default": 10,
                     "description": "Built-in check: highest allowed cyclomatic complexity per function (0 disables)."
                 },
-                "pycharmLite.quality.maxParameters": {
+                "smartPy.quality.maxParameters": {
                     "type": "integer",
                     "minimum": 0,
                     "default": 5,
                     "description": "Built-in check: most parameters per function, excluding self/cls (0 disables)."
                 },
-                "pycharmLite.quality.maxStatements": {
+                "smartPy.quality.maxStatements": {
                     "type": "integer",
                     "minimum": 0,
                     "default": 30,

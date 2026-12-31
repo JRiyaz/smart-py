@@ -1,6 +1,6 @@
 import { afterAll, expect, it, vi } from 'vitest';
 import * as vscode from 'vscode';
-import { PyCharmLiteCodeActionProvider, planInitFieldAssignments } from '../../src/features/code-actions.js';
+import { SmartPyCodeActionProvider, planInitFieldAssignments } from '../../src/features/code-actions.js';
 import { createMockDocument, createMockEditor, mockConfigValues, showMockEditors, type WorkspaceEdit } from '../__mocks__/vscode.js';
 import { PythonAstEngine } from '../../src/core/parser.js';
 
@@ -11,7 +11,7 @@ it('declines quick fixes when parsing is unavailable or the request goes stale',
   const source = 'class Repo:\n    def __init__(self, path):\n        pass';
   const doc = createMockDocument(source);
   const range = new vscode.Range(1, 10, 1, 10);
-  const provider = new PyCharmLiteCodeActionProvider(engine);
+  const provider = new SmartPyCodeActionProvider(engine);
   const parse = vi.spyOn(engine, 'parseTransient').mockResolvedValueOnce(null);
   try {
     expect(await planInitFieldAssignments(engine, source, 1, 10)).toBeNull();
@@ -26,7 +26,7 @@ it('declines quick fixes when parsing is unavailable or the request goes stale',
 it.each(['\n', '\r\n'])('inserts constructor fields after a docstring without a final newline (%j)', async (eol) => {
   const source = ['class Repo:', '    def __init__(self, path):', '        """Keep this."""'].join(eol);
   const doc = createMockDocument(source);
-  const actions = await new PyCharmLiteCodeActionProvider(engine).provideCodeActions(
+  const actions = await new SmartPyCodeActionProvider(engine).provideCodeActions(
     doc as unknown as vscode.TextDocument, new vscode.Range(1, 13, 1, 13),
   );
   const edit = actions?.find(({ isPreferred }) => isPreferred)?.edit as unknown as WorkspaceEdit;
@@ -43,7 +43,7 @@ it.each([
   ['value = r\'a " b\'', undefined],
 ])('offers only safe quote rewrites for %j', async (source, title) => {
   const doc = createMockDocument(source) as unknown as vscode.TextDocument;
-  const actions = await new PyCharmLiteCodeActionProvider(engine).provideCodeActions(doc, new vscode.Range(0, 9, 0, 9));
+  const actions = await new SmartPyCodeActionProvider(engine).provideCodeActions(doc, new vscode.Range(0, 9, 0, 9));
   expect(actions?.[0]?.title).toBe(title);
 });
 
@@ -58,7 +58,7 @@ it.each([
   editor.options.tabSize = tabSize;
   showMockEditors(editor);
   try {
-    const actions = await new PyCharmLiteCodeActionProvider(engine).provideCodeActions(
+    const actions = await new SmartPyCodeActionProvider(engine).provideCodeActions(
       doc as unknown as vscode.TextDocument, new vscode.Range(0, 0, 1, 8),
     );
     const edit = actions?.find(({ title }) => title === 'Surround with if')?.edit as unknown as WorkspaceEdit;
@@ -82,7 +82,7 @@ it('generates missing self.x = x assignments and replaces pass in __init__', asy
   expect((await planInitFieldAssignments(engine, source.replaceAll('host', 'user'), 1, 15))?.unassignedNames)
     .toEqual(['user', 'port']);
 
-  const actionProvider = new PyCharmLiteCodeActionProvider(engine);
+  const actionProvider = new SmartPyCodeActionProvider(engine);
   const doc = createMockDocument(source);
   const actions = await actionProvider.provideCodeActions(
     doc as unknown as vscode.TextDocument,
@@ -94,7 +94,7 @@ it('generates missing self.x = x assignments and replaces pass in __init__', asy
 it('inserts assignments after a docstring and preserves manually initialized fields', async () => {
   const source = 'class Repo:\n    def __init__(this, host, port, _):\n        """Keep this."""\n        this.host = host';
   const document = createMockDocument(source);
-  const actions = await new PyCharmLiteCodeActionProvider(engine).provideCodeActions(
+  const actions = await new SmartPyCodeActionProvider(engine).provideCodeActions(
     document as unknown as vscode.TextDocument, new vscode.Range(1, 10, 1, 10),
   );
   const assignment = actions?.find((action) => action.isPreferred);
@@ -109,7 +109,7 @@ it('inserts assignments after a docstring and preserves manually initialized fie
 it('skips disabled or cancelled requests without reading the full document', async () => {
   const doc = createMockDocument('value = "hello"');
   const getText = vi.spyOn(doc, 'getText');
-  const provider = new PyCharmLiteCodeActionProvider(engine);
+  const provider = new SmartPyCodeActionProvider(engine);
   const range = new vscode.Range(0, 10, 0, 10);
   try {
     mockConfigValues.set('enableCodeActions', false);
@@ -125,7 +125,7 @@ it('skips disabled or cancelled requests without reading the full document', asy
 
 it('omits method-kind conversions when their setting is off', async () => {
   const doc = createMockDocument('class A:\n    def f(self):\n        pass');
-  const provider = new PyCharmLiteCodeActionProvider(engine);
+  const provider = new SmartPyCodeActionProvider(engine);
   const range = new vscode.Range(1, 6, 1, 6);
   const titlesOf = async () => (await provider.provideCodeActions(doc as unknown as vscode.TextDocument, range))
     ?.map((action) => action.title) ?? [];
@@ -141,7 +141,7 @@ it('omits method-kind conversions when their setting is off', async () => {
 it('returns applicable notebook edits from the shared code-action provider', async () => {
   const source = 'print("Hello, %s" % (name,))';
   const doc = createMockDocument(source, 'vscode-notebook-cell:///example.ipynb#1');
-  const provider = new PyCharmLiteCodeActionProvider(engine);
+  const provider = new SmartPyCodeActionProvider(engine);
   const actions = await provider.provideCodeActions(
     doc as unknown as vscode.TextDocument, new vscode.Range(0, 8, 0, 8),
   );
@@ -153,7 +153,7 @@ it('returns applicable notebook edits from the shared code-action provider', asy
 it('honors VS Code action kind filters when a constructor offers both a quick fix and a rewrite', async () => {
   const source = 'class Repo:\n    def __init__(self, path):\n        """Constructor docs."""\n        print(path)';
   const doc = createMockDocument(source) as unknown as vscode.TextDocument;
-  const provider = new PyCharmLiteCodeActionProvider(engine);
+  const provider = new SmartPyCodeActionProvider(engine);
   const range = new vscode.Range(2, 15, 2, 15);
   const actionsFor = (only: vscode.CodeActionKind) => provider.provideCodeActions(
     doc, range, { diagnostics: [], only, triggerKind: 1 },

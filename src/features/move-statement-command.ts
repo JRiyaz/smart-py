@@ -4,7 +4,7 @@ import type { PythonAstEngine } from '../core/parser.js';
 
 export function registerMoveStatementCommands(engine: PythonAstEngine): vscode.Disposable[] {
   return (['up', 'down'] as const).map((direction) =>
-    vscode.commands.registerCommand(`pycharmLite.moveStatement${direction === 'up' ? 'Up' : 'Down'}`, async () => {
+    vscode.commands.registerCommand(`smartPy.moveStatement${direction === 'up' ? 'Up' : 'Down'}`, async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor || editor.document.languageId !== 'python' || editor.selections.length !== 1) return;
       const { document, selection } = editor;

@@ -4,7 +4,7 @@ import { findSyntaxSibling } from '../core/syntax-selection.js';
 
 export function registerSyntaxSelectionCommands(engine: PythonAstEngine): vscode.Disposable[] {
   return (['next', 'previous'] as const).map((direction) =>
-    vscode.commands.registerCommand(`pycharmLite.select${direction === 'next' ? 'Next' : 'Previous'}SyntaxSibling`, async () => {
+    vscode.commands.registerCommand(`smartPy.select${direction === 'next' ? 'Next' : 'Previous'}SyntaxSibling`, async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor || editor.document.languageId !== 'python') return;
       const { document, selections } = editor;

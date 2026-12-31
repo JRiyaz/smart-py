@@ -9,7 +9,7 @@ import { QUALITY_TOOL_IDS, QUALITY_TOOLS, ruffFormatArgs } from '../core/quality
 import type { QualityIssue, QualitySource, QualityToolId } from '../core/quality-tools.js';
 import { minimalTextEdit } from '../core/text-utils.js';
 
-const SECTION = 'pycharmLite.quality';
+const SECTION = 'smartPy.quality';
 const ALL_SOURCES = [...QUALITY_TOOL_IDS, 'complexity'] as const satisfies readonly QualitySource[];
 
 const DEFAULT_ARGS = {
@@ -43,7 +43,7 @@ function settings() {
 function targetEditor(): QualityTarget | undefined {
   const editor = vscode.window.activeTextEditor;
   if (editor?.document.languageId !== 'python') {
-    void vscode.window.showInformationMessage('PyCharm Lite: open a Python file or notebook cell first.');
+    void vscode.window.showInformationMessage('Smart Py: open a Python file or notebook cell first.');
     return undefined;
   }
   const { document } = editor;
@@ -77,13 +77,13 @@ function toDiagnostic(document: vscode.TextDocument, issue: QualityIssue): vscod
     advice ? `${issue.message}\n\nRecommended: ${advice}` : issue.message,
     SEVERITY[issue.severity],
   );
-  diagnostic.source = `PyCharm Lite (${issue.source})`;
+  diagnostic.source = `Smart Py (${issue.source})`;
   diagnostic.code = issue.docUrl ? { value: issue.code, target: vscode.Uri.parse(issue.docUrl) } : issue.code;
   return diagnostic;
 }
 
 export function registerQualityChecks(engine: PythonAstEngine): vscode.Disposable[] {
-  const collection = vscode.languages.createDiagnosticCollection('pycharm-lite');
+  const collection = vscode.languages.createDiagnosticCollection('smart-py');
   const bySource = new Map<string, Map<QualitySource, vscode.Diagnostic[]>>();
 
   const publish = (document: vscode.TextDocument, source: QualitySource, found: readonly QualityIssue[]): void => {
@@ -146,7 +146,7 @@ export function registerQualityChecks(engine: PythonAstEngine): vscode.Disposabl
   const runChecks = async (sources: readonly QualitySource[]): Promise<void> => {
     const target = targetEditor();
     if (!target) return;
-    const title = sources.length === 1 ? `PyCharm Lite: running ${sources[0]}…` : 'PyCharm Lite: running quality checks…';
+    const title = sources.length === 1 ? `Smart Py: running ${sources[0]}…` : 'Smart Py: running quality checks…';
     const errors = await withProgress(title, (signal) =>
       Promise.all(sources.map((source) => analyse(target, source, signal).catch((error: unknown) =>
         `${source}: ${error instanceof Error ? error.message : String(error)}`,
@@ -154,8 +154,8 @@ export function registerQualityChecks(engine: PythonAstEngine): vscode.Disposabl
     );
     const failures = errors.filter((error): error is string => error !== undefined);
     const count = collection.get(target.document.uri)?.length ?? 0;
-    if (failures.length > 0) void vscode.window.showErrorMessage(`PyCharm Lite: ${failures.join(' | ')}`);
-    else vscode.window.setStatusBarMessage(`PyCharm Lite: ${count} issue${count === 1 ? '' : 's'} found.`, 5000);
+    if (failures.length > 0) void vscode.window.showErrorMessage(`Smart Py: ${failures.join(' | ')}`);
+    else vscode.window.setStatusBarMessage(`Smart Py: ${count} issue${count === 1 ? '' : 's'} found.`, 5000);
   };
 
   const format = async (selectionOnly: boolean): Promise<void> => {
@@ -164,12 +164,12 @@ export function registerQualityChecks(engine: PythonAstEngine): vscode.Disposabl
     const { editor, document, version } = target;
     const { selection } = editor;
     if (selectionOnly && selection.isEmpty) {
-      void vscode.window.showInformationMessage('PyCharm Lite: select the code to format first.');
+      void vscode.window.showInformationMessage('Smart Py: select the code to format first.');
       return;
     }
     const before = document.getText();
     const config = settings();
-    const result = await withProgress('PyCharm Lite: running ruff format…', (signal) => runFormatter({
+    const result = await withProgress('Smart Py: running ruff format…', (signal) => runFormatter({
       environment: config.get<QualityEnvironment>('environment', '.venv'),
       workspaceRoot: target.root,
       args: ruffFormatArgs(
@@ -189,11 +189,11 @@ export function registerQualityChecks(engine: PythonAstEngine): vscode.Disposabl
       signal,
     }));
     if (!result.ok) {
-      void vscode.window.showErrorMessage(`PyCharm Lite: ${result.error}`);
+      void vscode.window.showErrorMessage(`Smart Py: ${result.error}`);
       return;
     }
     if (document.version !== version) {
-      void vscode.window.showWarningMessage('PyCharm Lite: the document changed while formatting; run it again.');
+      void vscode.window.showWarningMessage('Smart Py: the document changed while formatting; run it again.');
       return;
     }
     const change = minimalTextEdit(before, result.text);
@@ -201,11 +201,11 @@ export function registerQualityChecks(engine: PythonAstEngine): vscode.Disposabl
       const edit = new vscode.WorkspaceEdit();
       edit.replace(document.uri, new vscode.Range(document.positionAt(change.start), document.positionAt(change.end)), change.text);
       if (!(await vscode.workspace.applyEdit(edit))) {
-        void vscode.window.showErrorMessage('PyCharm Lite: could not apply the Ruff formatting edit.');
+        void vscode.window.showErrorMessage('Smart Py: could not apply the Ruff formatting edit.');
         return;
       }
     }
-    vscode.window.setStatusBarMessage(change ? 'PyCharm Lite: formatted.' : 'PyCharm Lite: already formatted.', 5000);
+    vscode.window.setStatusBarMessage(change ? 'Smart Py: formatted.' : 'Smart Py: already formatted.', 5000);
   };
 
   const enabledSources = (): QualitySource[] => {
@@ -214,15 +214,15 @@ export function registerQualityChecks(engine: PythonAstEngine): vscode.Disposabl
   };
 
   return [
-    vscode.commands.registerCommand('pycharmLite.quality.ruffCheck', () => runChecks(['ruff'])),
-    vscode.commands.registerCommand('pycharmLite.quality.flake8', () => runChecks(['flake8'])),
-    vscode.commands.registerCommand('pycharmLite.quality.pylint', () => runChecks(['pylint'])),
-    vscode.commands.registerCommand('pycharmLite.quality.mypy', () => runChecks(['mypy'])),
-    vscode.commands.registerCommand('pycharmLite.quality.complexity', () => runChecks(['complexity'])),
-    vscode.commands.registerCommand('pycharmLite.quality.runAll', () => runChecks(enabledSources())),
-    vscode.commands.registerCommand('pycharmLite.quality.formatFile', () => format(false)),
-    vscode.commands.registerCommand('pycharmLite.quality.formatSelection', () => format(true)),
-    vscode.commands.registerCommand('pycharmLite.quality.clear', () => {
+    vscode.commands.registerCommand('smartPy.quality.ruffCheck', () => runChecks(['ruff'])),
+    vscode.commands.registerCommand('smartPy.quality.flake8', () => runChecks(['flake8'])),
+    vscode.commands.registerCommand('smartPy.quality.pylint', () => runChecks(['pylint'])),
+    vscode.commands.registerCommand('smartPy.quality.mypy', () => runChecks(['mypy'])),
+    vscode.commands.registerCommand('smartPy.quality.complexity', () => runChecks(['complexity'])),
+    vscode.commands.registerCommand('smartPy.quality.runAll', () => runChecks(enabledSources())),
+    vscode.commands.registerCommand('smartPy.quality.formatFile', () => format(false)),
+    vscode.commands.registerCommand('smartPy.quality.formatSelection', () => format(true)),
+    vscode.commands.registerCommand('smartPy.quality.clear', () => {
       bySource.clear();
       collection.clear();
     }),

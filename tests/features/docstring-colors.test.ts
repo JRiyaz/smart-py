@@ -12,7 +12,7 @@ it('does not parse non-Python editors or reparse a styled document just because 
   const registration = registerDocstringColors(engine, { language: 'python' });
   try {
     showMockEditors(plain, styled);
-    await workspace.getConfiguration('pycharmLite').update('enableDocstringColors', true);
+    await workspace.getConfiguration('smartPy').update('enableDocstringColors', true);
     await vi.waitFor(() => expect(styled.decorations.size).toBe(1));
     expect(read).toHaveBeenCalledOnce();
     vi.useFakeTimers();
@@ -43,7 +43,7 @@ it('does not decorate editors that become hidden while the AST is loading', asyn
     await engine.ensureParser();
     vi.useFakeTimers();
     showMockEditors(editor);
-    await workspace.getConfiguration('pycharmLite').update('enableDocstringColors', true);
+    await workspace.getConfiguration('smartPy').update('enableDocstringColors', true);
     await vi.runAllTimersAsync();
     expect(read).toHaveBeenCalledOnce();
     expect(editor.decorations.size).toBe(0);
@@ -63,7 +63,7 @@ it('colors visible docstrings only while enabled and reapplies styling on the sa
   const engine = new PythonAstEngine();
   const document = createMockDocument('"""docs"""\nvalue = """other"""');
   const editor = createMockEditor(document);
-  const config = workspace.getConfiguration('pycharmLite');
+  const config = workspace.getConfiguration('smartPy');
   const setting = 'enableDocstringColors';
   const disposable = registerDocstringColors(engine, { language: 'python' });
   function expectStyle() {
@@ -95,7 +95,7 @@ it('refreshes changed docstring ranges in split editors and stops parsing hidden
   const registration = registerDocstringColors(engine, { language: 'python' });
   try {
     showMockEditors(first, second);
-    await workspace.getConfiguration('pycharmLite').update('enableDocstringColors', true);
+    await workspace.getConfiguration('smartPy').update('enableDocstringColors', true);
     await vi.waitFor(() => {
       expect(first.decorations.size).toBe(1);
       expect(second.decorations.size).toBe(1);
@@ -135,7 +135,7 @@ it('ignores stale AST work and recovers after a parser error', async () => {
       return getText();
     });
     showMockEditors(editor);
-    await workspace.getConfiguration('pycharmLite').update('enableDocstringColors', true);
+    await workspace.getConfiguration('smartPy').update('enableDocstringColors', true);
     await vi.waitFor(() => expect(read).toHaveBeenCalledOnce());
     expect(editor.decorations.size).toBe(0);
     read.mockRejectedValueOnce(new Error('parser unavailable'));
