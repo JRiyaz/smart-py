@@ -51,6 +51,7 @@ Type `.` after a Python expression, then choose a PyCharm Lite suggestion. The e
 | Feature | How it works |
 | --- | --- |
 | Complete Current Statement | Press `Ctrl+Shift+Enter` (`Cmd+Shift+Enter` on macOS) to complete missing delimiters, add a colon to a compound header when needed, and start an indented next line. For example, `if check(x` becomes `if check(x):` followed by an indented line. |
+| Introduce Variable | Select one complete single-line Python expression and choose **Introduce variable** from code actions (`Ctrl+.` / `Cmd+.`). For example, selecting `load_config()` in `return load_config()` inserts `config = load_config()` above the return. Editing the suggested name also updates the replacement. It works in Python files, untitled editors, and notebook cells. It replaces only the selected occurrence and skips selections whose evaluation order, scope, or indentation cannot be preserved, including call arguments, conditional branches, loop conditions, and class-body assignments. |
 | Initialize fields from `__init__` | Open code actions in a constructor to generate missing assignments such as `self.host = host`. Existing assignments are kept, variadic parameters are skipped, and a placeholder `pass` or `...` can be replaced. |
 | Surround With | Select complete sibling statements, open code actions, and choose **Surround with if**, **Surround with try/except**, or **Surround with context manager**. Use `Tab` to move between editable placeholders. Partial selections and selections containing multiline string literals are skipped. |
 | Unwrap If Block | Place the cursor inside a simple `if` and select **Unwrap if block** from code actions. It lifts and dedents the body. An `if` with `elif` or `else`, a header comment that would be lost, or an unsafe indentation change is skipped. |
@@ -59,7 +60,7 @@ Type `.` after a Python expression, then choose a PyCharm Lite suggestion. The e
 
 ## Docstring parameter hints
 
-Enable `pycharmLite.enableDocstringHints` to show VS Code's subtle hint marker on parameter names in Python files, untitled Python buffers, and Python notebook cells. Hover over a marked name for an explanation, then choose a Quick Fix from the hover or press `Ctrl+.` / `Cmd+.`:
+Enabled by default (disable with `pycharmLite.enableDocstringHints`), this shows VS Code's subtle hint marker on parameter names in Python files, untitled Python buffers, and Python notebook cells. Hover over a marked name for an explanation, then choose a Quick Fix from the hover or press `Ctrl+.` / `Cmd+.`:
 
 - **No docstring:** Create a Google-style template with an `Args:` section for all parameters, excluding the implicit method receiver.
 - **Missing parameter:** Add just that parameter or all missing parameters to the existing docstring. For example, `limit: int` gets `limit (int): Describe limit.`
@@ -211,8 +212,8 @@ The extension contributes 149 PyCharm-style shortcuts (Windows and macOS keys, w
 | `pycharmLite.enableSmartSignatures` | On | Signatures, overrides, contextual snippets, naming, and dictionary keys |
 | `pycharmLite.enableAutoFString` | Off | Automatic f-string upgrade while typing; does not control the manual conversion action |
 | `pycharmLite.enableSmartStringSplit` | On | Automatic string splitting on Enter; the explicit command remains available |
-| `pycharmLite.enableCodeActions` | On | Field assignment, quote cycling, Surround With, Unwrap, f-string conversion, and method generation |
-| `pycharmLite.enableDocstringHints` | Off | Subtle Google-style docstring parameter hints and quick fixes |
+| `pycharmLite.enableCodeActions` | On | Introduce Variable, field assignment, quote cycling, Surround With, Unwrap, f-string conversion, and method generation |
+| `pycharmLite.enableDocstringHints` | On | Subtle Google-style docstring parameter hints and quick fixes |
 | `pycharmLite.enableDocstringColors` | Off | Italic green styling for triple-quoted Python docstrings |
 | `pycharmLite.enableDebugConsoleColors` | Off | Palette for five Debug Console colors only |
 | `pycharmLite.settings.*` | Off | Optional VS Code settings groups (see Recommended VS Code settings) |

@@ -1089,7 +1089,7 @@
                 },
                 "pycharmLite.enableDocstringHints": {
                     "type": "boolean",
-                    "default": false,
+                    "default": true,
                     "scope": "resource",
                     "description": "Show subtle hints and quick fixes for missing parameters or mismatched types in Google-style Python docstrings."
                 },

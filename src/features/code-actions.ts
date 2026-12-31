@@ -7,6 +7,7 @@ import {
 import { planConvertFString } from '../core/convert-fstring.js';
 import { planCreateMethodFromUsage } from '../core/create-method-from-usage.js';
 import { planDocstringFixes } from '../core/docstring-parameters.js';
+import { planIntroduceVariable } from '../core/introduce-variable.js';
 import { sharedAstEngine, type PythonAstEngine } from '../core/parser.js';
 import { planSurroundWith } from '../core/surround-with.js';
 import { cyclePythonQuotes } from '../core/text-utils.js';
@@ -84,6 +85,7 @@ function planFromTree(
 export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider {
   static readonly providedCodeActionKinds = [
     vscode.CodeActionKind.QuickFix,
+    vscode.CodeActionKind.RefactorExtract,
     vscode.CodeActionKind.RefactorRewrite,
   ];
 
@@ -111,6 +113,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
     const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
     const quickFix = !context?.only || context.only.contains(vscode.CodeActionKind.QuickFix);
     const docstringFixes = quickFix && docstringHintsEnabled(document);
+    const extract = end > start && (!context?.only || context.only.contains(vscode.CodeActionKind.RefactorExtract));
     const rewrite = !context?.only || context.only.contains(vscode.CodeActionKind.RefactorRewrite);
     const editor = vscode.window.activeTextEditor;
     const tabSize = editor?.document === document ? editor.options.tabSize : undefined;
@@ -123,6 +126,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
       return {
         init: quickFix ? planFromTree(root, sourceText, range.start.line, range.start.character) : null,
         docstrings: docstringFixes ? planDocstringFixes(root, sourceText, start, end, eol, indentUnit) : [],
+        introduce: extract ? planIntroduceVariable(root, sourceText, start, end, eol) : null,
         string: rewrite ? findStringNodeAtOffset(root, start) : null,
         surround: rewrite && end > start ? planSurroundWith(root, sourceText, start, end, indentUnit, eol) : [],
         unwrap: rewrite && end === start ? planUnwrapBlock(root, sourceText, start, eol) : null,
@@ -135,6 +139,19 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
     }
 
     const actions: vscode.CodeAction[] = [];
+    if (plans.introduce) {
+      const { start: from, end: to, text } = plans.introduce;
+      const action = new vscode.CodeAction('Introduce variable', vscode.CodeActionKind.RefactorExtract);
+      const snippet = vscode.SnippetTextEdit.replace(
+        new vscode.Range(document.positionAt(from), document.positionAt(to)),
+        new vscode.SnippetString(text),
+      );
+      snippet.keepWhitespace = true;
+      action.edit = new vscode.WorkspaceEdit();
+      action.edit.set(document.uri, [snippet]);
+      actions.push(action);
+    }
+
     for (const { title, start: from, end: to, text } of plans.docstrings) {
       const action = new vscode.CodeAction(title, vscode.CodeActionKind.QuickFix);
       action.edit = new vscode.WorkspaceEdit();

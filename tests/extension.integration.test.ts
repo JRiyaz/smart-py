@@ -191,6 +191,11 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     expect(await actionEdits(source, title, title.startsWith('Surround'))).toEqual([expect.stringContaining(expected)]);
   });
 
+  it('offers Introduce Variable for a selected expression through the registered notebook provider', async () => {
+    expect(await actionEdits('def read():\n    return |load_config()', 'Introduce variable', true))
+      .toEqual(['    ${1:config} = load_config()\n    return $1$0']);
+  });
+
   it('runs the editing commands and both sibling selection commands in a notebook cell', async () => {
     const header = focus('if ready|');
     await commands.executeCommand('pycharmLite.completeStatement');

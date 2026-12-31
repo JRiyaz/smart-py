@@ -5,7 +5,7 @@ import type { PythonAstEngine } from '../core/parser.js';
 const SETTING = 'enableDocstringHints';
 
 export function docstringHintsEnabled(document: vscode.TextDocument): boolean {
-  return vscode.workspace.getConfiguration('pycharmLite', document.uri).get(SETTING, false);
+  return vscode.workspace.getConfiguration('pycharmLite', document.uri).get(SETTING, true);
 }
 
 export function registerDocstringHints(engine: PythonAstEngine, selector: vscode.DocumentSelector): vscode.Disposable {

@@ -126,6 +126,7 @@ export class CompletionList<T extends CompletionItem = CompletionItem> {
 
 export class CodeActionKind {
   static readonly QuickFix = new CodeActionKind('quickfix');
+  static readonly RefactorExtract = new CodeActionKind('refactor.extract');
   static readonly RefactorRewrite = new CodeActionKind('refactor.rewrite');
   constructor(public readonly value: string) {}
 
