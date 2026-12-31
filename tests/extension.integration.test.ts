@@ -188,6 +188,13 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     ['msg = "|Hello {}".format(name)', 'Convert to f-string', 'f"Hello {name}"'],
     ['msg = "|Hello %s" % (name,)', 'Convert to f-string', 'f"Hello {name!s}"'],
     ['class Repo:\n    def run(self):\n        self.|load(path, retries=3)', "Create method 'load'", 'def load(self, path, *, retries):'],
+    ['|f = lambda a: a + 1', 'Convert lambda to def', 'def f(a):\n    return a + 1'],
+    ['|def f(a):\n    return a + 1', 'Convert def to lambda', 'f = lambda a: a + 1'],
+    ['out = []\n|for x in xs:\n    out.append(x)', 'Convert for loop to list comprehension', 'out = [x for x in xs]'],
+    ['|out = [x for x in xs]', 'Convert list comprehension to for loop', 'out.append(x)'],
+    ['|if x == 1:\n    a()\nelif x == 2:\n    b()', 'Convert if/elif chain to match', 'match x:'],
+    ['cfg = |dict(a=1)', 'Convert dict() call to literal', '{"a": 1}'],
+    ['cfg = |{"a": 1}', 'Convert dict literal to dict() call', 'dict(a=1)'],
   ])('wires the notebook action for %j', async (source, title, expected) => {
     expect(await actionEdits(source, title, title.startsWith('Surround'))).toEqual([expect.stringContaining(expected)]);
   });

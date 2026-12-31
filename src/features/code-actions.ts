@@ -5,6 +5,7 @@ import {
   resolveMethodScopeContext,
 } from '../core/ast-utils.js';
 import { planConvertFString } from '../core/convert-fstring.js';
+import { planConvertConstructs } from '../core/convert-constructs.js';
 import { planCreateMethodFromUsage } from '../core/create-method-from-usage.js';
 import { planDocstringFixes } from '../core/docstring-parameters.js';
 import { planExtractMethod } from '../core/extract-method.js';
@@ -134,6 +135,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
         surround: rewrite && end > start ? planSurroundWith(root, sourceText, start, end, indentUnit, eol) : [],
         unwrap: rewrite && end === start ? planUnwrapBlock(root, sourceText, start, eol) : null,
         invert: rewrite && end === start ? planInvertIf(root, sourceText, start) : null,
+        constructs: rewrite && end === start ? planConvertConstructs(root, sourceText, start, eol, indentUnit) : [],
         format: rewrite && (line.includes('.format') || line.includes('%')) ? planConvertFString(root, sourceText, start) : null,
         method: quickFix && /\bself\s*\./.test(line) ? planCreateMethodFromUsage(root, sourceText, start, indentUnit, eol) : null,
       };
@@ -156,8 +158,12 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
       actions.push(action);
     }
 
-    for (const { title, start: from, end: to, text } of plans.docstrings) {
-      const action = new vscode.CodeAction(title, vscode.CodeActionKind.QuickFix);
+    const textPlans = [
+      ...plans.docstrings.map((plan) => ({ plan, kind: vscode.CodeActionKind.QuickFix })),
+      ...plans.constructs.map((plan) => ({ plan, kind: vscode.CodeActionKind.RefactorRewrite })),
+    ];
+    for (const { plan: { title, start: from, end: to, text }, kind } of textPlans) {
+      const action = new vscode.CodeAction(title, kind);
       action.edit = new vscode.WorkspaceEdit();
       action.edit.replace(document.uri, new vscode.Range(document.positionAt(from), document.positionAt(to)), text);
       actions.push(action);
