@@ -7,6 +7,7 @@ import { registerDebugConsoleColors } from './features/debug-console-colors.js';
 import { registerDocstringColors } from './features/docstring-colors.js';
 import { registerQualityChecks } from './features/quality-checks.js';
 import { registerRunFile } from './features/run-file.js';
+import { suggestRuffExtension } from './features/ruff-suggestion.js';
 import { registerSettingsGroups } from './features/settings-groups.js';
 import { PostfixCompletionProvider } from './features/postfix-provider.js';
 import { SmartSignatureCompletionProvider } from './features/signature-provider.js';
@@ -69,6 +70,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     registerSettingsGroups(context.globalState),
     { dispose: () => sharedAstEngine.dispose() },
   );
+
+  void suggestRuffExtension(context.globalState);
 }
 
 export function deactivate(): void {

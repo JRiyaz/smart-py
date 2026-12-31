@@ -256,7 +256,10 @@ export const mockDecorations = new Set<{ readonly options: object; dispose(): vo
 export const window = {
   activeTextEditor: undefined as unknown,
   visibleTextEditors: [] as MockEditor[],
-  showInformationMessage: async (text: string) => void shownMessages.push({ level: 'info', text }),
+  showInformationMessage: async (text: string, ...items: string[]) => {
+    shownMessages.push({ level: 'info', text });
+    return items.length ? mockMessageChoices.shift() : undefined;
+  },
   showWarningMessage: async (text: string) => void shownMessages.push({ level: 'warning', text }),
   showErrorMessage: async (text: string) => void shownMessages.push({ level: 'error', text }),
   setStatusBarMessage: (text: string) => {
@@ -319,6 +322,12 @@ export const commands = {
     }
     return await fn(...args);
   },
+};
+
+export const mockMessageChoices: Array<string | undefined> = [];
+export const mockInstalledExtensions = new Set<string>(['charliermarsh.ruff']);
+export const extensions = {
+  getExtension: (id: string) => (mockInstalledExtensions.has(id) ? { id } : undefined),
 };
 
 export const Uri = {

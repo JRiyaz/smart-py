@@ -853,6 +853,7 @@
             "python.analysis.inlayHints.callArgumentNames": "partial",
             "python.analysis.inlayHints.functionReturnTypes": true,
             "python.analysis.inlayHints.variableTypes": true,
+            "python.analysis.generateWithTypeAnnotation": true,
             "python.analysis.supportDocstringTemplate": true,
             "python.analysis.renameInDocstrings": true,
             "python.analysis.indexing": true,
@@ -935,8 +936,8 @@
             "[python]": {
                 "editor.defaultFormatter": "charliermarsh.ruff",
                 "editor.formatOnSave": true,
-                "editor.formatOnPaste": true,
-                "editor.formatOnType": true,
+                "editor.formatOnPaste": false,
+                "editor.formatOnType": false,
                 "editor.find.seedSearchStringFromSelection": "selection",
                 "editor.codeActionsOnSave": {
                     "source.organizeImports.ruff": "always",

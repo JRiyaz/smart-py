@@ -37,6 +37,7 @@ export const SETTINGS_GROUPS = [
       'editor.suggestOnTriggerCharacters': true,
       'editor.wordBasedSuggestions': 'off',
       'editor.suggestSelection': 'recentlyUsedByPrefix',
+      'editor.suggest.insertMode': 'replace',
       'editor.acceptSuggestionOnEnter': 'smart',
       'editor.occurrencesHighlight': 'singleFile',
       'editor.selectionHighlight': true,
@@ -164,6 +165,7 @@ export const SETTINGS_GROUPS = [
     id: 'files',
     title: 'Files',
     entries: {
+      'files.autoSave': 'onFocusChange',
       'files.trimTrailingWhitespace': true,
       'files.insertFinalNewline': true,
       'files.exclude': {

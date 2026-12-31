@@ -8,7 +8,7 @@ import { sharedAstEngine } from '../src/core/parser.js';
 import {
   appliedWorkspaceEdits, codeActionProviders, commands, completionProviders, createMockDocument,
   createMockEditor, createMockExtensionContext, defaultTypeCalls, diagnosticCollections, languages, mockConfigValues,
-  mockDecorations, showMockEditors, startedDebugSessions, workspace,
+  mockDecorations, mockInstalledExtensions, shownMessages, showMockEditors, startedDebugSessions, workspace,
 } from './__mocks__/vscode.js';
 import type { WorkspaceEdit } from './__mocks__/vscode.js';
 
@@ -204,6 +204,17 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     expect(issue?.message).toContain('Recommended:');
     await commands.executeCommand('pycharmLite.quality.clear');
     expect(diagnosticCollections.at(-1)?.entries.size).toBe(0);
+  });
+
+  it('offers to install Ruff on startup when it is missing', async () => {
+    mockInstalledExtensions.delete('charliermarsh.ruff');
+    shownMessages.length = 0;
+    try {
+      await activate(createMockExtensionContext());
+      expect(shownMessages.some((m) => m.text.includes('Ruff extension is not installed'))).toBe(true);
+    } finally {
+      mockInstalledExtensions.add('charliermarsh.ruff');
+    }
   });
 
   it('starts Run Py and Debug Py sessions from the configured environment', async () => {
