@@ -195,6 +195,10 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     ['out = []\n|for x in xs:\n    out.append(x)', 'Convert for loop to list comprehension', 'out = [x for x in xs]'],
     ['|out = [x for x in xs]', 'Convert list comprehension to for loop', 'out.append(x)'],
     ['|if x == 1:\n    a()\nelif x == 2:\n    b()', 'Convert if/elif chain to match', 'match x:'],
+    ['|a = b = f()', 'Split chained assignment', 'a = f()\nb = a'],
+    ['|a, b = 1, 2', 'Split tuple assignment', 'a = 1\nb = 2'],
+    ['|a = 1\nb = a', 'Join assignments into chained assignment', 'a = b = 1'],
+    ['|a = 1\nb = 2', 'Join assignments into tuple assignment', 'a, b = 1, 2'],
     ['cfg = |dict(a=1)', 'Convert dict() call to literal', '{"a": 1}'],
     ['cfg = |{"a": 1}', 'Convert dict literal to dict() call', 'dict(a=1)'],
   ])('wires the notebook action for %j', async (source, title, expected) => {

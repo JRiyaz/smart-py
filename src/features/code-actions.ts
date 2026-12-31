@@ -13,6 +13,7 @@ import { planExtractMethod } from '../core/extract-method.js';
 import { planIntroduceVariable } from '../core/introduce-variable.js';
 import { planInvertIf } from '../core/invert-if.js';
 import { sharedAstEngine, type PythonAstEngine } from '../core/parser.js';
+import { planSplitJoinDeclaration } from '../core/split-join-declaration.js';
 import { planSurroundWith } from '../core/surround-with.js';
 import { cyclePythonQuotes } from '../core/text-utils.js';
 import { planUnwrapBlock } from '../core/unwrap-block.js';
@@ -139,6 +140,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
         constructs: rewrite && end === start ? planConvertConstructs(root, sourceText, start, eol, indentUnit) : [],
         methodKinds: rewrite && end === start && config.get<boolean>('enableMethodKindConversion', true)
           ? planConvertMethodKind(root, sourceText, start, eol) : [],
+        declarations: rewrite && end === start ? planSplitJoinDeclaration(root, sourceText, start, eol) : [],
         format: rewrite && (line.includes('.format') || line.includes('%')) ? planConvertFString(root, sourceText, start) : null,
         method: quickFix && /\bself\s*\./.test(line) ? planCreateMethodFromUsage(root, sourceText, start, indentUnit, eol) : null,
       };
@@ -165,6 +167,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
       ...plans.docstrings.map((plan) => ({ plan, kind: vscode.CodeActionKind.QuickFix })),
       ...plans.constructs.map((plan) => ({ plan, kind: vscode.CodeActionKind.RefactorRewrite })),
       ...plans.methodKinds.map((plan) => ({ plan, kind: vscode.CodeActionKind.RefactorRewrite })),
+      ...plans.declarations.map((plan) => ({ plan, kind: vscode.CodeActionKind.RefactorRewrite })),
     ];
     for (const { plan: { title, start: from, end: to, text }, kind } of textPlans) {
       const action = new vscode.CodeAction(title, kind);
