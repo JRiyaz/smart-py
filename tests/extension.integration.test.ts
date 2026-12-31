@@ -199,6 +199,8 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     ['|a, b = 1, 2', 'Split tuple assignment', 'a = 1\nb = 2'],
     ['|a = 1\nb = a', 'Join assignments into chained assignment', 'a = b = 1'],
     ['|a = 1\nb = 2', 'Join assignments into tuple assignment', 'a, b = 1, 2'],
+    ['print(a, |b)',     'Split into one item per line', '(\n    a,\n    b,\n)'],
+        ['print(\n    a,\n    |b,\n)', 'Join items onto one line', '(a, b)'],
     ['cfg = |dict(a=1)', 'Convert dict() call to literal', '{"a": 1}'],
     ['cfg = |{"a": 1}', 'Convert dict literal to dict() call', 'dict(a=1)'],
   ])('wires the notebook action for %j', async (source, title, expected) => {
