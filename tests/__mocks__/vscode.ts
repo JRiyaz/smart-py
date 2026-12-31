@@ -163,6 +163,7 @@ export class Disposable {
 }
 
 const changeListeners = new Set<(event: unknown) => unknown>();
+const openListeners = new Set<(document: ReturnType<typeof createMockDocument>) => void>();
 const closeListeners = new Set<(document: ReturnType<typeof createMockDocument>) => void>();
 const configurationListeners = new Set<(event: { affectsConfiguration(key: string): boolean }) => void>();
 export const appliedWorkspaceEdits: WorkspaceEdit[] = [];
@@ -170,6 +171,7 @@ export const mockConfigValues = new Map<string, unknown>();
 export const defaultTypeCalls: Array<{ text: string }> = [];
 
 export const workspace = {
+  textDocuments: [] as ReturnType<typeof createMockDocument>[],
   workspaceFolders: undefined as undefined | Array<{ uri: { fsPath: string } }>,
   getWorkspaceFolder: (): { uri: { fsPath: string } } | undefined => undefined,
   getConfiguration: (section = 'pycharmLite') => ({
@@ -196,6 +198,13 @@ export const workspace = {
         changeListeners.delete(listener);
       },
     };
+  },
+  onDidOpenTextDocument: (listener: (document: ReturnType<typeof createMockDocument>) => void) => {
+    openListeners.add(listener);
+    return new Disposable(() => openListeners.delete(listener));
+  },
+  emitDidOpenTextDocument: (document: ReturnType<typeof createMockDocument>) => {
+    for (const listener of openListeners) listener(document);
   },
   onDidCloseTextDocument: (listener: (document: ReturnType<typeof createMockDocument>) => void) => {
     closeListeners.add(listener);
@@ -241,8 +250,8 @@ export const languages = {
     codeActionProviders.add(entry);
     return new Disposable(() => codeActionProviders.delete(entry));
   },
-  createDiagnosticCollection: () => {
-    const collection = new MockDiagnosticCollection();
+  createDiagnosticCollection: (name?: string) => {
+    const collection = new MockDiagnosticCollection(name);
     diagnosticCollections.push(collection);
     return collection;
   },
@@ -354,6 +363,8 @@ export class Diagnostic {
 
 export class MockDiagnosticCollection {
   readonly entries = new Map<string, Diagnostic[]>();
+
+  constructor(public readonly name?: string) {}
 
   set(uri: { toString(): string }, diagnostics: Diagnostic[]): void {
     this.entries.set(uri.toString(), diagnostics);

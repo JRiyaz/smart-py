@@ -201,7 +201,7 @@ function readPostfixTarget(
   };
 }
 
-function extractDecorators(definitionOrDecoratedNode: Node): string[] {
+export function extractDecorators(definitionOrDecoratedNode: Node): string[] {
   const parent = definitionOrDecoratedNode.parent;
   const target = parent?.type === 'decorated_definition' ? parent : definitionOrDecoratedNode;
   if (target.type !== 'decorated_definition') {

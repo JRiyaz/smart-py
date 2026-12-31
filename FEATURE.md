@@ -57,6 +57,16 @@ Type `.` after a Python expression, then choose a PyCharm Lite suggestion. The e
 | Create Method from Usage | Open code actions at a call such as `self.load(path, retries=3)` to generate `def load(self, path, *, retries):` with a `raise NotImplementedError` stub. It works for simple local classes and skips cases such as inherited or existing members and calls with unpacked arguments. |
 | Syntax sibling selection | Run **PyCharm Lite: Select Next Syntax Sibling** or **PyCharm Lite: Select Previous Syntax Sibling** from the Command Palette. For example, from `first` in `send(first, second)`, the next command selects `second`. It doesn't wrap at the end of the syntax group. |
 
+## Docstring parameter hints
+
+Enable `pycharmLite.enableDocstringHints` to show VS Code's subtle hint marker on parameter names in Python files, untitled Python buffers, and Python notebook cells. Hover over a marked name for an explanation, then choose a Quick Fix from the hover or press `Ctrl+.` / `Cmd+.`:
+
+- **No docstring:** Create a Google-style template with an `Args:` section for all parameters, excluding the implicit method receiver.
+- **Missing parameter:** Add just that parameter or all missing parameters to the existing docstring. For example, `limit: int` gets `limit (int): Describe limit.`
+- **Different type:** Update only the docstring type to match the signature, keeping its description. A signature of `limit: int` and a docstring entry of `limit (str): Maximum results.` become `limit (int): Maximum results.`
+
+Types come from explicit, supported annotations, not from inference or default values. A documented parameter may omit its type, and type spellings are compared without resolving aliases or imports. Hints and fixes are local to the current file or cell. NumPy and Sphinx/reST docstrings and ambiguous docstrings are left alone. Quick fixes also require `pycharmLite.enableCodeActions`.
+
 ## Code quality checks (on demand)
 
 Nothing here runs in the background. A check only runs when you run one of these Command Palette commands, and results stay until you edit the file, close it, or run **PyCharm Lite: Clear Quality Diagnostics**.
@@ -202,6 +212,7 @@ The extension contributes 149 PyCharm-style shortcuts (Windows and macOS keys, w
 | `pycharmLite.enableAutoFString` | Off | Automatic f-string upgrade while typing; does not control the manual conversion action |
 | `pycharmLite.enableSmartStringSplit` | On | Automatic string splitting on Enter; the explicit command remains available |
 | `pycharmLite.enableCodeActions` | On | Field assignment, quote cycling, Surround With, Unwrap, f-string conversion, and method generation |
+| `pycharmLite.enableDocstringHints` | Off | Subtle Google-style docstring parameter hints and quick fixes |
 | `pycharmLite.enableDocstringColors` | Off | Italic green styling for triple-quoted Python docstrings |
 | `pycharmLite.enableDebugConsoleColors` | Off | Palette for five Debug Console colors only |
 | `pycharmLite.settings.*` | Off | Optional VS Code settings groups (see Recommended VS Code settings) |

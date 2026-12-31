@@ -244,6 +244,34 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     expect(startedDebugSessions.pop()?.config).toMatchObject({ type: 'debugpy', noDebug: true, python: '/cache/uv/bin/python' });
   });
 
+  it('publishes docstring hints and quick fixes through the registered notebook providers', async () => {
+    const marked = [
+      'def read(path: str, li|mit: int):',
+      '    """Read data.',
+      '    Args:',
+      '        path (bytes): Input path.',
+      '    """',
+      '    return path',
+    ].join('\n');
+    const { doc } = documentAt(marked);
+    workspace.emitDidOpenTextDocument(doc);
+    const collection = diagnosticCollections.findLast(({ name }) => name === 'pycharm-lite-docstrings')!;
+    expect(collection.get(doc.uri)).toBeUndefined();
+    await workspace.getConfiguration('pycharmLite').update('enableDocstringHints', true);
+    workspace.emitDidOpenTextDocument(doc);
+    await vi.waitFor(() => {
+      expect(collection.get(doc.uri)?.map(({ message, severity }) => [message, severity])).toEqual([
+        [expect.stringContaining("differs from the signature type 'str'"), 3],
+        ["Add 'limit' to the docstring.", 3],
+      ]);
+    });
+    expect(await actionEdits(marked, "Add 'limit' to docstring")).toEqual([expect.stringContaining('limit (int): Describe limit.')]);
+    expect(await actionEdits(marked.replace('li|mit', 'limit').replace('path:', 'pa|th:'), "Update docstring type for 'path'"))
+      .toEqual(['str']);
+    expect(await actionEdits('def read(pa|th: str):\n    return path', 'Create docstring with all parameters'))
+      .toEqual([expect.stringContaining('path (str): Describe path.')]);
+  });
+
   it('wires the opt-in auto f-string listener and independently toggles both color features', async () => {
     const config = workspace.getConfiguration('pycharmLite');
     const { doc, position } = documentAt('user = "Ada"\nmsg = "Hello {user}|"');

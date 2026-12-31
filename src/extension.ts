@@ -5,6 +5,7 @@ import { PyCharmLiteCodeActionProvider } from './features/code-actions.js';
 import { registerSmartCommands } from './features/commands.js';
 import { registerDebugConsoleColors } from './features/debug-console-colors.js';
 import { registerDocstringColors } from './features/docstring-colors.js';
+import { registerDocstringHints } from './features/docstring-hints.js';
 import { registerQualityChecks } from './features/quality-checks.js';
 import { registerRunFile } from './features/run-file.js';
 import { suggestRuffExtension } from './features/ruff-suggestion.js';
@@ -63,6 +64,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     cacheEvictionDisposable,
     ...commandDisposables,
     ...registerSyntaxSelectionCommands(sharedAstEngine),
+    registerDocstringHints(sharedAstEngine, PYTHON_SELECTOR),
     ...registerQualityChecks(sharedAstEngine),
     ...registerRunFile(),
     registerDocstringColors(sharedAstEngine, PYTHON_SELECTOR),

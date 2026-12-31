@@ -1087,6 +1087,12 @@
                     "scope": "application",
                     "description": "Render triple-quoted Python docstrings in italic green without changing the active theme or color settings."
                 },
+                "pycharmLite.enableDocstringHints": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "resource",
+                    "description": "Show subtle hints and quick fixes for missing parameters or mismatched types in Google-style Python docstrings."
+                },
                 "pycharmLite.enableDebugConsoleColors": {
                     "type": "boolean",
                     "default": true,

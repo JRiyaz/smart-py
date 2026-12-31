@@ -6,10 +6,12 @@ import {
 } from '../core/ast-utils.js';
 import { planConvertFString } from '../core/convert-fstring.js';
 import { planCreateMethodFromUsage } from '../core/create-method-from-usage.js';
+import { planDocstringFixes } from '../core/docstring-parameters.js';
 import { sharedAstEngine, type PythonAstEngine } from '../core/parser.js';
 import { planSurroundWith } from '../core/surround-with.js';
 import { cyclePythonQuotes } from '../core/text-utils.js';
 import { planUnwrapBlock } from '../core/unwrap-block.js';
+import { docstringHintsEnabled } from './docstring-hints.js';
 
 export interface PlannedInitAssignment {
   readonly unassignedNames: readonly string[];
@@ -108,6 +110,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
     const end = document.offsetAt(range.end);
     const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
     const quickFix = !context?.only || context.only.contains(vscode.CodeActionKind.QuickFix);
+    const docstringFixes = quickFix && docstringHintsEnabled(document);
     const rewrite = !context?.only || context.only.contains(vscode.CodeActionKind.RefactorRewrite);
     const editor = vscode.window.activeTextEditor;
     const tabSize = editor?.document === document ? editor.options.tabSize : undefined;
@@ -119,6 +122,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
       const root = tree.rootNode;
       return {
         init: quickFix ? planFromTree(root, sourceText, range.start.line, range.start.character) : null,
+        docstrings: docstringFixes ? planDocstringFixes(root, sourceText, start, end, eol, indentUnit) : [],
         string: rewrite ? findStringNodeAtOffset(root, start) : null,
         surround: rewrite && end > start ? planSurroundWith(root, sourceText, start, end, indentUnit, eol) : [],
         unwrap: rewrite && end === start ? planUnwrapBlock(root, sourceText, start, eol) : null,
@@ -131,6 +135,13 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
     }
 
     const actions: vscode.CodeAction[] = [];
+    for (const { title, start: from, end: to, text } of plans.docstrings) {
+      const action = new vscode.CodeAction(title, vscode.CodeActionKind.QuickFix);
+      action.edit = new vscode.WorkspaceEdit();
+      action.edit.replace(document.uri, new vscode.Range(document.positionAt(from), document.positionAt(to)), text);
+      actions.push(action);
+    }
+
     for (const plan of plans.surround) {
       const action = new vscode.CodeAction(plan.title, vscode.CodeActionKind.RefactorRewrite);
       action.edit = new vscode.WorkspaceEdit();
