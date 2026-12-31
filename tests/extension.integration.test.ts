@@ -217,6 +217,13 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     expect(selected()).toBe('second');
     await commands.executeCommand('pycharmLite.selectPreviousSyntaxSibling');
     expect(selected()).toBe('first');
+
+    const moving = focus('a = 1\nb = |2');
+    await commands.executeCommand('pycharmLite.moveStatementUp');
+    expect(moving.edits.map(({ newText }) => newText)).toEqual(['b = 2\na = 1']);
+    expect(moving.selection.start.line).toBe(0);
+    await commands.executeCommand('pycharmLite.moveStatementDown');
+    expect(moving.edits).toHaveLength(2);
   });
 
   it('runs the built-in complexity check on demand only and highlights the function name', async () => {

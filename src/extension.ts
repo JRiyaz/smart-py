@@ -13,6 +13,7 @@ import { registerSettingsGroups } from './features/settings-groups.js';
 import { PostfixCompletionProvider } from './features/postfix-provider.js';
 import { SmartSignatureCompletionProvider } from './features/signature-provider.js';
 import { registerSyntaxSelectionCommands } from './features/syntax-selection-command.js';
+import { registerMoveStatementCommands } from './features/move-statement-command.js';
 
 const PYTHON_SELECTOR: vscode.DocumentSelector = [
   { language: 'python', scheme: 'file' },
@@ -64,6 +65,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     cacheEvictionDisposable,
     ...commandDisposables,
     ...registerSyntaxSelectionCommands(sharedAstEngine),
+    ...registerMoveStatementCommands(sharedAstEngine),
     registerDocstringHints(sharedAstEngine, PYTHON_SELECTOR),
     ...registerQualityChecks(sharedAstEngine),
     ...registerRunFile(),

@@ -59,6 +59,14 @@
                 "title": "PyCharm Lite: Select Previous Syntax Sibling"
             },
             {
+                "command": "pycharmLite.moveStatementUp",
+                "title": "PyCharm Lite: Move Statement Up"
+            },
+            {
+                "command": "pycharmLite.moveStatementDown",
+                "title": "PyCharm Lite: Move Statement Down"
+            },
+            {
                 "command": "pycharmLite.quality.runAll",
                 "title": "PyCharm Lite: Run All Quality Checks"
             },
