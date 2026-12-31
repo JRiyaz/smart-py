@@ -123,6 +123,21 @@ it('skips disabled or cancelled requests without reading the full document', asy
   }
 });
 
+it('omits method-kind conversions when their setting is off', async () => {
+  const doc = createMockDocument('class A:\n    def f(self):\n        pass');
+  const provider = new PyCharmLiteCodeActionProvider(engine);
+  const range = new vscode.Range(1, 6, 1, 6);
+  const titlesOf = async () => (await provider.provideCodeActions(doc as unknown as vscode.TextDocument, range))
+    ?.map((action) => action.title) ?? [];
+  try {
+    expect(await titlesOf()).toContain('Convert to static method');
+    mockConfigValues.set('enableMethodKindConversion', false);
+    expect(await titlesOf()).not.toContain('Convert to static method');
+  } finally {
+    mockConfigValues.clear();
+  }
+});
+
 it('returns applicable notebook edits from the shared code-action provider', async () => {
   const source = 'print("Hello, %s" % (name,))';
   const doc = createMockDocument(source, 'vscode-notebook-cell:///example.ipynb#1');

@@ -1093,6 +1093,12 @@
                     "default": true,
                     "description": "Enable Python code actions, including block rewrites, f-string conversion, and method generation."
                 },
+                "pycharmLite.enableMethodKindConversion": {
+                    "type": "boolean",
+                    "default": true,
+                    "scope": "resource",
+                    "description": "Offer code actions that convert a method between instance, static, and class methods when its receiver is unused."
+                },
                 "pycharmLite.enableDocstringColors": {
                     "type": "boolean",
                     "default": true,

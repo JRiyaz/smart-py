@@ -1,5 +1,5 @@
 import type { Node } from 'web-tree-sitter';
-import { hasMultilineString, lineEnd, type OffsetEdit } from './refactor-utils.js';
+import { hasMultilineString, lineEnd, lineStart, nodeStartingLine, type OffsetEdit } from './refactor-utils.js';
 
 export interface ConstructEdit extends OffsetEdit {
   readonly title: string;
@@ -24,20 +24,8 @@ function named(node: Node): Node[] {
   return node.namedChildren.filter((child): child is Node => child !== null);
 }
 
-function lineStart(source: string, offset: number): number {
-  return source.lastIndexOf('\n', offset - 1) + 1;
-}
-
-// The statement of the given type whose first token starts the cursor's line.
 function statementOnLine(context: Context, type: string): Node | null {
-  const { root, source, offset } = context;
-  let first = lineStart(source, offset);
-  const end = lineEnd(source, offset);
-  while (first < end && /[ \t]/.test(source[first]!)) first++;
-  for (let node = root.descendantForIndex(first); node; node = node.parent) {
-    if (node.type === type && node.startIndex === first) return node;
-  }
-  return null;
+  return nodeStartingLine(context.root, context.source, context.offset, type);
 }
 
 function indentOf(source: string, node: Node): string {

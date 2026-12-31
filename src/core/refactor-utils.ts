@@ -23,3 +23,18 @@ export function hasMultilineString(node: Node): boolean {
   if (node.type === 'string') return true;
   return node.namedChildren.some((child) => child && hasMultilineString(child));
 }
+
+export function lineStart(source: string, offset: number): number {
+  return source.lastIndexOf('\n', offset - 1) + 1;
+}
+
+// The node of the given type whose first token is the first token on the cursor's line.
+export function nodeStartingLine(root: Node, source: string, offset: number, type: string): Node | null {
+  let first = lineStart(source, offset);
+  const end = lineEnd(source, offset);
+  while (first < end && /[ \t]/.test(source[first]!)) first++;
+  for (let node = root.descendantForIndex(first); node; node = node.parent) {
+    if (node.type === type && node.startIndex === first) return node;
+  }
+  return null;
+}

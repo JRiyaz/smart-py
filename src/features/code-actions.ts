@@ -6,6 +6,7 @@ import {
 } from '../core/ast-utils.js';
 import { planConvertFString } from '../core/convert-fstring.js';
 import { planConvertConstructs } from '../core/convert-constructs.js';
+import { planConvertMethodKind } from '../core/convert-method-kind.js';
 import { planCreateMethodFromUsage } from '../core/create-method-from-usage.js';
 import { planDocstringFixes } from '../core/docstring-parameters.js';
 import { planExtractMethod } from '../core/extract-method.js';
@@ -136,6 +137,8 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
         unwrap: rewrite && end === start ? planUnwrapBlock(root, sourceText, start, eol) : null,
         invert: rewrite && end === start ? planInvertIf(root, sourceText, start) : null,
         constructs: rewrite && end === start ? planConvertConstructs(root, sourceText, start, eol, indentUnit) : [],
+        methodKinds: rewrite && end === start && config.get<boolean>('enableMethodKindConversion', true)
+          ? planConvertMethodKind(root, sourceText, start, eol) : [],
         format: rewrite && (line.includes('.format') || line.includes('%')) ? planConvertFString(root, sourceText, start) : null,
         method: quickFix && /\bself\s*\./.test(line) ? planCreateMethodFromUsage(root, sourceText, start, indentUnit, eol) : null,
       };
@@ -161,6 +164,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
     const textPlans = [
       ...plans.docstrings.map((plan) => ({ plan, kind: vscode.CodeActionKind.QuickFix })),
       ...plans.constructs.map((plan) => ({ plan, kind: vscode.CodeActionKind.RefactorRewrite })),
+      ...plans.methodKinds.map((plan) => ({ plan, kind: vscode.CodeActionKind.RefactorRewrite })),
     ];
     for (const { plan: { title, start: from, end: to, text }, kind } of textPlans) {
       const action = new vscode.CodeAction(title, kind);
