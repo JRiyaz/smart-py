@@ -7,6 +7,7 @@ import {
 import { planConvertFString } from '../core/convert-fstring.js';
 import { planCreateMethodFromUsage } from '../core/create-method-from-usage.js';
 import { planDocstringFixes } from '../core/docstring-parameters.js';
+import { planExtractMethod } from '../core/extract-method.js';
 import { planIntroduceVariable } from '../core/introduce-variable.js';
 import { planInvertIf } from '../core/invert-if.js';
 import { sharedAstEngine, type PythonAstEngine } from '../core/parser.js';
@@ -128,6 +129,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
         init: quickFix ? planFromTree(root, sourceText, range.start.line, range.start.character) : null,
         docstrings: docstringFixes ? planDocstringFixes(root, sourceText, start, end, eol, indentUnit) : [],
         introduce: extract ? planIntroduceVariable(root, sourceText, start, end, eol) : null,
+        extractMethod: extract ? planExtractMethod(root, sourceText, start, end, indentUnit, eol) : null,
         string: rewrite ? findStringNodeAtOffset(root, start) : null,
         surround: rewrite && end > start ? planSurroundWith(root, sourceText, start, end, indentUnit, eol) : [],
         unwrap: rewrite && end === start ? planUnwrapBlock(root, sourceText, start, eol) : null,
@@ -141,12 +143,12 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
     }
 
     const actions: vscode.CodeAction[] = [];
-    if (plans.introduce) {
-      const { start: from, end: to, text } = plans.introduce;
-      const action = new vscode.CodeAction('Introduce variable', vscode.CodeActionKind.RefactorExtract);
+    for (const plan of [plans.introduce && { ...plans.introduce, title: 'Introduce variable' }, plans.extractMethod]) {
+      if (!plan) continue;
+      const action = new vscode.CodeAction(plan.title, vscode.CodeActionKind.RefactorExtract);
       const snippet = vscode.SnippetTextEdit.replace(
-        new vscode.Range(document.positionAt(from), document.positionAt(to)),
-        new vscode.SnippetString(text),
+        new vscode.Range(document.positionAt(plan.start), document.positionAt(plan.end)),
+        new vscode.SnippetString(plan.text),
       );
       snippet.keepWhitespace = true;
       action.edit = new vscode.WorkspaceEdit();

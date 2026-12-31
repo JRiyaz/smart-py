@@ -197,6 +197,11 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
       .toEqual(['    ${1:config} = load_config()\n    return $1$0']);
   });
 
+  it('offers Extract Method for selected statements through the registered notebook provider', async () => {
+    expect(await actionEdits('def run(a):\n    |total = a + 1\n    print(total)', 'Extract function', true))
+      .toEqual([expect.stringContaining('def $1(a):')]);
+  });
+
   it('runs the editing commands and both sibling selection commands in a notebook cell', async () => {
     const header = focus('if ready|');
     await commands.executeCommand('pycharmLite.completeStatement');
