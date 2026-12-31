@@ -46,6 +46,8 @@ Type `.` after a Python expression, then choose a PyCharm Lite suggestion. The e
 
 ## Block, class, and selection tools
 
+**Delete empty pairs:** In a Python editor or Python notebook cell, place the cursor between `(` and `)`, `[` and `]`, or `{` and `}`, then press **Backspace** to remove both characters. For example, `items[|]` becomes `items|` (`|` marks the cursor). This works for typed, pasted, and auto-inserted pairs, and also applies to empty quote pairs. It doesn't apply to forward **Delete**, pairs with content, or pairs whose auto-closing is disabled. To keep VS Code's default of deleting only auto-inserted pairs, set `"editor.autoClosingDelete": "auto"` in your `[python]` settings.
+
 | Feature | How it works |
 | --- | --- |
 | Complete Current Statement | Press `Ctrl+Shift+Enter` (`Cmd+Shift+Enter` on macOS) to complete missing delimiters, add a colon to a compound header when needed, and start an indented next line. For example, `if check(x` becomes `if check(x):` followed by an indented line. |
