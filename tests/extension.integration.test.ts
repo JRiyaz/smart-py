@@ -184,6 +184,7 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     ['|work()\nfinish()', 'Surround with try/except', 'except ${1:Exception}:'],
     ['|work()\nfinish()', 'Surround with context manager', 'as ${2:resource}:'],
     ['if ready:\n    |work()', 'Unwrap if block', 'work()'],
+    ['i|f ready:\n    work()\nelse:\n    rest()', 'Invert if', 'not ready:\n    rest()\nelse:\n    work()'],
     ['msg = "|Hello {}".format(name)', 'Convert to f-string', 'f"Hello {name}"'],
     ['msg = "|Hello %s" % (name,)', 'Convert to f-string', 'f"Hello {name!s}"'],
     ['class Repo:\n    def run(self):\n        self.|load(path, retries=3)', "Create method 'load'", 'def load(self, path, *, retries):'],

@@ -8,6 +8,7 @@ import { planConvertFString } from '../core/convert-fstring.js';
 import { planCreateMethodFromUsage } from '../core/create-method-from-usage.js';
 import { planDocstringFixes } from '../core/docstring-parameters.js';
 import { planIntroduceVariable } from '../core/introduce-variable.js';
+import { planInvertIf } from '../core/invert-if.js';
 import { sharedAstEngine, type PythonAstEngine } from '../core/parser.js';
 import { planSurroundWith } from '../core/surround-with.js';
 import { cyclePythonQuotes } from '../core/text-utils.js';
@@ -130,6 +131,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
         string: rewrite ? findStringNodeAtOffset(root, start) : null,
         surround: rewrite && end > start ? planSurroundWith(root, sourceText, start, end, indentUnit, eol) : [],
         unwrap: rewrite && end === start ? planUnwrapBlock(root, sourceText, start, eol) : null,
+        invert: rewrite && end === start ? planInvertIf(root, sourceText, start) : null,
         format: rewrite && (line.includes('.format') || line.includes('%')) ? planConvertFString(root, sourceText, start) : null,
         method: quickFix && /\bself\s*\./.test(line) ? planCreateMethodFromUsage(root, sourceText, start, indentUnit, eol) : null,
       };
@@ -173,6 +175,7 @@ export class PyCharmLiteCodeActionProvider implements vscode.CodeActionProvider 
 
     for (const [title, plan, kind] of [
       ['Unwrap if block', plans.unwrap, vscode.CodeActionKind.RefactorRewrite],
+      ['Invert if', plans.invert, vscode.CodeActionKind.RefactorRewrite],
       ['Convert to f-string', plans.format, vscode.CodeActionKind.RefactorRewrite],
       [`Create method '${plans.method?.name}'`, plans.method, vscode.CodeActionKind.QuickFix],
     ] as const) {
