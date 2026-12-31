@@ -8,7 +8,7 @@ import { sharedAstEngine } from '../src/core/parser.js';
 import {
   appliedWorkspaceEdits, codeActionProviders, commands, completionProviders, createMockDocument,
   createMockEditor, createMockExtensionContext, defaultTypeCalls, diagnosticCollections, languages, mockConfigValues,
-  mockDecorations, mockInstalledExtensions, shownMessages, showMockEditors, startedDebugSessions, workspace,
+  mockDecorations, mockInstalledExtensions, mockWorkspaceFiles, shownMessages, showMockEditors, startedDebugSessions, workspace,
 } from './__mocks__/vscode.js';
 import type { WorkspaceEdit } from './__mocks__/vscode.js';
 
@@ -225,6 +225,26 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     expect(moving.selection.start.line).toBe(0);
     await commands.executeCommand('pycharmLite.moveStatementDown');
     expect(moving.edits).toHaveLength(2);
+  });
+
+  it('generates a pytest skeleton for the function under the cursor through the registered command', async () => {
+    const { doc, position } = documentAt('def lo|ad():\n    pass', 'file');
+    showMockEditors(createMockEditor(doc, position));
+    const originalFolder = workspace.getWorkspaceFolder;
+    workspace.getWorkspaceFolder = () => ({ uri: { fsPath: path.sep } });
+    const apply = vi.spyOn(workspace, 'applyEdit').mockImplementation(async (edit) => {
+      mockWorkspaceFiles.set(path.join(path.sep, 'tests', 'test_test.py'), createMockDocument(edit.edits[0]!.text));
+      return true;
+    });
+    try {
+      await commands.executeCommand('pycharmLite.generatePytestSkeleton');
+      expect((apply.mock.calls[0]?.[0] as unknown as WorkspaceEdit).edits.map(({ text }) => text))
+        .toEqual(['from test import load\n\n\ndef test_load():\n    raise NotImplementedError\n']);
+    } finally {
+      workspace.getWorkspaceFolder = originalFolder;
+      apply.mockRestore();
+      mockWorkspaceFiles.clear();
+    }
   });
 
   it('runs the built-in complexity check on demand only and highlights the function name', async () => {

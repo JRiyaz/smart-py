@@ -86,6 +86,12 @@ export class WorkspaceEdit {
     this.edits.push({ uri, range, text: newText });
   }
 
+  public readonly createdFiles: unknown[] = [];
+
+  createFile(uri: unknown): void {
+    this.createdFiles.push(uri);
+  }
+
   set(uri: unknown, edits: readonly SnippetTextEdit[]): void {
     for (const edit of edits) this.replace(uri, edit.range, edit.snippet.value);
   }
@@ -168,6 +174,8 @@ const openListeners = new Set<(document: ReturnType<typeof createMockDocument>) 
 const closeListeners = new Set<(document: ReturnType<typeof createMockDocument>) => void>();
 const configurationListeners = new Set<(event: { affectsConfiguration(key: string): boolean }) => void>();
 export const appliedWorkspaceEdits: WorkspaceEdit[] = [];
+export const mockWorkspaceFiles = new Map<string, ReturnType<typeof createMockDocument>>();
+export const shownDocuments: unknown[] = [];
 export const mockConfigValues = new Map<string, unknown>();
 export const defaultTypeCalls: Array<{ text: string }> = [];
 
@@ -175,6 +183,11 @@ export const workspace = {
   textDocuments: [] as ReturnType<typeof createMockDocument>[],
   workspaceFolders: undefined as undefined | Array<{ uri: { fsPath: string } }>,
   getWorkspaceFolder: (): { uri: { fsPath: string } } | undefined => undefined,
+  openTextDocument: async (uri: { fsPath: string }) => {
+    const found = mockWorkspaceFiles.get(uri.fsPath);
+    if (!found) throw new Error('File not found');
+    return found;
+  },
   getConfiguration: (section = 'pycharmLite') => ({
     get: <T>(key: string, defaultValue: T): T =>
       (mockConfigValues.has(key) ? mockConfigValues.get(key) : defaultValue) as T,
@@ -266,6 +279,7 @@ export const mockDecorations = new Set<{ readonly options: object; dispose(): vo
 export const window = {
   activeTextEditor: undefined as unknown,
   visibleTextEditors: [] as MockEditor[],
+  showTextDocument: async (document: unknown) => void shownDocuments.push(document),
   showInformationMessage: async (text: string, ...items: string[]) => {
     shownMessages.push({ level: 'info', text });
     return items.length ? mockMessageChoices.shift() : undefined;
@@ -343,9 +357,10 @@ export const extensions = {
 export const Uri = {
   file: (fsPath: string) => ({ fsPath, toString: () => `file://${fsPath}` }),
   parse: (value: string) => ({ fsPath: value, toString: () => value }),
-  joinPath: (base: { fsPath: string }, ...segments: string[]) => ({
-    fsPath: path.join(base.fsPath, ...segments),
-  }),
+  joinPath: (base: { fsPath: string }, ...segments: string[]) => {
+    const fsPath = path.join(base.fsPath, ...segments);
+    return { fsPath, scheme: 'file', toString: () => `file://${fsPath}` };
+  },
 };
 
 export const DiagnosticSeverity = { Error: 0, Warning: 1, Information: 2, Hint: 3 } as const;

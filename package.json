@@ -67,6 +67,10 @@
                 "title": "PyCharm Lite: Move Statement Down"
             },
             {
+                "command": "pycharmLite.generatePytestSkeleton",
+                "title": "PyCharm Lite: Generate pytest Skeleton"
+            },
+            {
                 "command": "pycharmLite.quality.runAll",
                 "title": "PyCharm Lite: Run All Quality Checks"
             },

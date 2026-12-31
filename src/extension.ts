@@ -14,6 +14,7 @@ import { PostfixCompletionProvider } from './features/postfix-provider.js';
 import { SmartSignatureCompletionProvider } from './features/signature-provider.js';
 import { registerSyntaxSelectionCommands } from './features/syntax-selection-command.js';
 import { registerMoveStatementCommands } from './features/move-statement-command.js';
+import { registerPytestSkeletonCommand } from './features/pytest-skeleton-command.js';
 
 const PYTHON_SELECTOR: vscode.DocumentSelector = [
   { language: 'python', scheme: 'file' },
@@ -66,6 +67,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     ...commandDisposables,
     ...registerSyntaxSelectionCommands(sharedAstEngine),
     ...registerMoveStatementCommands(sharedAstEngine),
+    registerPytestSkeletonCommand(sharedAstEngine),
     registerDocstringHints(sharedAstEngine, PYTHON_SELECTOR),
     ...registerQualityChecks(sharedAstEngine),
     ...registerRunFile(),
