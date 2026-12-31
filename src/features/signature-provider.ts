@@ -186,11 +186,12 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
 
     const sourceText = document.getText();
     const version = document.version;
+    const offset = document.offsetAt(position);
     const result = await this.#engine.readDocument(
       document.uri.toString(),
       version,
       sourceText,
-      (tree) => this.#provideFromTree(tree.rootNode, sourceText, lineText, position),
+      (tree) => this.#provideFromTree(tree.rootNode, sourceText, lineText, position, offset),
     );
     return document.version === version ? result ?? undefined : undefined;
   }
@@ -200,13 +201,14 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
     sourceText: string,
     lineText: string,
     position: vscode.Position,
+    offset: number,
   ): vscode.CompletionList | undefined {
     const linePrefix = lineText.slice(0, position.character);
     // 1. Dict key completion: data["..."] or data.get("...")
     const dictMatch = DICT_BRACKET_KEY_RE.exec(linePrefix) ?? DICT_GET_KEY_RE.exec(linePrefix);
     if (dictMatch?.[1]) {
       const [, dictName, , typedKey = ''] = dictMatch;
-      const keys = collectLocalDictKeys(rootNode, dictName);
+      const keys = collectLocalDictKeys(rootNode, dictName, offset - linePrefix.length + dictMatch.index);
       if (keys.length === 0) {
         return undefined;
       }
@@ -272,6 +274,7 @@ export class SmartSignatureCompletionProvider implements vscode.CompletionItemPr
           rootNode,
           scope.enclosingClass.baseClasses,
           scope.enclosingClass.existingMethods,
+          scope.enclosingClass.startIndex,
         );
 
         for (const [idx, method] of inherited.entries()) {

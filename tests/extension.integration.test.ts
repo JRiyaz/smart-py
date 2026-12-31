@@ -157,6 +157,26 @@ describe('activated extension with the real WASM parser and a simulated VS Code 
     }
   });
 
+  it('uses the first implementation in Python method resolution order when generating an override', async () => {
+    const source = [
+      'class A:', '    def run(self, value): pass',
+      'class B(A): pass',
+      'class C:', '    def run(self, left, right): pass',
+      'class D(B, C):', '    def ru|',
+    ].join('\n');
+    const override = (await completions(source, ' ')).find((item) => item.detail?.startsWith('Override '));
+    expect(override?.detail).toContain('A.run(self, value)');
+    expect(snippet(override!)).toContain('super().run(value)');
+  });
+
+  it('does not suggest dictionary keys from an unrelated function in the same cell', async () => {
+    const source = [
+      'def first():', '    settings = {"first": 1}',
+      'def second():', '    settings = {"second": 1}', '    return settings["|',
+    ].join('\n');
+    expect((await completions(source, '"')).map(({ insertText }) => insertText)).toEqual(['second']);
+  });
+
   it.each([
     ['class Repo:\n    def __init__|(self, host):\n        pass', "Assign field 'self.host = host'", 'self.host = host'],
     ['value = "|hello"', 'Cycle string quotes to """..."""', '"""hello"""'],

@@ -200,7 +200,10 @@ export function registerQualityChecks(engine: PythonAstEngine): vscode.Disposabl
     if (change) {
       const edit = new vscode.WorkspaceEdit();
       edit.replace(document.uri, new vscode.Range(document.positionAt(change.start), document.positionAt(change.end)), change.text);
-      await vscode.workspace.applyEdit(edit);
+      if (!(await vscode.workspace.applyEdit(edit))) {
+        void vscode.window.showErrorMessage('PyCharm Lite: could not apply the Ruff formatting edit.');
+        return;
+      }
     }
     vscode.window.setStatusBarMessage(change ? 'PyCharm Lite: formatted.' : 'PyCharm Lite: already formatted.', 5000);
   };

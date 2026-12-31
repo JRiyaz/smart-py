@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import type { Node } from 'web-tree-sitter';
 import { collectKnownIdentifiers, findStringNodeAtOffset } from '../core/ast-utils.js';
 import { sharedAstEngine, type PythonAstEngine } from '../core/parser.js';
 
@@ -13,54 +14,36 @@ export async function planAutoFStringUpgrade(
   engine: PythonAstEngine,
   sourceText: string,
   offset: number,
+  document?: { readonly uri: string; readonly version: number },
 ): Promise<FStringUpgradeEdit | null> {
+  if (document) {
+    return engine.readDocument(document.uri, document.version, sourceText, (tree) =>
+      readAutoFStringUpgrade(tree.rootNode, offset),
+    );
+  }
   const tree = await engine.parseTransient(sourceText);
   if (!tree) {
     return null;
   }
 
   try {
-    const strInfo = findStringNodeAtOffset(tree.rootNode, offset);
-    if (!strInfo) {
-      return null;
-    }
-
-    const lowerPrefix = strInfo.prefix.toLowerCase();
-    // Skip if already an f-string or byte/unicode string (Python forbids bf"..." and uf"...")
-    if (lowerPrefix.includes('f') || lowerPrefix.includes('b') || lowerPrefix.includes('u')) {
-      return null;
-    }
-
-    // Must contain `{identifier}` (excluding escaped `{{` and `}}`)
-    const candidateIdents: string[] = [];
-    for (const match of strInfo.contentText.matchAll(INTERPOLATION_CANDIDATE_RE)) {
-      if (match[1]) {
-        candidateIdents.push(match[1]);
-      }
-    }
-
-    if (candidateIdents.length === 0) {
-      return null;
-    }
-
-    // Verify at least one interpolated symbol exists in the file outside this string literal
-    const knownIdentifiers = collectKnownIdentifiers(tree.rootNode, {
-      startIndex: strInfo.startIndex,
-      endIndex: strInfo.endIndex,
-    });
-
-    const hasKnownSymbol = candidateIdents.some((id) => knownIdentifiers.has(id));
-    if (!hasKnownSymbol) {
-      return null;
-    }
-
-    return {
-      row: strInfo.startPosition.row,
-      column: strInfo.startPosition.column,
-    };
+    return readAutoFStringUpgrade(tree.rootNode, offset);
   } finally {
     tree.delete();
   }
+}
+
+function readAutoFStringUpgrade(root: Node, offset: number): FStringUpgradeEdit | null {
+  const strInfo = findStringNodeAtOffset(root, offset);
+  if (!strInfo || /[fbu]/i.test(strInfo.prefix)) return null;
+
+  const candidateIdents = [...strInfo.contentText.matchAll(INTERPOLATION_CANDIDATE_RE)].map((match) => match[1]);
+  if (!candidateIdents.length) return null;
+
+  const knownIdentifiers = collectKnownIdentifiers(root, strInfo);
+  if (!candidateIdents.some((id) => id !== undefined && knownIdentifiers.has(id))) return null;
+
+  return { row: strInfo.startPosition.row, column: strInfo.startPosition.column };
 }
 
 export function registerAutoFStringListener(
@@ -104,7 +87,10 @@ export function registerAutoFStringListener(
       event.document.offsetAt(change.range.start) + change.text.length - 1,
     );
     const requestedVersion = event.document.version;
-    const upgrade = await planAutoFStringUpgrade(engine, event.document.getText(), probeOffset);
+    const upgrade = await planAutoFStringUpgrade(engine, event.document.getText(), probeOffset, {
+      uri: event.document.uri.toString(),
+      version: requestedVersion,
+    });
     // Document changed while parsing: the planned position is stale
     if (!upgrade || event.document.version !== requestedVersion) {
       return;

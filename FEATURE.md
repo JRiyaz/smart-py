@@ -28,12 +28,12 @@ Type `.` after a Python expression, then choose a PyCharm Lite suggestion. The e
 | --- | --- |
 | Function and method signatures | Type `def ` and choose the signature snippet. Inside a class it inserts `self`, uses `cls` under `@classmethod`, and omits the receiver under `@staticmethod`. Outside a class it offers a standalone function signature. |
 | Class templates | Type `class ` to get a class with an `__init__` or a subclass that calls `super().__init__()`. |
-| Same-document overrides | Type `def ` in a subclass and select a method from a base class defined in the same file or cell. The snippet copies the signature and creates a `super().method(...)` body with forwarded parameters. Async overrides use `async def` and `await`. |
+| Same-document overrides | Type `def ` in a top-level subclass and select a method from a base class defined in the same file or cell. The snippet follows Python's method resolution order, copies the signature, and creates a `super().method(...)` body with forwarded parameters. Async overrides use `async def` and `await`. Overrides are skipped if the hierarchy cannot be resolved from plain local class definitions. |
 | Dunder signatures | Type `def __` in a class and choose a template: `__init__`, `__post_init__`, `__repr__`, `__str__`, `__len__`, `__iter__`, `__getitem__`, `__setitem__`, `__contains__`, `__eq__`, `__hash__`, `__call__`, `__enter__`, or `__exit__`. Type `async def __` for `__aenter__` and `__aexit__`. |
 | Contextual `main` and `super` | Complete `main` at module level to insert `if __name__ == "__main__":`. Complete `super` inside a method to call the corresponding base method with the current arguments. |
 | Constructor naming | Start typing a variable name such as `user_s` when `UserService` is defined in the current document. The completion inserts `user_service = UserService(...)` with an editable argument placeholder. |
 | Loop variable naming | Invoke completion in the target position of `for <cursor> in users:` to suggest `user`. The `.for` and `.enum` postfix templates infer names the same way. |
-| Dictionary keys | Type an opening quote in `settings["`, `settings.get("`, `settings.pop("`, or `settings.setdefault("` to suggest known literal keys from local dictionary definitions and assignments. |
+| Dictionary keys | Type an opening quote in `settings["`, `settings.get("`, `settings.pop("`, or `settings.setdefault("` to suggest known literal keys from earlier assignments in the current or an enclosing scope. Same-named dictionaries in unrelated functions aren't included. |
 
 ## String editing and conversion
 

@@ -202,6 +202,19 @@ describe('on-demand checks', () => {
 });
 
 describe('Ruff formatting', () => {
+  it('reports a rejected formatting edit instead of claiming success', async () => {
+    open('x=1\n');
+    runFormatter.mockResolvedValueOnce({ ok: true, text: 'x = 1\n' });
+    const apply = vi.spyOn(workspace, 'applyEdit').mockResolvedValueOnce(false);
+    try {
+      await commands.executeCommand('pycharmLite.quality.formatFile');
+      expect(apply).toHaveBeenCalledOnce();
+      expect(shownMessages).toEqual([{ level: 'error', text: expect.stringContaining('could not apply') }]);
+    } finally {
+      apply.mockRestore();
+    }
+  });
+
   it('applies only the changed span, or reports an already formatted file', async () => {
     const { document } = open('x=1\ny = 2\n');
     runFormatter.mockResolvedValueOnce({ ok: true, text: 'x = 1\ny = 2\n' }).mockResolvedValueOnce({ ok: true, text: 'x=1\ny = 2\n' });

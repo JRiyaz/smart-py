@@ -28,7 +28,8 @@ export interface FunctionParamInfo {
 
 export interface EnclosingClassInfo {
   readonly name: string;
-  readonly baseClasses: readonly string[];
+  readonly startIndex: number;
+  readonly baseClasses: readonly string[] | null;
   readonly existingMethods: ReadonlySet<string>;
 }
 
@@ -330,6 +331,16 @@ function collectAssignedSelfAttributes(funcBodyNode: Node | null, receiverName: 
   return attrs;
 }
 
+function getLocalBaseNames(klass: Node): readonly string[] | null {
+  const bases: string[] = [];
+  for (const arg of klass.childForFieldName('superclasses')?.namedChildren ?? []) {
+    if (!arg || arg.type === 'comment') continue;
+    if (arg.type !== 'identifier') return null;
+    bases.push(arg.text);
+  }
+  return new Set(bases).size === bases.length ? bases : null;
+}
+
 export function resolveMethodScopeContext(
   rootNode: Node,
   sourceText: string,
@@ -400,16 +411,6 @@ export function resolveMethodScopeContext(
   let enclosingClass: EnclosingClassInfo | null = null;
   if (classNode) {
     const className = classNode.childForFieldName('name')?.text ?? '';
-    const superclassesNode = classNode.childForFieldName('superclasses');
-    const baseClasses: string[] = [];
-    if (superclassesNode) {
-      for (const arg of superclassesNode.namedChildren) {
-        if (arg && arg.type !== 'keyword_argument') {
-          const tail = arg.text.split('.').at(-1)?.trim();
-          if (tail) baseClasses.push(tail);
-        }
-      }
-    }
 
     const existingMethods = new Set<string>();
     const classBody = classNode.childForFieldName('body');
@@ -430,7 +431,8 @@ export function resolveMethodScopeContext(
 
     enclosingClass = {
       name: className,
-      baseClasses,
+      startIndex: classNode.startIndex,
+      baseClasses: classNode.parent?.type === 'module' ? getLocalBaseNames(classNode) : null,
       existingMethods,
     };
   }
@@ -490,47 +492,68 @@ export function resolveMethodScopeContext(
   };
 }
 
+function mergeMethodResolutionOrder(sequences: readonly (readonly Node[])[]): Node[] | null {
+  const remaining = sequences.map((sequence) => [...sequence]);
+  const order: Node[] = [];
+  while (remaining.some((sequence) => sequence.length > 0)) {
+    // C3 can take a head only when no other sequence requires a class to precede it.
+    const next = remaining.map(([head]) => head).find((head) =>
+      head && remaining.every((sequence) => !sequence.slice(1).some((node) => node.id === head.id)),
+    );
+    if (!next) return null;
+    order.push(next);
+    for (const sequence of remaining) {
+      if (sequence[0]?.id === next.id) sequence.shift();
+    }
+  }
+  return order;
+}
+
 export function collectInheritedMethods(
   rootNode: Node,
-  baseClasses: readonly string[],
+  baseClasses: readonly string[] | null,
   alreadyDefined: ReadonlySet<string>,
+  before = rootNode.endIndex,
 ): InheritedMethodSignature[] {
-  if (baseClasses.length === 0) {
+  if (!baseClasses?.length) {
     return [];
   }
 
-  const classMap = new Map<string, Node>();
-  for (const node of rootNode.descendantsOfType('class_definition')) {
-    const name = node?.childForFieldName('name')?.text;
-    if (node && name) {
-      classMap.set(name, node);
-    }
+  const classMap = new Map<string, Node | null>();
+  for (const statement of rootNode.namedChildren) {
+    if (!statement || statement.startIndex >= before) continue;
+    const klass = statement.type === 'decorated_definition' ? statement.childForFieldName('definition') : statement;
+    if (klass?.type !== 'class_definition') continue;
+    const name = klass.childForFieldName('name')?.text;
+    if (name) classMap.set(name, classMap.has(name) || statement !== klass ? null : klass);
   }
-
-  const visitedClasses = new Set<string>();
+  const memo = new Map<number, readonly Node[]>();
+  function resolve(names: readonly string[], cutoff: number): Node[] | null {
+    const bases: Node[] = [];
+    const parents: (readonly Node[])[] = [];
+    for (const name of names) {
+      const base = classMap.get(name);
+      if (!base || base.startIndex >= cutoff) return null;
+      let order = memo.get(base.id);
+      if (!order) {
+        const ancestors = getLocalBaseNames(base);
+        const inherited = ancestors && resolve(ancestors, base.startIndex);
+        if (!inherited) return null;
+        order = [base, ...inherited];
+        memo.set(base.id, order);
+      }
+      bases.push(base);
+      parents.push(order);
+    }
+    return mergeMethodResolutionOrder([...parents, bases]);
+  }
+  const order = resolve(baseClasses, before);
+  if (!order) return [];
   const seenMethods = new Set<string>(alreadyDefined);
-  const queue = [...baseClasses];
   const results: InheritedMethodSignature[] = [];
 
-  while (queue.length > 0) {
-    const baseName = queue.shift()!;
-    if (visitedClasses.has(baseName)) continue;
-    visitedClasses.add(baseName);
-
-    const baseNode = classMap.get(baseName);
-    if (!baseNode) continue;
-
-    // Enqueue transitive parents
-    const parentSupers = baseNode.childForFieldName('superclasses');
-    if (parentSupers) {
-      for (const sup of parentSupers.namedChildren) {
-        const supName = sup?.text.split('.').at(-1)?.trim();
-        if (supName && !visitedClasses.has(supName)) {
-          queue.push(supName);
-        }
-      }
-    }
-
+  for (const baseNode of order) {
+    const baseName = baseNode.childForFieldName('name')!.text;
     const body = baseNode.childForFieldName('body');
     if (!body) continue;
 
@@ -582,13 +605,43 @@ function unquoteStringNode(strNode: Node): string | null {
   return null;
 }
 
-export function collectLocalDictKeys(rootNode: Node, dictName: string): string[] {
-  const keys = new Set<string>();
+const DICT_SCOPES = new Set([
+  'module', 'function_definition', 'class_definition', 'lambda',
+  'list_comprehension', 'set_comprehension', 'dictionary_comprehension', 'generator_expression',
+]);
 
-  // 1. Inspect `dictName = {"a": 1, "b": 2}` and `dictName = dict(a=1, b=2)`
-  for (const assign of rootNode.descendantsOfType('assignment')) {
-    const left = assign?.childForFieldName('left');
-    const right = assign?.childForFieldName('right');
+function dictScope(node: Node | null): Node | null {
+  while (node && !DICT_SCOPES.has(node.type)) node = node.parent;
+  return node;
+}
+
+export function collectLocalDictKeys(rootNode: Node, dictName: string, offset: number): string[] {
+  const keys = new Set<string>();
+  let scope: Node | null = dictScope(rootNode.descendantForIndex(offset)) ?? rootNode;
+  while (scope && ['module', 'function_definition', 'class_definition'].includes(scope.type)) {
+    const result = readDictScope(scope, dictName, offset);
+    for (const key of result.keys) keys.add(key);
+    if (result.bound || scope.type === 'module') break;
+    scope = dictScope(scope.parent);
+    // Class namespaces are not visible as unqualified names in nested scopes.
+    while (scope?.type === 'class_definition') scope = dictScope(scope.parent);
+  }
+  return [...keys];
+}
+
+function readDictScope(scope: Node, dictName: string, offset: number): { keys: Set<string>; bound: boolean } {
+  const keys = new Set<string>();
+  let bound = parseFunctionParams(scope.childForFieldName('parameters')).some(({ name }) => name === dictName);
+  for (const assign of scope.descendantsOfType(['assignment', 'augmented_assignment', 'global_statement', 'nonlocal_statement'])) {
+    if (!assign || dictScope(assign)?.id !== scope.id) continue;
+    if (assign.type === 'global_statement' || assign.type === 'nonlocal_statement') {
+      if (assign.namedChildren.some((name) => name?.text === dictName)) return { keys: new Set(), bound: true };
+      continue;
+    }
+    const left = assign.childForFieldName('left');
+    const right = assign.childForFieldName('right');
+    if (left?.text === dictName) bound = true;
+    if (assign.startIndex >= offset || assign.type !== 'assignment') continue;
     if (left?.text === dictName && right) {
       if (right.type === 'dictionary') {
         for (const pair of right.namedChildren) {
@@ -611,7 +664,6 @@ export function collectLocalDictKeys(rootNode: Node, dictName: string): string[]
       }
     }
 
-    // 2. Inspect subscript mutations `dictName["new_key"] = ...`
     if (left?.type === 'subscript') {
       const val = left.childForFieldName('value');
       const sub = left.childForFieldName('subscript');
@@ -622,7 +674,7 @@ export function collectLocalDictKeys(rootNode: Node, dictName: string): string[]
     }
   }
 
-  return [...keys];
+  return { keys, bound };
 }
 
 export function collectKnownIdentifiers(rootNode: Node, excludeRange?: { startIndex: number; endIndex: number }): Set<string> {

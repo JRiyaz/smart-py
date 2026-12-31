@@ -2,6 +2,15 @@
 
 This log records fixed defects, not open issues or a feature changelog. Update it alongside each bug fix.
 
+## Completions, formatting, and typing latency
+
+| Bug | Solution | Verification |
+| --- | --- | --- |
+| In multiple inheritance, an override could take its signature from a different base than the one called by `super()`. | Use Python's C3 method resolution order for resolvable local class hierarchies. Skip unresolved or inconsistent hierarchies. | `tests/core/ast-utils.test.ts` and `tests/extension.integration.test.ts` cover diamonds, conflicting order, and the generated `super()` call. |
+| Same-named dictionaries in unrelated scopes leaked keys into each other's completions. | Resolve keys from recognized bindings and subscript assignments in visible scopes, not sibling scopes. | `tests/core/ast-utils.test.ts` and `tests/extension.integration.test.ts` cover nested scopes, parameters that shadow dictionaries, and notebook completion. |
+| Ruff formatting could say it formatted a buffer even when VS Code rejected the edit. | Check the result of applying the edit and show an error on rejection. | `tests/features/quality-checks.test.ts` checks that rejection does not report success. |
+| Opt-in auto f-string reparsed a qualifying document even when its AST was already cached. | Read it through the shared, versioned AST cache. | `tests/features/auto-fstring.test.ts` checks that an already parsed notebook cell upgrades without another parse. |
+
 ## Run Py / Debug Py
 
 | Bug | Solution | Verification |

@@ -8,9 +8,35 @@ const engine = new PythonAstEngine();
 afterAll(() => engine.dispose());
 
 describe('Auto f-String Upgrade', () => {
+  it('reuses the existing AST for a qualifying notebook edit', async () => {
+    const source = 'user = "Ada"\nmsg = "Hello {user}"';
+    const document = createMockDocument(source, 'vscode-notebook-cell:///fstring-cache.ipynb#1');
+    const uri = document.uri.toString();
+    await engine.readDocument(uri, document.version, source, () => undefined);
+    const parser = await engine.ensureParser();
+    const parse = vi.spyOn(parser, 'parse');
+    const disposable = registerAutoFStringListener(engine);
+    const column = 'msg = "Hello {user}'.length;
+    mockConfigValues.set('enableAutoFString', true);
+    try {
+      await workspace.emitDidChangeTextDocument({
+        document, contentChanges: [{ range: new vscode.Range(1, column, 1, column), text: '"' }],
+      });
+      expect(appliedWorkspaceEdits.at(-1)?.edits.at(-1)?.text).toBe('f');
+      expect(parse).not.toHaveBeenCalled();
+    } finally {
+      appliedWorkspaceEdits.length = 0;
+      mockConfigValues.clear();
+      disposable.dispose();
+      parse.mockRestore();
+      engine.evictDocument(uri);
+    }
+  });
+
   it('ignores non-Python edits and returns no upgrade when a parse is unavailable', async () => {
     const source = 'user = "Ada"\nmsg = "Hello {user}"';
     const parse = vi.spyOn(engine, 'parseTransient').mockResolvedValueOnce(null);
+    const read = vi.spyOn(engine, 'readDocument');
     const disposable = registerAutoFStringListener(engine);
     try {
       expect(await planAutoFStringUpgrade(engine, source, source.indexOf('{user}'))).toBeNull();
@@ -20,8 +46,10 @@ describe('Auto f-String Upgrade', () => {
         contentChanges: [{ range: new vscode.Range(1, 18, 1, 18), text: '"' }],
       });
       expect(parse).toHaveBeenCalledOnce();
+      expect(read).not.toHaveBeenCalled();
     } finally {
       parse.mockRestore();
+      read.mockRestore();
       mockConfigValues.clear();
       disposable.dispose();
     }
@@ -48,7 +76,7 @@ describe('Auto f-String Upgrade', () => {
 
   it('ignores undo, redo, deletes, multi-cursor edits, and large pastes before parsing', async () => {
     const disposable = registerAutoFStringListener(engine);
-    const parse = vi.spyOn(engine, 'parseTransient');
+    const parse = vi.spyOn(engine, 'readDocument');
     mockConfigValues.set('enableAutoFString', true);
     const document = createMockDocument('user = "Ada"\nmsg = "Hello {user}"');
     const change = { range: new vscode.Range(1, 18, 1, 18), text: '"' };
